@@ -1,0 +1,328 @@
+import { useState, useMemo } from 'react';
+import { useParams, Link, useNavigate } from 'react-router';
+import { useArchive } from '../data/archiveStore';
+import {
+  JOB_STATUSES,
+  JOB_PREP_SECTIONS,
+  JOB_ACTIVITY_TYPES,
+  JOB_ROLE_CATEGORIES,
+  JOB_WORK_MODES,
+  PRIORITIES,
+  formatDate,
+  makeClientId,
+  ensureUrlProtocol,
+} from '../types/constants';
+import NotebookEditor from '../Components/ui/NotebookEditor';
+import CollapsibleSection from '../Components/ui/CollapsibleSection';
+import SkillPicker from '../Components/ui/SkillPicker';
+import DeadlineBadge from '../Components/ui/DeadlineBadge';
+import { IconArrowLeft, IconExternal, IconPlus, IconTrash } from '../Components/ui/Icons';
+
+export default function JobDetail() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { jobs, companies, projects, skills, updateJob, deleteJob, confirm, pushToast } = useArchive();
+
+  const [actDate, setActDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [actType, setActType] = useState('Interview');
+  const [actTitle, setActTitle] = useState('');
+  const [actNotes, setActNotes] = useState('');
+  const [actFollowUp, setActFollowUp] = useState('');
+
+  const job = useMemo(() => jobs.find((j) => j._id === id || j.slug === id), [jobs, id]);
+
+  if (!job) {
+    return (
+      <div className="max-w-2xl mx-auto px-6 py-20 text-center space-y-3">
+        <h1 className="text-lg font-semibold text-[#1c1c1a]">Application not found</h1>
+        <Link to="/jobs" className="nb-btn-secondary"><IconArrowLeft className="w-3.5 h-3.5" /> Back to Applications</Link>
+      </div>
+    );
+  }
+
+  const linkedCompany = companies.find((c) => c._id === job.companyId);
+  const relevantProjectIds = job.prep?.relevantProjectIds || [];
+  const requiredSkills = job.prep?.requiredSkills || [];
+  const matchingSkills = job.prep?.matchingSkills || [];
+  const missingSkills = job.prep?.missingSkills || [];
+
+  const saveField = (patch) => updateJob(job._id, patch);
+
+  const savePrepSection = (key, value) => {
+    saveField({ prepSections: { ...(job.prepSections || {}), [key]: value } });
+    pushToast('Section saved', 'success');
+  };
+
+  const handleRequiredSkills = (nextReq) => {
+    const owned = new Set(skills.filter((s) => s.proficiency !== 'Learning').map((s) => s.name.toLowerCase()));
+    saveField({
+      prep: {
+        ...(job.prep || {}),
+        requiredSkills: nextReq,
+        matchingSkills: nextReq.filter((s) => owned.has(s.toLowerCase())),
+        missingSkills: nextReq.filter((s) => !owned.has(s.toLowerCase())),
+      },
+    });
+  };
+
+  const toggleProject = (projId) => {
+    const next = relevantProjectIds.includes(projId)
+      ? relevantProjectIds.filter((x) => x !== projId)
+      : [...relevantProjectIds, projId];
+    saveField({ prep: { ...(job.prep || {}), relevantProjectIds: next } });
+  };
+
+  const handleStatusChange = (nextStatus) => {
+    const entry = {
+      id: makeClientId('ja'),
+      date: new Date().toISOString().split('T')[0],
+      type: 'Outcome',
+      title: `Status moved to ${nextStatus}`,
+      notes: '',
+      outcome: nextStatus,
+      followUpDate: '',
+    };
+    saveField({
+      status: nextStatus,
+      ...(nextStatus === 'Applied' && !job.dateApplied ? { dateApplied: new Date().toISOString().split('T')[0] } : {}),
+      activities: [entry, ...(job.activities || [])],
+    });
+    pushToast(`Status → ${nextStatus}`, 'success');
+  };
+
+  const handleAddActivity = (e) => {
+    e.preventDefault();
+    if (!actTitle.trim()) return;
+    saveField({
+      activities: [
+        { id: makeClientId('ja'), date: actDate, type: actType, title: actTitle.trim(), notes: actNotes.trim(), outcome: '', followUpDate: actFollowUp },
+        ...(job.activities || []),
+      ],
+    });
+    setActTitle('');
+    setActNotes('');
+    setActFollowUp('');
+    pushToast('Activity logged', 'success');
+  };
+
+  const handleDelete = async () => {
+    if (await confirm({ title: `Delete "${job.title}"?`, message: 'Remove this application and its preparation page permanently.', confirmLabel: 'Delete' })) {
+      await deleteJob(job._id);
+      navigate('/jobs');
+    }
+  };
+
+  const filledSections = JOB_PREP_SECTIONS.filter((s) => job.prepSections?.[s.key]?.trim()).length;
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-8 py-6 space-y-8">
+      {/* Slim Breadcrumb */}
+      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#ecece7]">
+        <div className="flex items-center gap-2 text-xs text-[#787870]">
+          <Link to="/jobs" className="hover:text-[#1c1c1a] inline-flex items-center gap-1">
+            <IconArrowLeft className="w-3.5 h-3.5" /> Job Applications
+          </Link>
+          <span>/</span>
+          <span className="text-[#1c1c1a] font-medium truncate max-w-[200px]">{job.company}</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          {job.postingUrl && (
+            <a href={job.postingUrl} target="_blank" rel="noopener noreferrer" className="nb-btn-secondary">
+              Posting <IconExternal className="w-3 h-3" />
+            </a>
+          )}
+          <button type="button" onClick={handleDelete} className="nb-btn-danger">
+            <IconTrash className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Notion-style Header & Complete Properties */}
+      <header className="space-y-4">
+        <div className="flex items-center gap-2 text-xs">
+          {linkedCompany ? (
+            <Link to={`/companies/${linkedCompany._id}`} className="font-medium text-[#2563eb] hover:underline">
+              {linkedCompany.name}
+            </Link>
+          ) : (
+            <span className="font-medium text-[#66665f]">{job.company}</span>
+          )}
+          {job.deadline && <DeadlineBadge date={job.deadline} compact />}
+        </div>
+
+        <input
+          type="text"
+          defaultValue={job.title}
+          onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== job.title) saveField({ title: v }); }}
+          className="w-full bg-transparent text-3xl font-semibold text-[#1c1c1a] tracking-tight focus:outline-none focus:bg-[#f7f7f4] rounded px-1 -mx-1"
+        />
+
+        <div className="rounded-lg border border-[#e8e8e3] bg-[#fafaf8] divide-y divide-[#ecece7] text-xs">
+          <Prop label="Related Company">
+            <select
+              value={job.companyId || ''}
+              onChange={(e) => {
+                const c = companies.find((x) => x._id === e.target.value);
+                saveField({ companyId: c?._id || '', company: c ? c.name : job.company });
+              }}
+              className="nb-select-inline"
+            >
+              <option value="">— Unlinked ({job.company}) —</option>
+              {companies.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
+            </select>
+          </Prop>
+          <Prop label="Application Status">
+            <select value={job.status} onChange={(e) => handleStatusChange(e.target.value)} className="nb-select-inline">
+              {JOB_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </Prop>
+          <Prop label="Priority">
+            <select value={job.priority || 'Medium'} onChange={(e) => saveField({ priority: e.target.value })} className="nb-select-inline">
+              {PRIORITIES.map((p) => <option key={p} value={p}>{p}</option>)}
+            </select>
+          </Prop>
+          <Prop label="Role Category">
+            <select value={job.roleCategory || 'Full-Stack'} onChange={(e) => saveField({ roleCategory: e.target.value })} className="nb-select-inline">
+              {JOB_ROLE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </Prop>
+          <Prop label="Work Mode / Location">
+            <div className="flex flex-wrap items-center gap-2">
+              <select value={job.workMode || 'Remote'} onChange={(e) => saveField({ workMode: e.target.value })} className="nb-select-inline">
+                {JOB_WORK_MODES.map((m) => <option key={m} value={m}>{m}</option>)}
+              </select>
+              <input type="text" defaultValue={job.location || ''} onBlur={(e) => saveField({ location: e.target.value })} placeholder="Location..." className="flex-1 bg-transparent text-[#1c1c1a] focus:outline-none" />
+            </div>
+          </Prop>
+          <Prop label="Salary / Stipend">
+            <input type="text" defaultValue={job.salaryRange || ''} onBlur={(e) => saveField({ salaryRange: e.target.value })} placeholder="e.g., $130k – $160k" className="w-full bg-transparent text-[#1c1c1a] focus:outline-none" />
+          </Prop>
+          <Prop label="Posting URL">
+            <input type="text" defaultValue={job.postingUrl || ''} onBlur={(e) => saveField({ postingUrl: ensureUrlProtocol(e.target.value.trim()) })} placeholder="https://..." className="w-full bg-transparent text-[#1c1c1a] focus:outline-none" />
+          </Prop>
+          <Prop label="Dates">
+            <div className="flex flex-wrap items-center gap-3 text-[11px]">
+              <label className="flex items-center gap-1.5 text-[#787870]">Opens <input type="date" value={job.applicationOpens || ''} onChange={(e) => saveField({ applicationOpens: e.target.value })} className="nb-select-inline" /></label>
+              <label className="flex items-center gap-1.5 text-[#787870]">Deadline <input type="date" value={job.deadline || ''} onChange={(e) => saveField({ deadline: e.target.value })} className="nb-select-inline" /></label>
+              <label className="flex items-center gap-1.5 text-[#787870]">Applied <input type="date" value={job.dateApplied || ''} onChange={(e) => saveField({ dateApplied: e.target.value })} className="nb-select-inline" /></label>
+            </div>
+          </Prop>
+          <Prop label="Resume Version">
+            <input type="text" defaultValue={job.resumeVersion || ''} onBlur={(e) => saveField({ resumeVersion: e.target.value })} placeholder="Resume_v4_ProductEng.pdf" className="w-full bg-transparent text-[#1c1c1a] focus:outline-none" />
+          </Prop>
+          <Prop label="Final Outcome">
+            <input type="text" defaultValue={job.outcome || ''} onBlur={(e) => saveField({ outcome: e.target.value })} placeholder="Pending / Offer / Lessons..." className="w-full bg-transparent text-[#1c1c1a] focus:outline-none" />
+          </Prop>
+        </div>
+      </header>
+
+      {/* Relational Skill Matching */}
+      <section className="space-y-3">
+        <SkillPicker label="Required Skills (auto-classified against your Skill Toolbox)" selected={requiredSkills} onChange={handleRequiredSkills} />
+        {requiredSkills.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div className="p-3 rounded-md border border-[#bbf7d0] bg-[#f0fdf4]">
+              <div className="font-mono text-[10px] uppercase text-[#166534] mb-1">Matching Skills ({matchingSkills.length})</div>
+              <div className="text-[#14532d]">{matchingSkills.length ? matchingSkills.join(', ') : 'None yet'}</div>
+            </div>
+            <div className="p-3 rounded-md border border-[#fecdd3] bg-[#fff1f2]">
+              <div className="font-mono text-[10px] uppercase text-[#9f1239] mb-1">Missing Skills ({missingSkills.length})</div>
+              <div className="text-[#881337]">{missingSkills.length ? missingSkills.join(', ') : 'Zero gaps!'}</div>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Relevant Projects Relationship */}
+      {projects.length > 0 && (
+        <section className="space-y-2">
+          <div className="nb-label">Relevant Projects</div>
+          <div className="flex flex-wrap gap-1.5">
+            {projects.map((p) => {
+              const active = relevantProjectIds.includes(p._id);
+              return (
+                <button
+                  key={p._id}
+                  type="button"
+                  onClick={() => toggleProject(p._id)}
+                  className={`px-2.5 py-1 rounded-full border text-xs cursor-pointer ${active ? 'bg-[#1c1c1a] border-[#1c1c1a] text-white' : 'bg-white border-[#deded8] text-[#40403b] hover:bg-[#f7f7f4]'}`}
+                >
+                  {p.name}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Exact 14-Section Application Preparation Page */}
+      <section className="space-y-2.5">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#5c5c56]">
+            Application Preparation ({filledSections}/14 filled)
+          </h2>
+        </div>
+        <div className="space-y-2">
+          {JOB_PREP_SECTIONS.map((sec) => {
+            const val = job.prepSections?.[sec.key] || '';
+            return (
+              <CollapsibleSection
+                key={sec.key}
+                number={sec.number}
+                title={sec.label}
+                subtitle={val ? val.slice(0, 75) + (val.length > 75 ? '…' : '') : sec.hint}
+                defaultOpen={Boolean(val) && Number(sec.number) <= 3}
+                badge={val ? <span className="w-1.5 h-1.5 rounded-full bg-[#2f6f55]" title="Filled" /> : null}
+              >
+                <NotebookEditor
+                  value={val}
+                  onSave={(next) => savePrepSection(sec.key, next)}
+                  placeholder={sec.hint}
+                />
+              </CollapsibleSection>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Activity Timeline */}
+      <section className="space-y-4 pt-4 border-t border-[#ecece7]">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-[#5c5c56]">Application Activity</h2>
+        <form onSubmit={handleAddActivity} className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input type="date" value={actDate} onChange={(e) => setActDate(e.target.value)} className="nb-input sm:col-span-2 h-8 text-xs" />
+          <select value={actType} onChange={(e) => setActType(e.target.value)} className="nb-input sm:col-span-2 h-8 text-xs">
+            {JOB_ACTIVITY_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+          <input type="text" value={actTitle} onChange={(e) => setActTitle(e.target.value)} placeholder="Round or update..." className="nb-input sm:col-span-3 h-8 text-xs" />
+          <input type="text" value={actNotes} onChange={(e) => setActNotes(e.target.value)} placeholder="Notes / feedback..." className="nb-input sm:col-span-3 h-8 text-xs" />
+          <button type="submit" className="nb-btn-primary sm:col-span-2 h-8"><IconPlus className="w-3.5 h-3.5" /> Log</button>
+        </form>
+        {(job.activities || []).length > 0 && (
+          <div className="border-l border-[#deded8] pl-4 space-y-3">
+            {job.activities.map((a, idx) => (
+              <div key={a.id || idx} className="relative">
+                <span className="absolute -left-[21px] top-1.5 w-2 h-2 rounded-full bg-[#1c1c1a]" />
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] text-[#7c7c74]">
+                  <span>{formatDate(a.date)}</span>
+                  <span className="px-1.5 py-0.5 rounded bg-[#f4f4f1] border border-[#e5e5e0] text-[#40403b]">{a.type}</span>
+                  {a.followUpDate && <span className="text-[#92400e]">Follow-up {formatDate(a.followUpDate)}</span>}
+                </div>
+                <div className="text-xs font-medium text-[#1c1c1a] mt-0.5">{a.title}</div>
+                {a.notes && <p className="text-xs text-[#66665f]">{a.notes}</p>}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function Prop({ label, children }) {
+  return (
+    <div className="grid grid-cols-12 items-center px-3.5 py-2 gap-3">
+      <span className="col-span-4 sm:col-span-3 text-[#787870]">{label}</span>
+      <div className="col-span-8 sm:col-span-9">{children}</div>
+    </div>
+  );
+}

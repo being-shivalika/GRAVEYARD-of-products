@@ -1,44 +1,50 @@
+import { Link } from 'react-router';
+
 export default function About() {
   return (
-    <div className="max-w-3xl mx-auto px-6 py-12">
-      <h1 className="text-4xl font-bold font-mono text-slate-100 mb-8 tracking-tighter">WHAT IS PROJECT AFTERLIFE?</h1>
-      
-      <div className="space-y-6 text-slate-300 text-lg leading-relaxed font-sans mb-12">
+    <div className="max-w-3xl mx-auto px-6 py-12 sm:py-16 space-y-10">
+      <header className="border-b border-[#191922] pb-6">
+        <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#84b59f] mb-2">
+          Manifesto
+        </div>
+        <h1 className="font-stalinist text-2xl sm:text-4xl text-white tracking-wide">
+          WHAT IS GRAVEYARD?
+        </h1>
+      </header>
+
+      <div className="space-y-5 text-sm sm:text-base text-[#b8b8c8] leading-relaxed">
         <p>
-          Project Afterlife is a long-term archive of our club's technical and product work.
+          <strong className="text-white">Graveyard</strong> began as a dark little shelf for unfinished hackathon builds.
+          It has evolved into a personal command center for documenting, managing, and measuring engineering growth.
+        </p>
+        <p className="font-mono text-xs sm:text-sm bg-[#0b0b10] border-l-2 border-[#84b59f] p-5 text-[#c8d4ce] leading-loose">
+          Every project has a history.<br />
+          Every failure has a lesson.<br />
+          Every job application has a record.<br />
+          Every opportunity has a preparation strategy.<br />
+          Every skill has evidence of development.
         </p>
         <p>
-          Hackathons are only the beginning.
-        </p>
-        <p className="font-mono bg-slate-900 border-l-4 border-purple-500 p-4 text-slate-400">
-          Ideas become prototypes.<br/>
-          Prototypes become projects.<br/>
-          Projects become products.<br/>
-          Products reach Heaven.
-        </p>
-        <p>
-          And even projects that stop are preserved here so their work, decisions, and lessons aren't lost.
+          The cemetery atmosphere is only the personality. Underneath the moss and moonlight, this is a living ledger of how you build, hunt, learn, and improve.
         </p>
       </div>
 
-      <div className="border-2 border-slate-800 p-8 bg-slate-900/50">
-        <h2 className="text-xl font-mono text-slate-200 mb-8 uppercase tracking-widest text-center">The Lifecycle</h2>
-        
-        <div className="flex flex-col items-center gap-4 font-mono font-bold text-lg">
-          <div className="text-green-400">IDEA</div>
-          <div className="text-slate-600">↓</div>
-          <div className="text-blue-400">PROJECT</div>
-          <div className="text-slate-600">↓</div>
-          <div className="text-green-500">BUILD</div>
-          <div className="text-slate-600">↓</div>
-          <div className="text-slate-400">GRAVE</div>
-          <div className="text-slate-600">↓</div>
-          <div className="flex gap-4">
-            <span className="text-blue-500">LIMBO</span>
-            <span className="text-slate-500">/</span>
-            <span className="text-yellow-500">HEAVEN</span>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+        <Link to="/projects" className="p-4 rounded-lg border border-[#22352c] bg-[#0d1411] hover:border-[#3e6e59]">
+          <div className="font-mono text-[10px] uppercase tracking-wider text-[#84b59f] mb-1">01</div>
+          <div className="text-sm font-semibold text-white">Project Graveyard</div>
+          <p className="text-xs text-[#8f9e98] mt-1">9-section documentation & skill deltas.</p>
+        </Link>
+        <Link to="/jobs" className="p-4 rounded-lg border border-[#3a2026] bg-[#140b0e] hover:border-[#6e3240]">
+          <div className="font-mono text-[10px] uppercase tracking-wider text-[#c45464] mb-1">02</div>
+          <div className="text-sm font-semibold text-white">Vampire Archive</div>
+          <p className="text-xs text-[#9e8e93] mt-1">Pipeline tracking & gap discovery.</p>
+        </Link>
+        <Link to="/opportunities" className="p-4 rounded-lg border border-[#3a2f1d] bg-[#141009] hover:border-[#6e542e]">
+          <div className="font-mono text-[10px] uppercase tracking-wider text-[#c99a4a] mb-1">03</div>
+          <div className="text-sm font-semibold text-white">Haunted Hunt</div>
+          <p className="text-xs text-[#9e9482] mt-1">Deadlines, checklists & roadmaps.</p>
+        </Link>
       </div>
     </div>
   );

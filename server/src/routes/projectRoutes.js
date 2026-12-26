@@ -11,11 +11,11 @@ const {
 const { protect } = require('../middleware/authMiddleware');
 
 router.route('/')
-  .get(getProjects)
+  .get(protect, getProjects)
   .post(protect, createProject);
 
 router.route('/:slug')
-  .get(getProjectBySlug);
+  .get(protect, getProjectBySlug);
 
 router.route('/:id')
   .patch(protect, updateProject)

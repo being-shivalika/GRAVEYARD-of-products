@@ -1,0 +1,3965 @@
+{
+  "users": [
+    {
+      "_id": "user-0872d8740386",
+      "name": "Archive Owner",
+      "email": "demo@graveyard.local",
+      "passwordHash": "$2b$10$/MtCU6eAdKNW675FWPx4ruqkMGDDrYDQxyl7QNSwzaE4XHEeF2UqO",
+      "createdAt": "2026-12-26T13:48:03.376Z",
+      "settings": {
+        "archiveTitle": "Graveyard",
+        "ownerLabel": "Engineering Career Radar"
+      }
+    },
+    {
+      "_id": "user-e1d102ebae68",
+      "name": "Shivalika",
+      "email": "shivalika271@gmail.com",
+      "passwordHash": "$2b$10$zVdYesdutlH7HxsQOO4PbOAfAR2c62oFTtp06PS837jrnuwtMmDei",
+      "createdAt": "2026-12-26T13:56:50.631Z",
+      "settings": {
+        "archiveTitle": "Graveyard",
+        "ownerLabel": "Engineering Career Radar",
+        "sidebarCollapsed": false
+      }
+    },
+    {
+      "_id": "user-86bf1782953e",
+      "name": "Shiv",
+      "email": "beingshivalika8@gmail.com",
+      "passwordHash": "$2b$10$iYp5k/opK1RlUbcoMJpsx.mHM5HEeyGkDZqMQliABSUP24b/PLDDa",
+      "createdAt": "2026-12-26T13:57:36.656Z",
+      "settings": {
+        "archiveTitle": "Graveyard",
+        "ownerLabel": "Engineering Career Radar",
+        "sidebarCollapsed": false
+      }
+    }
+  ],
+  "revokedTokens": [
+    "a6d083376d6b28da"
+  ],
+  "companies": [
+    {
+      "_id": "comp-7f7a97f84179",
+      "ownerId": "user-0872d8740386",
+      "name": "Linear",
+      "slug": "linear-94a3",
+      "website": "https://linear.app",
+      "careersUrl": "https://linear.app/careers",
+      "industry": "Developer Tools",
+      "description": "Modern issue tracking and project planning built for high-velocity software teams.",
+      "targetRoles": [
+        "Product Engineer",
+        "Full-Stack Engineer"
+      ],
+      "graduationEligibility": "2026–2027 / Experienced",
+      "location": "San Francisco / EU / Remote",
+      "remoteIndia": false,
+      "applicationOpens": "Rolling",
+      "hiringCycle": "Continuous",
+      "priority": "Critical",
+      "dreamCompany": true,
+      "watchlist2027": true,
+      "eligibleNow": true,
+      "researchNotes": "Small, high-ownership teams. Obsessed with speed, local-first sync engines, and keyboard UX.",
+      "technicalRequirements": "React, TypeScript, GraphQL, IndexedDB sync engine, strong product sensibility.",
+      "cultureNotes": "Async-first, crisp writing culture, weekly ship cadence.",
+      "lastVerifiedDate": "2026-12-21",
+      "createdAt": "2026-12-14T13:48:03.381Z",
+      "updatedAt": "2026-12-24T13:48:03.381Z"
+    },
+    {
+      "_id": "comp-5ebdeb4ce1fa",
+      "ownerId": "user-0872d8740386",
+      "name": "Supabase",
+      "slug": "supabase-029e",
+      "website": "https://supabase.com",
+      "careersUrl": "https://supabase.com/careers",
+      "industry": "Cloud / Databases",
+      "description": "Open-source Postgres developer platform providing auth, storage, and edge functions.",
+      "targetRoles": [
+        "DX Engineer",
+        "Frontend Engineer",
+        "Database Engineer"
+      ],
+      "graduationEligibility": "2026–2028",
+      "location": "Global Remote",
+      "remoteIndia": true,
+      "applicationOpens": "Rolling",
+      "hiringCycle": "Continuous",
+      "priority": "High",
+      "dreamCompany": true,
+      "watchlist2027": true,
+      "eligibleNow": true,
+      "researchNotes": "Heavily values open-source contributions and clear technical writing.",
+      "technicalRequirements": "TypeScript, React, PostgreSQL internals, Docker, REST/GraphQL.",
+      "cultureNotes": "Fully distributed, transparent public roadmaps, builders-first.",
+      "lastVerifiedDate": "2026-12-23",
+      "createdAt": "2026-12-12T13:48:03.381Z",
+      "updatedAt": "2026-12-23T13:48:03.381Z"
+    },
+    {
+      "_id": "comp-9876a6babbc6",
+      "ownerId": "user-0872d8740386",
+      "name": "Vercel",
+      "slug": "vercel-5ec1",
+      "website": "https://vercel.com",
+      "careersUrl": "https://vercel.com/careers",
+      "industry": "Cloud Infrastructure",
+      "description": "Frontend cloud platform powering Next.js, edge runtimes, and developer previews.",
+      "targetRoles": [
+        "Backend Engineer",
+        "Runtime Engineer",
+        "Solutions Engineer"
+      ],
+      "graduationEligibility": "2027 Cohort",
+      "location": "Remote (US/EU/Global)",
+      "remoteIndia": false,
+      "applicationOpens": "2027-01-25",
+      "hiringCycle": "Seasonal + Rolling",
+      "priority": "High",
+      "dreamCompany": true,
+      "watchlist2027": true,
+      "eligibleNow": false,
+      "researchNotes": "Strong edge networking and caching focus. Build measurable backend projects before applying.",
+      "technicalRequirements": "Node.js, Go/Rust bonus, Redis, distributed caching, observability.",
+      "cultureNotes": "Fast iteration, high taste bar, public demos.",
+      "lastVerifiedDate": "2026-12-16",
+      "createdAt": "2026-12-16T13:48:03.381Z",
+      "updatedAt": "2026-12-22T13:48:03.381Z"
+    },
+    {
+      "_id": "comp-cd0084a3a1b1",
+      "ownerId": "user-0872d8740386",
+      "name": "Stripe",
+      "slug": "stripe-9c6f",
+      "website": "https://stripe.com",
+      "careersUrl": "https://stripe.com/jobs",
+      "industry": "Fintech Infrastructure",
+      "description": "Financial infrastructure and programmable payment APIs for internet businesses.",
+      "targetRoles": [
+        "SWE Intern",
+        "New Grad SWE",
+        "API Platform Engineer"
+      ],
+      "graduationEligibility": "2027–2028",
+      "location": "Bengaluru / Hybrid",
+      "remoteIndia": true,
+      "applicationOpens": "2027-02-09",
+      "hiringCycle": "Annual Campus & Off-Campus (Aug–Nov)",
+      "priority": "Critical",
+      "dreamCompany": true,
+      "watchlist2027": true,
+      "eligibleNow": true,
+      "researchNotes": "Interviews emphasize practical debugging, integration rounds, and clean readable API design.",
+      "technicalRequirements": "API Design, PostgreSQL, System Design, Idempotency, Testing.",
+      "cultureNotes": "Rigorous writing culture, user empathy, operational excellence.",
+      "lastVerifiedDate": "2026-12-12",
+      "createdAt": "2026-11-24T13:48:03.381Z",
+      "updatedAt": "2026-12-12T13:48:03.381Z"
+    },
+    {
+      "_id": "comp-542dc1eca6a6",
+      "ownerId": "user-0872d8740386",
+      "name": "PostHog",
+      "slug": "posthog-40a1",
+      "website": "https://posthog.com",
+      "careersUrl": "https://posthog.com/careers",
+      "industry": "Product Analytics",
+      "description": "Open-source product analytics, feature flags, and session replay platform.",
+      "targetRoles": [
+        "Product Engineer",
+        "Full-Stack Engineer"
+      ],
+      "graduationEligibility": "Open / Portfolio-based",
+      "location": "Global Remote",
+      "remoteIndia": true,
+      "applicationOpens": "Rolling",
+      "hiringCycle": "Continuous",
+      "priority": "High",
+      "dreamCompany": false,
+      "watchlist2027": true,
+      "eligibleNow": true,
+      "researchNotes": "Fully public handbook! Pays transparent global bands and evaluates shipped product taste.",
+      "technicalRequirements": "React, TypeScript, Python/Django bonus, PostgreSQL, analytics pipelines.",
+      "cultureNotes": "Low meetings, direct feedback, autonomous small teams.",
+      "lastVerifiedDate": "2026-12-24",
+      "createdAt": "2026-12-24T13:48:03.381Z",
+      "updatedAt": "2026-12-24T13:48:03.381Z"
+    },
+    {
+      "_id": "comp-fd313ae14edf",
+      "ownerId": "user-0872d8740386",
+      "name": "Google",
+      "slug": "google-8ddc",
+      "website": "https://google.com",
+      "careersUrl": "https://careers.google.com",
+      "industry": "Big Tech / Infrastructure",
+      "description": "Search, cloud infrastructure, developer platforms, and applied AI research.",
+      "targetRoles": [
+        "STEP / SWE Intern 2027",
+        "New Grad SWE 2028"
+      ],
+      "graduationEligibility": "2027–2029",
+      "location": "Bengaluru / Hyderabad / Global",
+      "remoteIndia": false,
+      "applicationOpens": "2027-01-15",
+      "hiringCycle": "Annual Summer Internship Cycle",
+      "priority": "High",
+      "dreamCompany": true,
+      "watchlist2027": true,
+      "eligibleNow": false,
+      "researchNotes": "Focus on DSA fundamentals, clean coding under time pressure, and system basics.",
+      "technicalRequirements": "Algorithms, Data Structures, System Design, Python/C++/Go/Java.",
+      "cultureNotes": "Structured mentorship, large-scale engineering rigor.",
+      "lastVerifiedDate": "2026-12-18",
+      "createdAt": "2026-12-06T13:48:03.381Z",
+      "updatedAt": "2026-12-18T13:48:03.381Z"
+    },
+    {
+      "_id": "comp-3826422ded74",
+      "ownerId": "user-e1d102ebae68",
+      "name": "Linear",
+      "slug": "linear-96d4",
+      "website": "https://linear.app",
+      "careersUrl": "https://linear.app/careers",
+      "industry": "Developer Tools",
+      "description": "Modern issue tracking and project planning built for high-velocity software teams.",
+      "targetRoles": [
+        "Product Engineer",
+        "Full-Stack Engineer"
+      ],
+      "graduationEligibility": "2026–2027 / Experienced",
+      "location": "San Francisco / EU / Remote",
+      "remoteIndia": false,
+      "applicationOpens": "Rolling",
+      "hiringCycle": "Continuous",
+      "priority": "Critical",
+      "dreamCompany": true,
+      "watchlist2027": true,
+      "eligibleNow": true,
+      "researchNotes": "Small, high-ownership teams. Obsessed with speed, local-first sync engines, and keyboard UX.",
+      "technicalRequirements": "React, TypeScript, GraphQL, IndexedDB sync engine, strong product sensibility.",
+      "cultureNotes": "Async-first, crisp writing culture, weekly ship cadence.",
+      "lastVerifiedDate": "2026-12-21",
+      "createdAt": "2026-12-14T13:56:50.639Z",
+      "updatedAt": "2026-12-24T13:56:50.639Z"
+    },
+    {
+      "_id": "comp-4bcc4e30835d",
+      "ownerId": "user-e1d102ebae68",
+      "name": "Supabase",
+      "slug": "supabase-1fb7",
+      "website": "https://supabase.com",
+      "careersUrl": "https://supabase.com/careers",
+      "industry": "Cloud / Databases",
+      "description": "Open-source Postgres developer platform providing auth, storage, and edge functions.",
+      "targetRoles": [
+        "DX Engineer",
+        "Frontend Engineer",
+        "Database Engineer"
+      ],
+      "graduationEligibility": "2026–2028",
+      "location": "Global Remote",
+      "remoteIndia": true,
+      "applicationOpens": "Rolling",
+      "hiringCycle": "Continuous",
+      "priority": "High",
+      "dreamCompany": true,
+      "watchlist2027": true,
+      "eligibleNow": true,
+      "researchNotes": "Heavily values open-source contributions and clear technical writing.",
+      "technicalRequirements": "TypeScript, React, PostgreSQL internals, Docker, REST/GraphQL.",
+      "cultureNotes": "Fully distributed, transparent public roadmaps, builders-first.",
+      "lastVerifiedDate": "2026-12-23",
+      "createdAt": "2026-12-12T13:56:50.639Z",
+      "updatedAt": "2026-12-23T13:56:50.639Z"
+    },
+    {
+      "_id": "comp-6e1b4c3f2e27",
+      "ownerId": "user-e1d102ebae68",
+      "name": "Vercel",
+      "slug": "vercel-6719",
+      "website": "https://vercel.com",
+      "careersUrl": "https://vercel.com/careers",
+      "industry": "Cloud Infrastructure",
+      "description": "Frontend cloud platform powering Next.js, edge runtimes, and developer previews.",
+      "targetRoles": [
+        "Backend Engineer",
+        "Runtime Engineer",
+        "Solutions Engineer"
+      ],
+      "graduationEligibility": "2027 Cohort",
+      "location": "Remote (US/EU/Global)",
+      "remoteIndia": false,
+      "applicationOpens": "2027-01-25",
+      "hiringCycle": "Seasonal + Rolling",
+      "priority": "High",
+      "dreamCompany": true,
+      "watchlist2027": true,
+      "eligibleNow": false,
+      "researchNotes": "Strong edge networking and caching focus. Build measurable backend projects before applying.",
+      "technicalRequirements": "Node.js, Go/Rust bonus, Redis, distributed caching, observability.",
+      "cultureNotes": "Fast iteration, high taste bar, public demos.",
+      "lastVerifiedDate": "2026-12-16",
+      "createdAt": "2026-12-16T13:56:50.639Z",
+      "updatedAt": "2026-12-22T13:56:50.639Z"
+    },
+    {
+      "_id": "comp-89933e58eb33",
+      "ownerId": "user-e1d102ebae68",
+      "name": "Stripe",
+      "slug": "stripe-1e99",
+      "website": "https://stripe.com",
+      "careersUrl": "https://stripe.com/jobs",
+      "industry": "Fintech Infrastructure",
+      "description": "Financial infrastructure and programmable payment APIs for internet businesses.",
+      "targetRoles": [
+        "SWE Intern",
+        "New Grad SWE",
+        "API Platform Engineer"
+      ],
+      "graduationEligibility": "2027–2028",
+      "location": "Bengaluru / Hybrid",
+      "remoteIndia": true,
+      "applicationOpens": "2027-02-09",
+      "hiringCycle": "Annual Campus & Off-Campus (Aug–Nov)",
+      "priority": "Critical",
+      "dreamCompany": true,
+      "watchlist2027": true,
+      "eligibleNow": true,
+      "researchNotes": "Interviews emphasize practical debugging, integration rounds, and clean readable API design.",
+      "technicalRequirements": "API Design, PostgreSQL, System Design, Idempotency, Testing.",
+      "cultureNotes": "Rigorous writing culture, user empathy, operational excellence.",
+      "lastVerifiedDate": "2026-12-12",
+      "createdAt": "2026-11-24T13:56:50.639Z",
+      "updatedAt": "2026-12-12T13:56:50.639Z"
+    },
+    {
+      "_id": "comp-eb80b84fb05e",
+      "ownerId": "user-e1d102ebae68",
+      "name": "PostHog",
+      "slug": "posthog-66af",
+      "website": "https://posthog.com",
+      "careersUrl": "https://posthog.com/careers",
+      "industry": "Product Analytics",
+      "description": "Open-source product analytics, feature flags, and session replay platform.",
+      "targetRoles": [
+        "Product Engineer",
+        "Full-Stack Engineer"
+      ],
+      "graduationEligibility": "Open / Portfolio-based",
+      "location": "Global Remote",
+      "remoteIndia": true,
+      "applicationOpens": "Rolling",
+      "hiringCycle": "Continuous",
+      "priority": "High",
+      "dreamCompany": false,
+      "watchlist2027": true,
+      "eligibleNow": true,
+      "researchNotes": "Fully public handbook! Pays transparent global bands and evaluates shipped product taste.",
+      "technicalRequirements": "React, TypeScript, Python/Django bonus, PostgreSQL, analytics pipelines.",
+      "cultureNotes": "Low meetings, direct feedback, autonomous small teams.",
+      "lastVerifiedDate": "2026-12-24",
+      "createdAt": "2026-12-24T13:56:50.639Z",
+      "updatedAt": "2026-12-24T13:56:50.639Z"
+    },
+    {
+      "_id": "comp-4f46cf9a8795",
+      "ownerId": "user-e1d102ebae68",
+      "name": "Google",
+      "slug": "google-aede",
+      "website": "https://google.com",
+      "careersUrl": "https://careers.google.com",
+      "industry": "Big Tech / Infrastructure",
+      "description": "Search, cloud infrastructure, developer platforms, and applied AI research.",
+      "targetRoles": [
+        "STEP / SWE Intern 2027",
+        "New Grad SWE 2028"
+      ],
+      "graduationEligibility": "2027–2029",
+      "location": "Bengaluru / Hyderabad / Global",
+      "remoteIndia": false,
+      "applicationOpens": "2027-01-15",
+      "hiringCycle": "Annual Summer Internship Cycle",
+      "priority": "High",
+      "dreamCompany": true,
+      "watchlist2027": true,
+      "eligibleNow": false,
+      "researchNotes": "Focus on DSA fundamentals, clean coding under time pressure, and system basics.",
+      "technicalRequirements": "Algorithms, Data Structures, System Design, Python/C++/Go/Java.",
+      "cultureNotes": "Structured mentorship, large-scale engineering rigor.",
+      "lastVerifiedDate": "2026-12-18",
+      "createdAt": "2026-12-06T13:56:50.639Z",
+      "updatedAt": "2026-12-18T13:56:50.639Z"
+    },
+    {
+      "_id": "comp-9b3dc919fd5d",
+      "ownerId": "user-86bf1782953e",
+      "name": "Linear",
+      "slug": "linear-2dcb",
+      "website": "https://linear.app",
+      "careersUrl": "https://linear.app/careers",
+      "industry": "Developer Tools",
+      "description": "Modern issue tracking and project planning built for high-velocity software teams.",
+      "targetRoles": [
+        "Product Engineer",
+        "Full-Stack Engineer"
+      ],
+      "graduationEligibility": "2026–2027 / Experienced",
+      "location": "San Francisco / EU / Remote",
+      "remoteIndia": false,
+      "applicationOpens": "Rolling",
+      "hiringCycle": "Continuous",
+      "priority": "Critical",
+      "dreamCompany": true,
+      "watchlist2027": true,
+      "eligibleNow": true,
+      "researchNotes": "Small, high-ownership teams. Obsessed with speed, local-first sync engines, and keyboard UX.",
+      "technicalRequirements": "React, TypeScript, GraphQL, IndexedDB sync engine, strong product sensibility.",
+      "cultureNotes": "Async-first, crisp writing culture, weekly ship cadence.",
+      "lastVerifiedDate": "2026-12-21",
+      "createdAt": "2026-12-14T13:57:36.663Z",
+      "updatedAt": "2026-12-24T13:57:36.663Z"
+    },
+    {
+      "_id": "comp-619e989eaa21",
+      "ownerId": "user-86bf1782953e",
+      "name": "Supabase",
+      "slug": "supabase-b706",
+      "website": "https://supabase.com",
+      "careersUrl": "https://supabase.com/careers",
+      "industry": "Cloud / Databases",
+      "description": "Open-source Postgres developer platform providing auth, storage, and edge functions.",
+      "targetRoles": [
+        "DX Engineer",
+        "Frontend Engineer",
+        "Database Engineer"
+      ],
+      "graduationEligibility": "2026–2028",
+      "location": "Global Remote",
+      "remoteIndia": true,
+      "applicationOpens": "Rolling",
+      "hiringCycle": "Continuous",
+      "priority": "High",
+      "dreamCompany": true,
+      "watchlist2027": true,
+      "eligibleNow": true,
+      "researchNotes": "Heavily values open-source contributions and clear technical writing.",
+      "technicalRequirements": "TypeScript, React, PostgreSQL internals, Docker, REST/GraphQL.",
+      "cultureNotes": "Fully distributed, transparent public roadmaps, builders-first.",
+      "lastVerifiedDate": "2026-12-23",
+      "createdAt": "2026-12-12T13:57:36.663Z",
+      "updatedAt": "2026-12-23T13:57:36.663Z"
+    },
+    {
+      "_id": "comp-d72d9293532d",
+      "ownerId": "user-86bf1782953e",
+      "name": "Vercel",
+      "slug": "vercel-1e1b",
+      "website": "https://vercel.com",
+      "careersUrl": "https://vercel.com/careers",
+      "industry": "Cloud Infrastructure",
+      "description": "Frontend cloud platform powering Next.js, edge runtimes, and developer previews.",
+      "targetRoles": [
+        "Backend Engineer",
+        "Runtime Engineer",
+        "Solutions Engineer"
+      ],
+      "graduationEligibility": "2027 Cohort",
+      "location": "Remote (US/EU/Global)",
+      "remoteIndia": false,
+      "applicationOpens": "2027-01-25",
+      "hiringCycle": "Seasonal + Rolling",
+      "priority": "High",
+      "dreamCompany": true,
+      "watchlist2027": true,
+      "eligibleNow": false,
+      "researchNotes": "Strong edge networking and caching focus. Build measurable backend projects before applying.",
+      "technicalRequirements": "Node.js, Go/Rust bonus, Redis, distributed caching, observability.",
+      "cultureNotes": "Fast iteration, high taste bar, public demos.",
+      "lastVerifiedDate": "2026-12-16",
+      "createdAt": "2026-12-16T13:57:36.663Z",
+      "updatedAt": "2026-12-22T13:57:36.663Z"
+    },
+    {
+      "_id": "comp-803ad14c5751",
+      "ownerId": "user-86bf1782953e",
+      "name": "Stripe",
+      "slug": "stripe-fa65",
+      "website": "https://stripe.com",
+      "careersUrl": "https://stripe.com/jobs",
+      "industry": "Fintech Infrastructure",
+      "description": "Financial infrastructure and programmable payment APIs for internet businesses.",
+      "targetRoles": [
+        "SWE Intern",
+        "New Grad SWE",
+        "API Platform Engineer"
+      ],
+      "graduationEligibility": "2027–2028",
+      "location": "Bengaluru / Hybrid",
+      "remoteIndia": true,
+      "applicationOpens": "2027-02-09",
+      "hiringCycle": "Annual Campus & Off-Campus (Aug–Nov)",
+      "priority": "Critical",
+      "dreamCompany": true,
+      "watchlist2027": true,
+      "eligibleNow": true,
+      "researchNotes": "Interviews emphasize practical debugging, integration rounds, and clean readable API design.",
+      "technicalRequirements": "API Design, PostgreSQL, System Design, Idempotency, Testing.",
+      "cultureNotes": "Rigorous writing culture, user empathy, operational excellence.",
+      "lastVerifiedDate": "2026-12-12",
+      "createdAt": "2026-11-24T13:57:36.663Z",
+      "updatedAt": "2026-12-12T13:57:36.663Z"
+    },
+    {
+      "_id": "comp-7777389f4c30",
+      "ownerId": "user-86bf1782953e",
+      "name": "PostHog",
+      "slug": "posthog-5c52",
+      "website": "https://posthog.com",
+      "careersUrl": "https://posthog.com/careers",
+      "industry": "Product Analytics",
+      "description": "Open-source product analytics, feature flags, and session replay platform.",
+      "targetRoles": [
+        "Product Engineer",
+        "Full-Stack Engineer"
+      ],
+      "graduationEligibility": "Open / Portfolio-based",
+      "location": "Global Remote",
+      "remoteIndia": true,
+      "applicationOpens": "Rolling",
+      "hiringCycle": "Continuous",
+      "priority": "High",
+      "dreamCompany": false,
+      "watchlist2027": true,
+      "eligibleNow": true,
+      "researchNotes": "Fully public handbook! Pays transparent global bands and evaluates shipped product taste.",
+      "technicalRequirements": "React, TypeScript, Python/Django bonus, PostgreSQL, analytics pipelines.",
+      "cultureNotes": "Low meetings, direct feedback, autonomous small teams.",
+      "lastVerifiedDate": "2026-12-24",
+      "createdAt": "2026-12-24T13:57:36.663Z",
+      "updatedAt": "2026-12-24T13:57:36.663Z"
+    },
+    {
+      "_id": "comp-28e1f3700e75",
+      "ownerId": "user-86bf1782953e",
+      "name": "Google",
+      "slug": "google-9a93",
+      "website": "https://google.com",
+      "careersUrl": "https://careers.google.com",
+      "industry": "Big Tech / Infrastructure",
+      "description": "Search, cloud infrastructure, developer platforms, and applied AI research.",
+      "targetRoles": [
+        "STEP / SWE Intern 2027",
+        "New Grad SWE 2028"
+      ],
+      "graduationEligibility": "2027–2029",
+      "location": "Bengaluru / Hyderabad / Global",
+      "remoteIndia": false,
+      "applicationOpens": "2027-01-15",
+      "hiringCycle": "Annual Summer Internship Cycle",
+      "priority": "High",
+      "dreamCompany": true,
+      "watchlist2027": true,
+      "eligibleNow": false,
+      "researchNotes": "Focus on DSA fundamentals, clean coding under time pressure, and system basics.",
+      "technicalRequirements": "Algorithms, Data Structures, System Design, Python/C++/Go/Java.",
+      "cultureNotes": "Structured mentorship, large-scale engineering rigor.",
+      "lastVerifiedDate": "2026-12-18",
+      "createdAt": "2026-12-06T13:57:36.663Z",
+      "updatedAt": "2026-12-18T13:57:36.663Z"
+    }
+  ],
+  "projects": [
+    {
+      "_id": "proj-veritrail",
+      "name": "VeriTrail",
+      "slug": "veritrail",
+      "shortDescription": "A cryptographic document verification system built to stop academic credential forgery.",
+      "category": "Product",
+      "type": "Product",
+      "status": "In Development",
+      "limboState": "Prototype finished — awaiting pilot validation",
+      "year": 2026,
+      "startDate": "2026-08-28",
+      "endDate": "",
+      "githubUrl": "https://github.com/example/veritrail",
+      "liveUrl": "",
+      "figmaUrl": "",
+      "demoUrl": "",
+      "documentationUrl": "",
+      "coverImage": "",
+      "team": [
+        {
+          "name": "Alice",
+          "role": "Developer"
+        },
+        {
+          "name": "Bob",
+          "role": "Designer"
+        }
+      ],
+      "technologies": [
+        "React",
+        "Solidity",
+        "Node.js",
+        "PostgreSQL"
+      ],
+      "tags": [
+        "verification",
+        "web3",
+        "hackathon-born"
+      ],
+      "skillLinks": [
+        {
+          "skillId": "skill-react",
+          "name": "React",
+          "beforeLevel": "Intermediate",
+          "afterLevel": "Strong"
+        },
+        {
+          "skillId": "skill-node",
+          "name": "Node.js",
+          "beforeLevel": "Practicing",
+          "afterLevel": "Intermediate"
+        },
+        {
+          "skillId": "skill-auth",
+          "name": "Authentication",
+          "beforeLevel": "Learning",
+          "afterLevel": "Intermediate"
+        }
+      ],
+      "docs": {
+        "originalIdea": "University transcripts and certificates are still emailed as easily tampered PDFs. VeriTrail hashes issued documents and anchors cryptographic proofs so any employer can verify authenticity in seconds.",
+        "whyBuilt": "Born out of a campus hackathon frustration when verifying hackathon certificates for sponsors took days of manual spreadsheet checks.",
+        "architecture": "React frontend with client-side SHA-256 hashing so raw files never leave the browser. Node.js/Express REST API persists issuer metadata in PostgreSQL and anchors Merkle roots to a testnet smart contract.",
+        "challenges": "Gas fee estimation spikes caused transaction timeouts during batch issuance. Also wrestled with canonical PDF metadata differences when users re-saved files.",
+        "solutions": "Batched document hashes into a single Merkle tree root per issuance window, cutting on-chain writes by 94%. Added clear UX warnings about byte-identical verification.",
+        "learned": "Merkle proof verification, idempotent webhook handling, and designing graceful error states for asynchronous blockchain confirmations.",
+        "skillsDeveloped": "Strengthened API contract design, asynchronous job queuing thinking, and authentication flows for institutional issuers.",
+        "finalOutcome": "Working end-to-end prototype with issuer dashboard, batch upload, and instant verification page. Still needs a real university pilot and multi-tenant RBAC.",
+        "futureResurrection": "Add verifiable credential W3C JSON export, QR verification badges on PDFs, and replace raw RPC polling with an event indexer."
+      },
+      "currentState": "Prototype finished. Waiting for user validation and initial pilot with a university.",
+      "timeline": [
+        {
+          "date": "2026-08-28",
+          "title": "Concept forged",
+          "description": "Won runner-up pitch at campus hackathon."
+        },
+        {
+          "date": "2026-10-02",
+          "title": "Merkle batcher shipped",
+          "description": "Reduced gas cost per certificate by 94%."
+        },
+        {
+          "date": "2026-11-26",
+          "title": "Paused for exams",
+          "description": "Moved into active hold while preparing pilot docs."
+        }
+      ],
+      "createdAt": "2026-08-28T13:27:33.631Z",
+      "updatedAt": "2026-12-24T13:27:33.631Z",
+      "ownerId": "user-0872d8740386",
+      "priority": "Medium"
+    },
+    {
+      "_id": "proj-healthsync",
+      "name": "HealthSync",
+      "slug": "health-sync",
+      "shortDescription": "Unified dashboard aggregating fitness and sleep telemetry across multiple wearables.",
+      "category": "Product",
+      "type": "Product",
+      "status": "Completed",
+      "year": 2025,
+      "startDate": "2026-02-09",
+      "endDate": "2026-08-08",
+      "githubUrl": "https://github.com/example/health-sync",
+      "liveUrl": "https://healthsync.example.com",
+      "team": [
+        {
+          "name": "Charlie",
+          "role": "Fullstack"
+        }
+      ],
+      "technologies": [
+        "React",
+        "Node.js",
+        "MongoDB",
+        "API Design"
+      ],
+      "tags": [
+        "health",
+        "dashboard",
+        "shipped"
+      ],
+      "skillLinks": [
+        {
+          "skillId": "skill-react",
+          "name": "React",
+          "beforeLevel": "Practicing",
+          "afterLevel": "Intermediate"
+        },
+        {
+          "skillId": "skill-mongo",
+          "name": "MongoDB",
+          "beforeLevel": "Learning",
+          "afterLevel": "Intermediate"
+        },
+        {
+          "skillId": "skill-api",
+          "name": "API Design",
+          "beforeLevel": "Learning",
+          "afterLevel": "Intermediate"
+        }
+      ],
+      "docs": {
+        "originalIdea": "Wearable ecosystems trap your health data in separate silos. HealthSync normalizes steps, HRV, and sleep windows into one clean timeline.",
+        "whyBuilt": "I switched watches mid-year and hated losing a continuous two-year trendline.",
+        "architecture": "React dashboard calling a Node.js ingestion service with per-provider adapters and MongoDB time-series collections for normalized metrics.",
+        "challenges": "Timezone mismatches caused midnight sleep sessions to double-count across consecutive days.",
+        "solutions": "Stored all events in UTC with explicit source offset metadata and ran daily reconciliation aggregations.",
+        "learned": "Defensive data normalization, chart accessibility, and handling flaky third-party OAuth token refreshes.",
+        "skillsDeveloped": "Data modeling for time-series metrics and building resilient retry logic for external APIs.",
+        "finalOutcome": "Live in production with a steady circle of beta users tracking weekly recovery scores.",
+        "futureResurrection": "Add automated CSV backup export and anomaly alerts when resting heart rate drifts sharply."
+      },
+      "currentState": "Live in production with over 1,000 active users.",
+      "createdAt": "2026-02-09T13:27:33.631Z",
+      "updatedAt": "2026-11-11T13:27:33.631Z",
+      "ownerId": "user-0872d8740386",
+      "priority": "Medium"
+    },
+    {
+      "_id": "proj-studybuddy",
+      "name": "StudyBuddy AI",
+      "slug": "study-buddy",
+      "shortDescription": "LLM-powered flashcard generator turning lecture PDFs into Anki-compatible decks.",
+      "category": "Experiment",
+      "type": "Experiment",
+      "status": "Abandoned",
+      "year": 2024,
+      "startDate": "2025-09-02",
+      "endDate": "2025-11-11",
+      "githubUrl": "https://github.com/example/study-buddy",
+      "team": [
+        {
+          "name": "Eve",
+          "role": "AI Engineer"
+        }
+      ],
+      "technologies": [
+        "React",
+        "Node.js",
+        "AI Integration"
+      ],
+      "tags": [
+        "ai",
+        "edtech",
+        "cost-issue"
+      ],
+      "skillLinks": [
+        {
+          "skillId": "skill-ai",
+          "name": "AI Integration",
+          "beforeLevel": "Learning",
+          "afterLevel": "Practicing"
+        },
+        {
+          "skillId": "skill-tailwind",
+          "name": "Tailwind CSS",
+          "beforeLevel": "Intermediate",
+          "afterLevel": "Strong"
+        }
+      ],
+      "docs": {
+        "originalIdea": "Automatically turn dense 60-page lecture slide decks into concise spaced-repetition cards.",
+        "whyBuilt": "Finals week desperation — making good flashcards manually took longer than reviewing them.",
+        "architecture": "Client-side PDF text extraction feeding chunked prompts to an LLM endpoint that returned strict JSON card pairs.",
+        "challenges": "Hallucinated definitions on diagram-heavy slides and runaway API bills when users uploaded entire textbooks.",
+        "solutions": "Added semantic chunk deduplication and strict token caps. Experimented with smaller open-weight models, which improved cost but dropped nuance.",
+        "learned": "Cost modeling matters as much as accuracy for free consumer AI tools. Always build rate limits before launching.",
+        "skillsDeveloped": "Prompt engineering, JSON schema validation of LLM outputs, and graceful streaming UX.",
+        "finalOutcome": "Laid to rest cleanly. The core PDF-to-Anki converter still works locally, but hosted API costs outweighed free-tier viability.",
+        "futureResurrection": "Revive using local WebGPU models or bring-your-own-API-key architecture with visual slide OCR."
+      },
+      "currentState": "Archived. The OpenAI API costs became too high to maintain for free.",
+      "createdAt": "2025-09-02T13:27:33.631Z",
+      "updatedAt": "2026-08-28T13:27:33.631Z",
+      "ownerId": "user-0872d8740386",
+      "priority": "Medium"
+    },
+    {
+      "_id": "proj-synthwave",
+      "name": "SynthWave",
+      "slug": "synth-wave",
+      "shortDescription": "Browser-based modular synthesizer with drag-and-drop virtual patch cables.",
+      "category": "Experiment",
+      "type": "Experiment",
+      "status": "In Development",
+      "year": 2026,
+      "startDate": "2026-10-27",
+      "endDate": "",
+      "liveUrl": "https://synthwave-dev.example.com",
+      "team": [
+        {
+          "name": "Frank",
+          "role": "Developer"
+        }
+      ],
+      "technologies": [
+        "React",
+        "TypeScript",
+        "Tailwind CSS"
+      ],
+      "tags": [
+        "audio",
+        "creative-coding",
+        "canvas"
+      ],
+      "skillLinks": [
+        {
+          "skillId": "skill-ts",
+          "name": "TypeScript",
+          "beforeLevel": "Practicing",
+          "afterLevel": "Intermediate"
+        }
+      ],
+      "docs": {
+        "originalIdea": "Hardware modular synths cost thousands. Give beginners a tactile browser rack to learn signal routing visually.",
+        "whyBuilt": "Wanted to explore Web Audio API scheduling and real-time SVG curve math without touching CRUD forms.",
+        "architecture": "Decoupled audio graph manager written in TypeScript wrapped by a lightweight React canvas shell.",
+        "challenges": "Audio crackling during rapid parameter drags and React re-renders interfering with SVG cable coordinates.",
+        "solutions": "Used linearRampToValueAtTime for glitch-free audio changes and isolated cable positions inside refs.",
+        "learned": "How to keep high-frequency interactive state outside React reconciliation.",
+        "skillsDeveloped": "Stronger TypeScript state modeling and performance profiling.",
+        "finalOutcome": "Oscillator, filter, ADSR envelope, and delay nodes connect smoothly with stereo output.",
+        "futureResurrection": "Add preset sharing via compressed URL hashes and MIDI keyboard input."
+      },
+      "currentState": "Active development. Working on the visual routing engine.",
+      "createdAt": "2026-10-27T13:27:33.631Z",
+      "updatedAt": "2026-12-21T13:27:33.631Z",
+      "ownerId": "user-0872d8740386",
+      "priority": "Medium"
+    },
+    {
+      "_id": "proj-ciphermail",
+      "name": "CipherMail Notes",
+      "slug": "ciphermail-notes",
+      "shortDescription": "Zero-knowledge burn-after-reading snippet sharing CLI & web utility.",
+      "category": "Concept",
+      "type": "Concept",
+      "status": "Idea",
+      "year": 2026,
+      "startDate": "",
+      "endDate": "",
+      "technologies": [
+        "TypeScript",
+        "Redis",
+        "System Design"
+      ],
+      "tags": [
+        "security",
+        "cli",
+        "privacy"
+      ],
+      "skillLinks": [
+        {
+          "skillId": "skill-redis",
+          "name": "Redis",
+          "beforeLevel": "Learning",
+          "afterLevel": "Practicing"
+        }
+      ],
+      "docs": {
+        "originalIdea": "Developers paste API keys into Slack constantly. Build a one-command CLI that encrypts a secret in-browser/locally and generates a single-view expiring URL.",
+        "whyBuilt": "Great excuse to practice Redis TTL patterns and Web Crypto API.",
+        "architecture": "Planned: AES-GCM encryption client-side with key kept only in URL fragment (#), Redis for ephemeral ciphertext storage.",
+        "challenges": "",
+        "solutions": "",
+        "learned": "",
+        "skillsDeveloped": "",
+        "finalOutcome": "",
+        "futureResurrection": ""
+      },
+      "currentState": "Waiting in the idea vault for a free weekend sprint.",
+      "createdAt": "2026-12-14T13:27:33.631Z",
+      "updatedAt": "2026-12-14T13:27:33.632Z",
+      "ownerId": "user-0872d8740386",
+      "priority": "Medium"
+    },
+    {
+      "_id": "proj-c4727932e48a",
+      "ownerId": "user-e1d102ebae68",
+      "name": "VeriTrail",
+      "slug": "veritrail-58fe",
+      "shortDescription": "Cryptographic document verification system to eliminate academic credential forgery.",
+      "category": "Product",
+      "type": "Product",
+      "status": "In Development",
+      "priority": "High",
+      "year": 2026,
+      "startDate": "2026-08-28",
+      "endDate": "",
+      "githubUrl": "https://github.com/example/veritrail",
+      "liveUrl": "",
+      "technologies": [
+        "React",
+        "Node.js",
+        "PostgreSQL",
+        "Authentication"
+      ],
+      "tags": [
+        "security",
+        "verification"
+      ],
+      "skillLinks": [
+        {
+          "skillId": "skill-17b6918d64f5",
+          "name": "React",
+          "beforeLevel": "Intermediate",
+          "afterLevel": "Strong"
+        },
+        {
+          "skillId": "skill-85ec1ba9c835",
+          "name": "Node.js",
+          "beforeLevel": "Practicing",
+          "afterLevel": "Intermediate"
+        },
+        {
+          "skillId": "skill-ae448ba4589b",
+          "name": "Authentication",
+          "beforeLevel": "Learning",
+          "afterLevel": "Intermediate"
+        }
+      ],
+      "docs": {
+        "originalIdea": "University transcripts are emailed as editable PDFs. VeriTrail hashes issued documents client-side and anchors proofs for instant verification.",
+        "whyBuilt": "Campus hackathon pain point: manual verification of certificates took days.",
+        "architecture": "React client computes SHA-256 hashes locally.\n\n- Node.js + Express API\n- PostgreSQL metadata ledger\n- Merkle root batch anchoring",
+        "challenges": "Gas spikes during batch issuance and PDF metadata mismatch on re-save.",
+        "solutions": "- Batched hashes into Merkle trees (94% fewer on-chain writes)\n- Added clear byte-identity verification hint",
+        "learned": "Merkle proof verification, idempotent webhook handling, resilient error UX.",
+        "skillsDeveloped": "API contract design and multi-tenant auth thinking.",
+        "finalOutcome": "Working prototype with issuer portal and instant verifier.",
+        "futureResurrection": "- [ ] W3C Verifiable Credential JSON export\n- [ ] QR verification stamp\n- [ ] Real university pilot"
+      },
+      "timeline": [
+        {
+          "id": "tl-252d41f9ddbf",
+          "date": "2026-08-28",
+          "title": "Concept forged",
+          "description": "Runner-up at campus hackathon."
+        },
+        {
+          "id": "tl-c7739aec4f2e",
+          "date": "2026-10-02",
+          "title": "Merkle batcher shipped",
+          "description": "Cut write cost by 94%."
+        }
+      ],
+      "createdAt": "2026-08-28T13:56:50.639Z",
+      "updatedAt": "2026-12-24T13:56:50.639Z"
+    },
+    {
+      "_id": "proj-130037a9f73f",
+      "ownerId": "user-e1d102ebae68",
+      "name": "HealthSync",
+      "slug": "health-sync-62ce",
+      "shortDescription": "Unified dashboard aggregating fitness and sleep telemetry across wearables.",
+      "category": "Product",
+      "type": "Product",
+      "status": "Completed",
+      "priority": "Medium",
+      "year": 2025,
+      "startDate": "2026-02-09",
+      "endDate": "2026-08-08",
+      "githubUrl": "https://github.com/example/health-sync",
+      "liveUrl": "https://healthsync.example.com",
+      "technologies": [
+        "React",
+        "Node.js",
+        "MongoDB",
+        "API Design"
+      ],
+      "tags": [
+        "dashboard",
+        "shipped"
+      ],
+      "skillLinks": [
+        {
+          "skillId": "skill-17b6918d64f5",
+          "name": "React",
+          "beforeLevel": "Practicing",
+          "afterLevel": "Intermediate"
+        },
+        {
+          "skillId": "skill-03a6d5877208",
+          "name": "MongoDB",
+          "beforeLevel": "Learning",
+          "afterLevel": "Intermediate"
+        },
+        {
+          "skillId": "skill-9c9158e18597",
+          "name": "API Design",
+          "beforeLevel": "Learning",
+          "afterLevel": "Intermediate"
+        }
+      ],
+      "docs": {
+        "originalIdea": "Wearable ecosystems silo health history. HealthSync normalizes sleep, HRV, and activity into one view.",
+        "whyBuilt": "Switched watches mid-year and hated losing a continuous trendline.",
+        "architecture": "React dashboard + Node ingestion workers + MongoDB time-series collections.",
+        "challenges": "Timezone mismatches double-counting midnight sleep sessions.",
+        "solutions": "Stored all timestamps in UTC with source offset metadata.",
+        "learned": "Defensive data normalization and OAuth token refresh handling.",
+        "skillsDeveloped": "Time-series schema modeling and resilient API retry logic.",
+        "finalOutcome": "Live in production with steady beta users.",
+        "futureResurrection": "- [ ] Automated CSV export\n- [ ] Resting HR anomaly alerts"
+      },
+      "timeline": [],
+      "createdAt": "2026-02-09T13:56:50.639Z",
+      "updatedAt": "2026-11-11T13:56:50.639Z"
+    },
+    {
+      "_id": "proj-5fb2f02a9c63",
+      "ownerId": "user-e1d102ebae68",
+      "name": "StudyBuddy AI",
+      "slug": "study-buddy-30bb",
+      "shortDescription": "LLM-powered flashcard generator turning lecture PDFs into Anki decks.",
+      "category": "Experiment",
+      "type": "Experiment",
+      "status": "Abandoned",
+      "priority": "Low",
+      "year": 2024,
+      "startDate": "2025-09-02",
+      "endDate": "2025-11-11",
+      "githubUrl": "https://github.com/example/study-buddy",
+      "technologies": [
+        "React",
+        "Node.js",
+        "AI Integration"
+      ],
+      "tags": [
+        "ai",
+        "cost-issue"
+      ],
+      "skillLinks": [
+        {
+          "skillId": "skill-c8840e1cf978",
+          "name": "AI Integration",
+          "beforeLevel": "Learning",
+          "afterLevel": "Practicing"
+        }
+      ],
+      "docs": {
+        "originalIdea": "Turn 60-page lecture PDFs into spaced-repetition cards automatically.",
+        "whyBuilt": "Finals week crunch — manual cards took too long.",
+        "architecture": "PDF extraction feeding chunked prompts returning strict JSON card pairs.",
+        "challenges": "Hallucinations on diagrams and runaway free-tier API bills.",
+        "solutions": "Chunk deduplication and strict token budgets.",
+        "learned": "Unit economics matter as much as accuracy for free AI products.",
+        "skillsDeveloped": "Prompt design and JSON output validation.",
+        "finalOutcome": "Archived cleanly when hosted API costs exceeded viability.",
+        "futureResurrection": "- [ ] Revive with local WebGPU inference or BYO API key"
+      },
+      "timeline": [],
+      "createdAt": "2025-09-02T13:56:50.640Z",
+      "updatedAt": "2026-08-28T13:56:50.640Z"
+    },
+    {
+      "_id": "proj-2fc60153c5ef",
+      "ownerId": "user-e1d102ebae68",
+      "name": "SynthWave",
+      "slug": "synth-wave-3a1b",
+      "shortDescription": "Browser-based modular synthesizer with drag-and-drop virtual patch cables.",
+      "category": "Experiment",
+      "type": "Experiment",
+      "status": "In Development",
+      "priority": "Medium",
+      "year": 2026,
+      "startDate": "2026-10-27",
+      "endDate": "",
+      "liveUrl": "https://synthwave-dev.example.com",
+      "technologies": [
+        "React",
+        "TypeScript",
+        "Tailwind CSS"
+      ],
+      "tags": [
+        "audio",
+        "creative-coding"
+      ],
+      "skillLinks": [
+        {
+          "skillId": "skill-24a7b4dcce67",
+          "name": "TypeScript",
+          "beforeLevel": "Practicing",
+          "afterLevel": "Intermediate"
+        }
+      ],
+      "docs": {
+        "originalIdea": "Give beginners a tactile browser rack to learn modular audio routing visually.",
+        "whyBuilt": "Explore Web Audio API scheduling and real-time SVG curve math.",
+        "architecture": "Decoupled TypeScript audio graph engine wrapped in a thin React shell.",
+        "challenges": "Audio crackling during rapid slider drags.",
+        "solutions": "Used `linearRampToValueAtTime` and isolated live node coordinates in refs.",
+        "learned": "Keep high-frequency state outside React reconciliation.",
+        "skillsDeveloped": "TypeScript state modeling and browser performance profiling.",
+        "finalOutcome": "Oscillator, filter, ADSR, and delay nodes connect smoothly.",
+        "futureResurrection": "- [ ] Share presets via compressed URL hash\n- [ ] Web MIDI keyboard input"
+      },
+      "timeline": [],
+      "createdAt": "2026-10-27T13:56:50.640Z",
+      "updatedAt": "2026-12-21T13:56:50.640Z"
+    },
+    {
+      "_id": "proj-c53dfbedad4d",
+      "ownerId": "user-86bf1782953e",
+      "name": "VeriTrail",
+      "slug": "veritrail-e9b4",
+      "shortDescription": "Cryptographic document verification system to eliminate academic credential forgery.",
+      "category": "Product",
+      "type": "Product",
+      "status": "In Development",
+      "priority": "High",
+      "year": 2026,
+      "startDate": "2026-08-28",
+      "endDate": "",
+      "githubUrl": "https://github.com/example/veritrail",
+      "liveUrl": "",
+      "technologies": [
+        "React",
+        "Node.js",
+        "PostgreSQL",
+        "Authentication"
+      ],
+      "tags": [
+        "security",
+        "verification"
+      ],
+      "skillLinks": [
+        {
+          "skillId": "skill-3be81bafb032",
+          "name": "React",
+          "beforeLevel": "Intermediate",
+          "afterLevel": "Strong"
+        },
+        {
+          "skillId": "skill-b579312298b7",
+          "name": "Node.js",
+          "beforeLevel": "Practicing",
+          "afterLevel": "Intermediate"
+        },
+        {
+          "skillId": "skill-a90abcd7b4bc",
+          "name": "Authentication",
+          "beforeLevel": "Learning",
+          "afterLevel": "Intermediate"
+        }
+      ],
+      "docs": {
+        "originalIdea": "University transcripts are emailed as editable PDFs. VeriTrail hashes issued documents client-side and anchors proofs for instant verification.",
+        "whyBuilt": "Campus hackathon pain point: manual verification of certificates took days.",
+        "architecture": "React client computes SHA-256 hashes locally.\n\n- Node.js + Express API\n- PostgreSQL metadata ledger\n- Merkle root batch anchoring",
+        "challenges": "Gas spikes during batch issuance and PDF metadata mismatch on re-save.",
+        "solutions": "- Batched hashes into Merkle trees (94% fewer on-chain writes)\n- Added clear byte-identity verification hint",
+        "learned": "Merkle proof verification, idempotent webhook handling, resilient error UX.",
+        "skillsDeveloped": "API contract design and multi-tenant auth thinking.",
+        "finalOutcome": "Working prototype with issuer portal and instant verifier.",
+        "futureResurrection": "- [ ] W3C Verifiable Credential JSON export\n- [ ] QR verification stamp\n- [ ] Real university pilot"
+      },
+      "timeline": [
+        {
+          "id": "tl-632ef5de17ae",
+          "date": "2026-08-28",
+          "title": "Concept forged",
+          "description": "Runner-up at campus hackathon."
+        },
+        {
+          "id": "tl-b5a7623144e1",
+          "date": "2026-10-02",
+          "title": "Merkle batcher shipped",
+          "description": "Cut write cost by 94%."
+        }
+      ],
+      "createdAt": "2026-08-28T13:57:36.664Z",
+      "updatedAt": "2026-12-24T13:57:36.664Z"
+    },
+    {
+      "_id": "proj-8438d73d93d1",
+      "ownerId": "user-86bf1782953e",
+      "name": "HealthSync",
+      "slug": "health-sync-49b3",
+      "shortDescription": "Unified dashboard aggregating fitness and sleep telemetry across wearables.",
+      "category": "Product",
+      "type": "Product",
+      "status": "Completed",
+      "priority": "Medium",
+      "year": 2025,
+      "startDate": "2026-02-09",
+      "endDate": "2026-08-08",
+      "githubUrl": "https://github.com/example/health-sync",
+      "liveUrl": "https://healthsync.example.com",
+      "technologies": [
+        "React",
+        "Node.js",
+        "MongoDB",
+        "API Design"
+      ],
+      "tags": [
+        "dashboard",
+        "shipped"
+      ],
+      "skillLinks": [
+        {
+          "skillId": "skill-3be81bafb032",
+          "name": "React",
+          "beforeLevel": "Practicing",
+          "afterLevel": "Intermediate"
+        },
+        {
+          "skillId": "skill-c39e89c330dc",
+          "name": "MongoDB",
+          "beforeLevel": "Learning",
+          "afterLevel": "Intermediate"
+        },
+        {
+          "skillId": "skill-bb2a419535d2",
+          "name": "API Design",
+          "beforeLevel": "Learning",
+          "afterLevel": "Intermediate"
+        }
+      ],
+      "docs": {
+        "originalIdea": "Wearable ecosystems silo health history. HealthSync normalizes sleep, HRV, and activity into one view.",
+        "whyBuilt": "Switched watches mid-year and hated losing a continuous trendline.",
+        "architecture": "React dashboard + Node ingestion workers + MongoDB time-series collections.",
+        "challenges": "Timezone mismatches double-counting midnight sleep sessions.",
+        "solutions": "Stored all timestamps in UTC with source offset metadata.",
+        "learned": "Defensive data normalization and OAuth token refresh handling.",
+        "skillsDeveloped": "Time-series schema modeling and resilient API retry logic.",
+        "finalOutcome": "Live in production with steady beta users.",
+        "futureResurrection": "- [ ] Automated CSV export\n- [ ] Resting HR anomaly alerts"
+      },
+      "timeline": [],
+      "createdAt": "2026-02-09T13:57:36.664Z",
+      "updatedAt": "2026-11-11T13:57:36.664Z"
+    },
+    {
+      "_id": "proj-95279345bf42",
+      "ownerId": "user-86bf1782953e",
+      "name": "StudyBuddy AI",
+      "slug": "study-buddy-449b",
+      "shortDescription": "LLM-powered flashcard generator turning lecture PDFs into Anki decks.",
+      "category": "Experiment",
+      "type": "Experiment",
+      "status": "Abandoned",
+      "priority": "Low",
+      "year": 2024,
+      "startDate": "2025-09-02",
+      "endDate": "2025-11-11",
+      "githubUrl": "https://github.com/example/study-buddy",
+      "technologies": [
+        "React",
+        "Node.js",
+        "AI Integration"
+      ],
+      "tags": [
+        "ai",
+        "cost-issue"
+      ],
+      "skillLinks": [
+        {
+          "skillId": "skill-c2b089270040",
+          "name": "AI Integration",
+          "beforeLevel": "Learning",
+          "afterLevel": "Practicing"
+        }
+      ],
+      "docs": {
+        "originalIdea": "Turn 60-page lecture PDFs into spaced-repetition cards automatically.",
+        "whyBuilt": "Finals week crunch — manual cards took too long.",
+        "architecture": "PDF extraction feeding chunked prompts returning strict JSON card pairs.",
+        "challenges": "Hallucinations on diagrams and runaway free-tier API bills.",
+        "solutions": "Chunk deduplication and strict token budgets.",
+        "learned": "Unit economics matter as much as accuracy for free AI products.",
+        "skillsDeveloped": "Prompt design and JSON output validation.",
+        "finalOutcome": "Archived cleanly when hosted API costs exceeded viability.",
+        "futureResurrection": "- [ ] Revive with local WebGPU inference or BYO API key"
+      },
+      "timeline": [],
+      "createdAt": "2025-09-02T13:57:36.664Z",
+      "updatedAt": "2026-08-28T13:57:36.664Z"
+    },
+    {
+      "_id": "proj-ce36bcc1e2aa",
+      "ownerId": "user-86bf1782953e",
+      "name": "SynthWave",
+      "slug": "synth-wave-9748",
+      "shortDescription": "Browser-based modular synthesizer with drag-and-drop virtual patch cables.",
+      "category": "Experiment",
+      "type": "Experiment",
+      "status": "In Development",
+      "priority": "Medium",
+      "year": 2026,
+      "startDate": "2026-10-27",
+      "endDate": "",
+      "liveUrl": "https://synthwave-dev.example.com",
+      "technologies": [
+        "React",
+        "TypeScript",
+        "Tailwind CSS"
+      ],
+      "tags": [
+        "audio",
+        "creative-coding"
+      ],
+      "skillLinks": [
+        {
+          "skillId": "skill-45e20e79e5b7",
+          "name": "TypeScript",
+          "beforeLevel": "Practicing",
+          "afterLevel": "Intermediate"
+        }
+      ],
+      "docs": {
+        "originalIdea": "Give beginners a tactile browser rack to learn modular audio routing visually.",
+        "whyBuilt": "Explore Web Audio API scheduling and real-time SVG curve math.",
+        "architecture": "Decoupled TypeScript audio graph engine wrapped in a thin React shell.",
+        "challenges": "Audio crackling during rapid slider drags.",
+        "solutions": "Used `linearRampToValueAtTime` and isolated live node coordinates in refs.",
+        "learned": "Keep high-frequency state outside React reconciliation.",
+        "skillsDeveloped": "TypeScript state modeling and browser performance profiling.",
+        "finalOutcome": "Oscillator, filter, ADSR, and delay nodes connect smoothly.",
+        "futureResurrection": "- [ ] Share presets via compressed URL hash\n- [ ] Web MIDI keyboard input"
+      },
+      "timeline": [],
+      "createdAt": "2026-10-27T13:57:36.664Z",
+      "updatedAt": "2026-12-21T13:57:36.664Z"
+    }
+  ],
+  "jobs": [
+    {
+      "_id": "job-8c8d6b37edaa",
+      "ownerId": "user-0872d8740386",
+      "companyId": "comp-7f7a97f84179",
+      "company": "Linear",
+      "title": "Full-Stack Product Engineer",
+      "slug": "linear-fullstack-8e65",
+      "description": "Build ultra-fast local-first workflows, sync engines, and polished developer interfaces.",
+      "postingUrl": "https://linear.app/careers",
+      "roleCategory": "Full-Stack",
+      "location": "San Francisco / EU / Remote",
+      "workMode": "Remote",
+      "salaryRange": "$140k – $180k",
+      "applicationOpens": "2026-12-06",
+      "deadline": "2027-01-05",
+      "dateApplied": "2026-12-20",
+      "status": "Interviewing",
+      "priority": "Critical",
+      "resumeVersion": "Resume_v4_ProductEng.pdf",
+      "outcome": "",
+      "researchNotes": "Focus pitch on interaction latency, keyboard UX, and SynthWave audio ref architecture.",
+      "prep": {
+        "requiredSkills": [
+          "React",
+          "TypeScript",
+          "GraphQL",
+          "System Design",
+          "PostgreSQL"
+        ],
+        "matchingSkills": [
+          "React",
+          "TypeScript"
+        ],
+        "missingSkills": [
+          "GraphQL",
+          "System Design",
+          "PostgreSQL"
+        ],
+        "relevantProjectIds": [
+          "proj-f915c9f4af1f",
+          "proj-29ac84c17cef"
+        ]
+      },
+      "prepSections": {
+        "companyResearch": "Linear pioneered local-first SaaS with an IndexedDB sync engine and optimistic mutations.",
+        "whyCompany": "Tiny high-ownership teams and an unmatched bar for software craft and speed.",
+        "whyRole": "Combines React/TypeScript UI engineering with challenging sync and latency problems.",
+        "jdAnalysis": "- Strong React & TypeScript fundamentals\n- Comfort with GraphQL caching\n- Product taste and written communication",
+        "technicalRequirements": "```ts\n// Discuss optimistic update rollback pattern\nconst prev = cache.get(id);\ncache.set(id, patch);\n```",
+        "matchingSkills": "- React (Strong)\n- TypeScript (Intermediate)",
+        "missingSkills": "- GraphQL caching strategies\n- Distributed sync conflicts\n- Deeper PostgreSQL query tuning",
+        "prepRoadmap": "- [x] Review SynthWave render profiling notes\n- [ ] Build small GraphQL normalized cache demo\n- [ ] Practice 2 live coding UI tasks",
+        "relevantProjects": "SynthWave (performance outside React state) and HealthSync (multi-source normalization).",
+        "resumeUsed": "Resume_v4_ProductEng.pdf — emphasized product polish and shipped metrics.",
+        "interviewPrep": "Technical screen focuses on a fast filterable list and discussing tradeoffs from SynthWave.",
+        "recruiterQuestions": "- How do engineers balance craft polish against weekly cycle velocity?\n- What does the first month onboarding project look like?",
+        "communicationHistory": "Recruiter screen went well; moved to technical round.",
+        "finalReflection": ""
+      },
+      "activities": [
+        {
+          "id": "ja-4bf252295db9",
+          "date": "2026-12-14",
+          "type": "Discovered",
+          "title": "Found role on engineering blog",
+          "notes": "High-priority dream target.",
+          "outcome": "Tracking",
+          "followUpDate": ""
+        },
+        {
+          "id": "ja-5bdbb09559e9",
+          "date": "2026-12-20",
+          "type": "Applied",
+          "title": "Submitted tailored application",
+          "notes": "Attached Resume v4 + SynthWave note.",
+          "outcome": "Applied",
+          "followUpDate": "2026-12-27"
+        },
+        {
+          "id": "ja-2b51df51bfa6",
+          "date": "2026-12-24",
+          "type": "Recruiter Call",
+          "title": "30-min intro call",
+          "notes": "Strong alignment on product craft.",
+          "outcome": "Interviewing",
+          "followUpDate": "2026-12-30"
+        }
+      ],
+      "createdAt": "2026-12-14T13:48:03.381Z",
+      "updatedAt": "2026-12-24T13:48:03.381Z"
+    },
+    {
+      "_id": "job-1eb29054db4c",
+      "ownerId": "user-0872d8740386",
+      "companyId": "comp-5ebdeb4ce1fa",
+      "company": "Supabase",
+      "title": "Developer Experience Engineer",
+      "slug": "supabase-dx-c0c6",
+      "description": "Shape studio dashboards, SQL workflows, and API tooling for developers.",
+      "postingUrl": "https://supabase.com/careers",
+      "roleCategory": "Frontend / DX",
+      "location": "Global",
+      "workMode": "Remote",
+      "salaryRange": "$130k – $165k",
+      "applicationOpens": "2026-12-08",
+      "deadline": "2027-01-01",
+      "dateApplied": "2026-12-17",
+      "status": "Assessment",
+      "priority": "High",
+      "resumeVersion": "Resume_v4_Fullstack.pdf",
+      "outcome": "",
+      "researchNotes": "Remote India eligible. Make take-home super clear and well-documented.",
+      "prep": {
+        "requiredSkills": [
+          "React",
+          "TypeScript",
+          "PostgreSQL",
+          "Database Optimization",
+          "Docker"
+        ],
+        "matchingSkills": [
+          "React",
+          "TypeScript"
+        ],
+        "missingSkills": [
+          "PostgreSQL",
+          "Database Optimization",
+          "Docker"
+        ],
+        "relevantProjectIds": [
+          "proj-d5a06ab3720a"
+        ]
+      },
+      "prepSections": {
+        "companyResearch": "Open-source Postgres platform with huge developer trust.",
+        "whyCompany": "Aligns directly with building clean developer workflows and learning Postgres deeply.",
+        "whyRole": "Perfect blend of UI craft and database tooling.",
+        "jdAnalysis": "Take-home emphasizes UX clarity, Postgres query understanding, and clean PR structure.",
+        "technicalRequirements": "SQL EXPLAIN plans, React, TypeScript, Docker local dev.",
+        "matchingSkills": "- React\n- TypeScript",
+        "missingSkills": "- PostgreSQL internals\n- Query optimization",
+        "prepRoadmap": "- [x] Set up local Postgres sample dataset\n- [ ] Build slow-query inspector panel\n- [ ] Record 2-min walkthrough loom",
+        "relevantProjects": "VeriTrail",
+        "resumeUsed": "Resume_v4_Fullstack.pdf",
+        "interviewPrep": "Explain index selection tradeoffs clearly.",
+        "recruiterQuestions": "- How closely does DX collaborate with core Postgres contributors?",
+        "communicationHistory": "Received take-home prompt with 6-day window.",
+        "finalReflection": ""
+      },
+      "activities": [
+        {
+          "id": "ja-5edb87398a0d",
+          "date": "2026-12-17",
+          "type": "Applied",
+          "title": "Submitted application",
+          "notes": "",
+          "outcome": "Applied",
+          "followUpDate": ""
+        },
+        {
+          "id": "ja-078c752da2ef",
+          "date": "2026-12-23",
+          "type": "Assessment",
+          "title": "Received take-home prompt",
+          "notes": "Slow-query inspector task.",
+          "outcome": "Assessment",
+          "followUpDate": "2026-12-30"
+        }
+      ],
+      "createdAt": "2026-12-12T13:48:03.382Z",
+      "updatedAt": "2026-12-23T13:48:03.382Z"
+    },
+    {
+      "_id": "job-770c90e2b1b2",
+      "ownerId": "user-0872d8740386",
+      "companyId": "comp-542dc1eca6a6",
+      "company": "PostHog",
+      "title": "Product Engineer",
+      "slug": "posthog-product-eng-442a",
+      "description": "Own end-to-end features across analytics, session replay, and experiments.",
+      "postingUrl": "https://posthog.com/careers",
+      "roleCategory": "Product Engineering",
+      "location": "Global",
+      "workMode": "Remote",
+      "salaryRange": "$130k – $170k",
+      "applicationOpens": "2026-12-21",
+      "deadline": "2027-01-13",
+      "dateApplied": "",
+      "status": "Preparing",
+      "priority": "High",
+      "resumeVersion": "",
+      "outcome": "",
+      "researchNotes": "Remote India eligible. Read their public product handbook before writing cover note.",
+      "prep": {
+        "requiredSkills": [
+          "React",
+          "TypeScript",
+          "PostgreSQL",
+          "Database Optimization",
+          "System Design"
+        ],
+        "matchingSkills": [
+          "React",
+          "TypeScript"
+        ],
+        "missingSkills": [
+          "PostgreSQL",
+          "Database Optimization",
+          "System Design"
+        ],
+        "relevantProjectIds": [
+          "proj-29ac84c17cef"
+        ]
+      },
+      "prepSections": {
+        "companyResearch": "Public handbook, transparent compensation, high autonomy.",
+        "whyCompany": "Love their honest engineering culture and developer-focused products.",
+        "whyRole": "Matches analytics dashboard work from HealthSync.",
+        "prepRoadmap": "- [ ] Read handbook engineering page\n- [ ] Draft tailored cover note\n- [ ] Submit application"
+      },
+      "activities": [
+        {
+          "id": "ja-2f3caedf398b",
+          "date": "2026-12-24",
+          "type": "Discovered",
+          "title": "Spotted in HN Who is Hiring",
+          "notes": "",
+          "outcome": "Preparing",
+          "followUpDate": "2026-12-31"
+        }
+      ],
+      "createdAt": "2026-12-24T13:48:03.382Z",
+      "updatedAt": "2026-12-24T13:48:03.382Z"
+    },
+    {
+      "_id": "job-32be67e25063",
+      "ownerId": "user-0872d8740386",
+      "companyId": "comp-cd0084a3a1b1",
+      "company": "Stripe",
+      "title": "Software Engineer, API Platform",
+      "slug": "stripe-api-8936",
+      "description": "Design reliable developer APIs, webhooks, and versioning guarantees.",
+      "postingUrl": "https://stripe.com/jobs",
+      "roleCategory": "Backend",
+      "location": "Bengaluru",
+      "workMode": "Hybrid",
+      "salaryRange": "₹32L – ₹45L",
+      "applicationOpens": "",
+      "deadline": "",
+      "dateApplied": "2026-11-24",
+      "status": "Rejected",
+      "priority": "High",
+      "resumeVersion": "Resume_v3_General.pdf",
+      "outcome": "Rejected after system design screen — action item: drill distributed rate limiting.",
+      "researchNotes": "",
+      "prep": {
+        "requiredSkills": [
+          "API Design",
+          "System Design",
+          "PostgreSQL",
+          "Authentication",
+          "Redis"
+        ],
+        "matchingSkills": [
+          "API Design",
+          "Authentication"
+        ],
+        "missingSkills": [
+          "System Design",
+          "PostgreSQL",
+          "Redis"
+        ],
+        "relevantProjectIds": [
+          "proj-29ac84c17cef"
+        ]
+      },
+      "prepSections": {
+        "finalReflection": "Passed coding cleanly. Needed deeper tradeoff clarity on Redis sharding and idempotency keys."
+      },
+      "activities": [
+        {
+          "id": "ja-5ec4764efe17",
+          "date": "2026-11-24",
+          "type": "Applied",
+          "title": "Submitted application",
+          "notes": "",
+          "outcome": "Applied",
+          "followUpDate": ""
+        },
+        {
+          "id": "ja-c5687c32a155",
+          "date": "2026-12-08",
+          "type": "Interview",
+          "title": "System design screen",
+          "notes": "Rate limiter tradeoffs.",
+          "outcome": "Rejected",
+          "followUpDate": ""
+        }
+      ],
+      "createdAt": "2026-11-24T13:48:03.382Z",
+      "updatedAt": "2026-12-12T13:48:03.382Z"
+    },
+    {
+      "_id": "job-851e7ba68375",
+      "ownerId": "user-0872d8740386",
+      "companyId": "comp-fd313ae14edf",
+      "company": "Google",
+      "title": "SWE Summer Intern 2027",
+      "slug": "google-swe-intern-2027-6e90",
+      "description": "10–12 week software engineering internship across cloud, search, or developer platforms.",
+      "postingUrl": "https://careers.google.com",
+      "roleCategory": "Internship",
+      "location": "Bengaluru / Hyderabad",
+      "workMode": "On-site",
+      "salaryRange": "₹1.1L / mo",
+      "applicationOpens": "2027-01-15",
+      "deadline": "2027-03-01",
+      "dateApplied": "",
+      "status": "Tracking",
+      "priority": "Critical",
+      "resumeVersion": "",
+      "outcome": "",
+      "researchNotes": "2027 watchlist anchor target.",
+      "prep": {
+        "requiredSkills": [
+          "System Design",
+          "Node.js",
+          "PostgreSQL"
+        ],
+        "matchingSkills": [
+          "Node.js"
+        ],
+        "missingSkills": [
+          "System Design",
+          "PostgreSQL"
+        ],
+        "relevantProjectIds": [
+          "proj-d5a06ab3720a",
+          "proj-f915c9f4af1f"
+        ]
+      },
+      "prepSections": {
+        "prepRoadmap": "- [ ] Finish 2 graph/DP problem sets per week\n- [ ] Get referral confirmed before portal opens"
+      },
+      "activities": [],
+      "createdAt": "2026-12-16T13:48:03.382Z",
+      "updatedAt": "2026-12-18T13:48:03.382Z"
+    },
+    {
+      "_id": "job-4e29d4e1fea0",
+      "ownerId": "user-0872d8740386",
+      "companyId": "comp-9876a6babbc6",
+      "company": "Vercel",
+      "title": "Backend Engineer, Runtime",
+      "slug": "vercel-runtime-723b",
+      "description": "Edge routing, serverless runtime caching, and observability pipelines.",
+      "postingUrl": "https://vercel.com/careers",
+      "roleCategory": "Backend",
+      "location": "Remote",
+      "workMode": "Remote",
+      "salaryRange": "$155k – $190k",
+      "applicationOpens": "2027-01-25",
+      "deadline": "2027-03-26",
+      "dateApplied": "",
+      "status": "Open",
+      "priority": "Medium",
+      "resumeVersion": "",
+      "outcome": "",
+      "researchNotes": "Build Redis caching project first to strengthen fit.",
+      "prep": {
+        "requiredSkills": [
+          "Node.js",
+          "System Design",
+          "Redis",
+          "Docker",
+          "API Design"
+        ],
+        "matchingSkills": [
+          "Node.js",
+          "API Design"
+        ],
+        "missingSkills": [
+          "System Design",
+          "Redis",
+          "Docker"
+        ],
+        "relevantProjectIds": [
+          "proj-d5a06ab3720a"
+        ]
+      },
+      "prepSections": {},
+      "activities": [],
+      "createdAt": "2026-12-20T13:48:03.382Z",
+      "updatedAt": "2026-12-20T13:48:03.382Z"
+    },
+    {
+      "_id": "job-5c48b2e75699",
+      "ownerId": "user-e1d102ebae68",
+      "companyId": "comp-3826422ded74",
+      "company": "Linear",
+      "title": "Full-Stack Product Engineer",
+      "slug": "linear-fullstack-0d47",
+      "description": "Build ultra-fast local-first workflows, sync engines, and polished developer interfaces.",
+      "postingUrl": "https://linear.app/careers",
+      "roleCategory": "Full-Stack",
+      "location": "San Francisco / EU / Remote",
+      "workMode": "Remote",
+      "salaryRange": "$140k – $180k",
+      "applicationOpens": "2026-12-06",
+      "deadline": "2027-01-05",
+      "dateApplied": "2026-12-20",
+      "status": "Interviewing",
+      "priority": "Critical",
+      "resumeVersion": "Resume_v4_ProductEng.pdf",
+      "outcome": "",
+      "researchNotes": "Focus pitch on interaction latency, keyboard UX, and SynthWave audio ref architecture.",
+      "prep": {
+        "requiredSkills": [
+          "React",
+          "TypeScript",
+          "GraphQL",
+          "System Design",
+          "PostgreSQL"
+        ],
+        "matchingSkills": [
+          "React",
+          "TypeScript"
+        ],
+        "missingSkills": [
+          "GraphQL",
+          "System Design",
+          "PostgreSQL"
+        ],
+        "relevantProjectIds": [
+          "proj-2fc60153c5ef",
+          "proj-130037a9f73f"
+        ]
+      },
+      "prepSections": {
+        "companyResearch": "Linear pioneered local-first SaaS with an IndexedDB sync engine and optimistic mutations.",
+        "whyCompany": "Tiny high-ownership teams and an unmatched bar for software craft and speed.",
+        "whyRole": "Combines React/TypeScript UI engineering with challenging sync and latency problems.",
+        "jdAnalysis": "- Strong React & TypeScript fundamentals\n- Comfort with GraphQL caching\n- Product taste and written communication",
+        "technicalRequirements": "```ts\n// Discuss optimistic update rollback pattern\nconst prev = cache.get(id);\ncache.set(id, patch);\n```",
+        "matchingSkills": "- React (Strong)\n- TypeScript (Intermediate)",
+        "missingSkills": "- GraphQL caching strategies\n- Distributed sync conflicts\n- Deeper PostgreSQL query tuning",
+        "prepRoadmap": "- [x] Review SynthWave render profiling notes\n- [ ] Build small GraphQL normalized cache demo\n- [ ] Practice 2 live coding UI tasks",
+        "relevantProjects": "SynthWave (performance outside React state) and HealthSync (multi-source normalization).",
+        "resumeUsed": "Resume_v4_ProductEng.pdf — emphasized product polish and shipped metrics.",
+        "interviewPrep": "Technical screen focuses on a fast filterable list and discussing tradeoffs from SynthWave.",
+        "recruiterQuestions": "- How do engineers balance craft polish against weekly cycle velocity?\n- What does the first month onboarding project look like?",
+        "communicationHistory": "Recruiter screen went well; moved to technical round.",
+        "finalReflection": ""
+      },
+      "activities": [
+        {
+          "id": "ja-4d922335bc7c",
+          "date": "2026-12-14",
+          "type": "Discovered",
+          "title": "Found role on engineering blog",
+          "notes": "High-priority dream target.",
+          "outcome": "Tracking",
+          "followUpDate": ""
+        },
+        {
+          "id": "ja-ea34bc3ca729",
+          "date": "2026-12-20",
+          "type": "Applied",
+          "title": "Submitted tailored application",
+          "notes": "Attached Resume v4 + SynthWave note.",
+          "outcome": "Applied",
+          "followUpDate": "2026-12-27"
+        },
+        {
+          "id": "ja-eb20c5745c38",
+          "date": "2026-12-24",
+          "type": "Recruiter Call",
+          "title": "30-min intro call",
+          "notes": "Strong alignment on product craft.",
+          "outcome": "Interviewing",
+          "followUpDate": "2026-12-30"
+        }
+      ],
+      "createdAt": "2026-12-14T13:56:50.640Z",
+      "updatedAt": "2026-12-24T13:56:50.640Z"
+    },
+    {
+      "_id": "job-1f45ec650250",
+      "ownerId": "user-e1d102ebae68",
+      "companyId": "comp-4bcc4e30835d",
+      "company": "Supabase",
+      "title": "Developer Experience Engineer",
+      "slug": "supabase-dx-8d8e",
+      "description": "Shape studio dashboards, SQL workflows, and API tooling for developers.",
+      "postingUrl": "https://supabase.com/careers",
+      "roleCategory": "Frontend / DX",
+      "location": "Global",
+      "workMode": "Remote",
+      "salaryRange": "$130k – $165k",
+      "applicationOpens": "2026-12-08",
+      "deadline": "2027-01-01",
+      "dateApplied": "2026-12-17",
+      "status": "Assessment",
+      "priority": "High",
+      "resumeVersion": "Resume_v4_Fullstack.pdf",
+      "outcome": "",
+      "researchNotes": "Remote India eligible. Make take-home super clear and well-documented.",
+      "prep": {
+        "requiredSkills": [
+          "React",
+          "TypeScript",
+          "PostgreSQL",
+          "Database Optimization",
+          "Docker"
+        ],
+        "matchingSkills": [
+          "React",
+          "TypeScript"
+        ],
+        "missingSkills": [
+          "PostgreSQL",
+          "Database Optimization",
+          "Docker"
+        ],
+        "relevantProjectIds": [
+          "proj-c4727932e48a"
+        ]
+      },
+      "prepSections": {
+        "companyResearch": "Open-source Postgres platform with huge developer trust.",
+        "whyCompany": "Aligns directly with building clean developer workflows and learning Postgres deeply.",
+        "whyRole": "Perfect blend of UI craft and database tooling.",
+        "jdAnalysis": "Take-home emphasizes UX clarity, Postgres query understanding, and clean PR structure.",
+        "technicalRequirements": "SQL EXPLAIN plans, React, TypeScript, Docker local dev.",
+        "matchingSkills": "- React\n- TypeScript",
+        "missingSkills": "- PostgreSQL internals\n- Query optimization",
+        "prepRoadmap": "- [x] Set up local Postgres sample dataset\n- [ ] Build slow-query inspector panel\n- [ ] Record 2-min walkthrough loom",
+        "relevantProjects": "VeriTrail",
+        "resumeUsed": "Resume_v4_Fullstack.pdf",
+        "interviewPrep": "Explain index selection tradeoffs clearly.",
+        "recruiterQuestions": "- How closely does DX collaborate with core Postgres contributors?",
+        "communicationHistory": "Received take-home prompt with 6-day window.",
+        "finalReflection": ""
+      },
+      "activities": [
+        {
+          "id": "ja-89b1ce152e9b",
+          "date": "2026-12-17",
+          "type": "Applied",
+          "title": "Submitted application",
+          "notes": "",
+          "outcome": "Applied",
+          "followUpDate": ""
+        },
+        {
+          "id": "ja-66b186a5fbe2",
+          "date": "2026-12-23",
+          "type": "Assessment",
+          "title": "Received take-home prompt",
+          "notes": "Slow-query inspector task.",
+          "outcome": "Assessment",
+          "followUpDate": "2026-12-30"
+        }
+      ],
+      "createdAt": "2026-12-12T13:56:50.640Z",
+      "updatedAt": "2026-12-23T13:56:50.640Z"
+    },
+    {
+      "_id": "job-e658bdba9ae2",
+      "ownerId": "user-e1d102ebae68",
+      "companyId": "comp-eb80b84fb05e",
+      "company": "PostHog",
+      "title": "Product Engineer",
+      "slug": "posthog-product-eng-e15f",
+      "description": "Own end-to-end features across analytics, session replay, and experiments.",
+      "postingUrl": "https://posthog.com/careers",
+      "roleCategory": "Product Engineering",
+      "location": "Global",
+      "workMode": "Remote",
+      "salaryRange": "$130k – $170k",
+      "applicationOpens": "2026-12-21",
+      "deadline": "2027-01-13",
+      "dateApplied": "",
+      "status": "Preparing",
+      "priority": "High",
+      "resumeVersion": "",
+      "outcome": "",
+      "researchNotes": "Remote India eligible. Read their public product handbook before writing cover note.",
+      "prep": {
+        "requiredSkills": [
+          "React",
+          "TypeScript",
+          "PostgreSQL",
+          "Database Optimization",
+          "System Design"
+        ],
+        "matchingSkills": [
+          "React",
+          "TypeScript"
+        ],
+        "missingSkills": [
+          "PostgreSQL",
+          "Database Optimization",
+          "System Design"
+        ],
+        "relevantProjectIds": [
+          "proj-130037a9f73f"
+        ]
+      },
+      "prepSections": {
+        "companyResearch": "Public handbook, transparent compensation, high autonomy.",
+        "whyCompany": "Love their honest engineering culture and developer-focused products.",
+        "whyRole": "Matches analytics dashboard work from HealthSync.",
+        "prepRoadmap": "- [ ] Read handbook engineering page\n- [ ] Draft tailored cover note\n- [ ] Submit application"
+      },
+      "activities": [
+        {
+          "id": "ja-4ef17d135a3b",
+          "date": "2026-12-24",
+          "type": "Discovered",
+          "title": "Spotted in HN Who is Hiring",
+          "notes": "",
+          "outcome": "Preparing",
+          "followUpDate": "2026-12-31"
+        }
+      ],
+      "createdAt": "2026-12-24T13:56:50.640Z",
+      "updatedAt": "2026-12-24T13:56:50.640Z"
+    },
+    {
+      "_id": "job-524b511e6162",
+      "ownerId": "user-e1d102ebae68",
+      "companyId": "comp-89933e58eb33",
+      "company": "Stripe",
+      "title": "Software Engineer, API Platform",
+      "slug": "stripe-api-064a",
+      "description": "Design reliable developer APIs, webhooks, and versioning guarantees.",
+      "postingUrl": "https://stripe.com/jobs",
+      "roleCategory": "Backend",
+      "location": "Bengaluru",
+      "workMode": "Hybrid",
+      "salaryRange": "₹32L – ₹45L",
+      "applicationOpens": "",
+      "deadline": "",
+      "dateApplied": "2026-11-24",
+      "status": "Rejected",
+      "priority": "High",
+      "resumeVersion": "Resume_v3_General.pdf",
+      "outcome": "Rejected after system design screen — action item: drill distributed rate limiting.",
+      "researchNotes": "",
+      "prep": {
+        "requiredSkills": [
+          "API Design",
+          "System Design",
+          "PostgreSQL",
+          "Authentication",
+          "Redis"
+        ],
+        "matchingSkills": [
+          "API Design",
+          "Authentication"
+        ],
+        "missingSkills": [
+          "System Design",
+          "PostgreSQL",
+          "Redis"
+        ],
+        "relevantProjectIds": [
+          "proj-130037a9f73f"
+        ]
+      },
+      "prepSections": {
+        "finalReflection": "Passed coding cleanly. Needed deeper tradeoff clarity on Redis sharding and idempotency keys."
+      },
+      "activities": [
+        {
+          "id": "ja-b0024a015d98",
+          "date": "2026-11-24",
+          "type": "Applied",
+          "title": "Submitted application",
+          "notes": "",
+          "outcome": "Applied",
+          "followUpDate": ""
+        },
+        {
+          "id": "ja-9b9bf6ac672b",
+          "date": "2026-12-08",
+          "type": "Interview",
+          "title": "System design screen",
+          "notes": "Rate limiter tradeoffs.",
+          "outcome": "Rejected",
+          "followUpDate": ""
+        }
+      ],
+      "createdAt": "2026-11-24T13:56:50.641Z",
+      "updatedAt": "2026-12-12T13:56:50.641Z"
+    },
+    {
+      "_id": "job-02d24468b9d1",
+      "ownerId": "user-e1d102ebae68",
+      "companyId": "comp-4f46cf9a8795",
+      "company": "Google",
+      "title": "SWE Summer Intern 2027",
+      "slug": "google-swe-intern-2027-8d1c",
+      "description": "10–12 week software engineering internship across cloud, search, or developer platforms.",
+      "postingUrl": "https://careers.google.com",
+      "roleCategory": "Internship",
+      "location": "Bengaluru / Hyderabad",
+      "workMode": "On-site",
+      "salaryRange": "₹1.1L / mo",
+      "applicationOpens": "2027-01-15",
+      "deadline": "2027-03-01",
+      "dateApplied": "",
+      "status": "Tracking",
+      "priority": "Critical",
+      "resumeVersion": "",
+      "outcome": "",
+      "researchNotes": "2027 watchlist anchor target.",
+      "prep": {
+        "requiredSkills": [
+          "System Design",
+          "Node.js",
+          "PostgreSQL"
+        ],
+        "matchingSkills": [
+          "Node.js"
+        ],
+        "missingSkills": [
+          "System Design",
+          "PostgreSQL"
+        ],
+        "relevantProjectIds": [
+          "proj-c4727932e48a",
+          "proj-2fc60153c5ef"
+        ]
+      },
+      "prepSections": {
+        "prepRoadmap": "- [ ] Finish 2 graph/DP problem sets per week\n- [ ] Get referral confirmed before portal opens"
+      },
+      "activities": [],
+      "createdAt": "2026-12-16T13:56:50.641Z",
+      "updatedAt": "2026-12-18T13:56:50.641Z"
+    },
+    {
+      "_id": "job-1f13f01346f0",
+      "ownerId": "user-e1d102ebae68",
+      "companyId": "comp-6e1b4c3f2e27",
+      "company": "Vercel",
+      "title": "Backend Engineer, Runtime",
+      "slug": "vercel-runtime-5aed",
+      "description": "Edge routing, serverless runtime caching, and observability pipelines.",
+      "postingUrl": "https://vercel.com/careers",
+      "roleCategory": "Backend",
+      "location": "Remote",
+      "workMode": "Remote",
+      "salaryRange": "$155k – $190k",
+      "applicationOpens": "2027-01-25",
+      "deadline": "2027-03-26",
+      "dateApplied": "",
+      "status": "Open",
+      "priority": "Medium",
+      "resumeVersion": "",
+      "outcome": "",
+      "researchNotes": "Build Redis caching project first to strengthen fit.",
+      "prep": {
+        "requiredSkills": [
+          "Node.js",
+          "System Design",
+          "Redis",
+          "Docker",
+          "API Design"
+        ],
+        "matchingSkills": [
+          "Node.js",
+          "API Design"
+        ],
+        "missingSkills": [
+          "System Design",
+          "Redis",
+          "Docker"
+        ],
+        "relevantProjectIds": [
+          "proj-c4727932e48a"
+        ]
+      },
+      "prepSections": {},
+      "activities": [],
+      "createdAt": "2026-12-20T13:56:50.641Z",
+      "updatedAt": "2026-12-20T13:56:50.641Z"
+    },
+    {
+      "_id": "job-b08372174576",
+      "ownerId": "user-86bf1782953e",
+      "companyId": "comp-9b3dc919fd5d",
+      "company": "Linear",
+      "title": "Full-Stack Product Engineer",
+      "slug": "linear-fullstack-8318",
+      "description": "Build ultra-fast local-first workflows, sync engines, and polished developer interfaces.",
+      "postingUrl": "https://linear.app/careers",
+      "roleCategory": "Full-Stack",
+      "location": "San Francisco / EU / Remote",
+      "workMode": "Remote",
+      "salaryRange": "$140k – $180k",
+      "applicationOpens": "2026-12-06",
+      "deadline": "2027-01-05",
+      "dateApplied": "2026-12-20",
+      "status": "Interviewing",
+      "priority": "Critical",
+      "resumeVersion": "Resume_v4_ProductEng.pdf",
+      "outcome": "",
+      "researchNotes": "Focus pitch on interaction latency, keyboard UX, and SynthWave audio ref architecture.",
+      "prep": {
+        "requiredSkills": [
+          "React",
+          "TypeScript",
+          "GraphQL",
+          "System Design",
+          "PostgreSQL"
+        ],
+        "matchingSkills": [
+          "React",
+          "TypeScript"
+        ],
+        "missingSkills": [
+          "GraphQL",
+          "System Design",
+          "PostgreSQL"
+        ],
+        "relevantProjectIds": [
+          "proj-ce36bcc1e2aa",
+          "proj-8438d73d93d1"
+        ]
+      },
+      "prepSections": {
+        "companyResearch": "Linear pioneered local-first SaaS with an IndexedDB sync engine and optimistic mutations.",
+        "whyCompany": "Tiny high-ownership teams and an unmatched bar for software craft and speed.",
+        "whyRole": "Combines React/TypeScript UI engineering with challenging sync and latency problems.",
+        "jdAnalysis": "- Strong React & TypeScript fundamentals\n- Comfort with GraphQL caching\n- Product taste and written communication",
+        "technicalRequirements": "```ts\n// Discuss optimistic update rollback pattern\nconst prev = cache.get(id);\ncache.set(id, patch);\n```",
+        "matchingSkills": "- React (Strong)\n- TypeScript (Intermediate)",
+        "missingSkills": "- GraphQL caching strategies\n- Distributed sync conflicts\n- Deeper PostgreSQL query tuning",
+        "prepRoadmap": "- [x] Review SynthWave render profiling notes\n- [ ] Build small GraphQL normalized cache demo\n- [ ] Practice 2 live coding UI tasks",
+        "relevantProjects": "SynthWave (performance outside React state) and HealthSync (multi-source normalization).",
+        "resumeUsed": "Resume_v4_ProductEng.pdf — emphasized product polish and shipped metrics.",
+        "interviewPrep": "Technical screen focuses on a fast filterable list and discussing tradeoffs from SynthWave.",
+        "recruiterQuestions": "- How do engineers balance craft polish against weekly cycle velocity?\n- What does the first month onboarding project look like?",
+        "communicationHistory": "Recruiter screen went well; moved to technical round.",
+        "finalReflection": ""
+      },
+      "activities": [
+        {
+          "id": "ja-ff4ba0b8d0ed",
+          "date": "2026-12-14",
+          "type": "Discovered",
+          "title": "Found role on engineering blog",
+          "notes": "High-priority dream target.",
+          "outcome": "Tracking",
+          "followUpDate": ""
+        },
+        {
+          "id": "ja-80633a171fe6",
+          "date": "2026-12-20",
+          "type": "Applied",
+          "title": "Submitted tailored application",
+          "notes": "Attached Resume v4 + SynthWave note.",
+          "outcome": "Applied",
+          "followUpDate": "2026-12-27"
+        },
+        {
+          "id": "ja-d262b1a59998",
+          "date": "2026-12-24",
+          "type": "Recruiter Call",
+          "title": "30-min intro call",
+          "notes": "Strong alignment on product craft.",
+          "outcome": "Interviewing",
+          "followUpDate": "2026-12-30"
+        }
+      ],
+      "createdAt": "2026-12-14T13:57:36.664Z",
+      "updatedAt": "2026-12-24T13:57:36.664Z"
+    },
+    {
+      "_id": "job-107071dce445",
+      "ownerId": "user-86bf1782953e",
+      "companyId": "comp-619e989eaa21",
+      "company": "Supabase",
+      "title": "Developer Experience Engineer",
+      "slug": "supabase-dx-23b4",
+      "description": "Shape studio dashboards, SQL workflows, and API tooling for developers.",
+      "postingUrl": "https://supabase.com/careers",
+      "roleCategory": "Frontend / DX",
+      "location": "Global",
+      "workMode": "Remote",
+      "salaryRange": "$130k – $165k",
+      "applicationOpens": "2026-12-08",
+      "deadline": "2027-01-01",
+      "dateApplied": "2026-12-17",
+      "status": "Assessment",
+      "priority": "High",
+      "resumeVersion": "Resume_v4_Fullstack.pdf",
+      "outcome": "",
+      "researchNotes": "Remote India eligible. Make take-home super clear and well-documented.",
+      "prep": {
+        "requiredSkills": [
+          "React",
+          "TypeScript",
+          "PostgreSQL",
+          "Database Optimization",
+          "Docker"
+        ],
+        "matchingSkills": [
+          "React",
+          "TypeScript"
+        ],
+        "missingSkills": [
+          "PostgreSQL",
+          "Database Optimization",
+          "Docker"
+        ],
+        "relevantProjectIds": [
+          "proj-c53dfbedad4d"
+        ]
+      },
+      "prepSections": {
+        "companyResearch": "Open-source Postgres platform with huge developer trust.",
+        "whyCompany": "Aligns directly with building clean developer workflows and learning Postgres deeply.",
+        "whyRole": "Perfect blend of UI craft and database tooling.",
+        "jdAnalysis": "Take-home emphasizes UX clarity, Postgres query understanding, and clean PR structure.",
+        "technicalRequirements": "SQL EXPLAIN plans, React, TypeScript, Docker local dev.",
+        "matchingSkills": "- React\n- TypeScript",
+        "missingSkills": "- PostgreSQL internals\n- Query optimization",
+        "prepRoadmap": "- [x] Set up local Postgres sample dataset\n- [ ] Build slow-query inspector panel\n- [ ] Record 2-min walkthrough loom",
+        "relevantProjects": "VeriTrail",
+        "resumeUsed": "Resume_v4_Fullstack.pdf",
+        "interviewPrep": "Explain index selection tradeoffs clearly.",
+        "recruiterQuestions": "- How closely does DX collaborate with core Postgres contributors?",
+        "communicationHistory": "Received take-home prompt with 6-day window.",
+        "finalReflection": ""
+      },
+      "activities": [
+        {
+          "id": "ja-0bcf67be15b1",
+          "date": "2026-12-17",
+          "type": "Applied",
+          "title": "Submitted application",
+          "notes": "",
+          "outcome": "Applied",
+          "followUpDate": ""
+        },
+        {
+          "id": "ja-74343851d88b",
+          "date": "2026-12-23",
+          "type": "Assessment",
+          "title": "Received take-home prompt",
+          "notes": "Slow-query inspector task.",
+          "outcome": "Assessment",
+          "followUpDate": "2026-12-30"
+        }
+      ],
+      "createdAt": "2026-12-12T13:57:36.666Z",
+      "updatedAt": "2026-12-23T13:57:36.666Z"
+    },
+    {
+      "_id": "job-1fd459b267a6",
+      "ownerId": "user-86bf1782953e",
+      "companyId": "comp-7777389f4c30",
+      "company": "PostHog",
+      "title": "Product Engineer",
+      "slug": "posthog-product-eng-3980",
+      "description": "Own end-to-end features across analytics, session replay, and experiments.",
+      "postingUrl": "https://posthog.com/careers",
+      "roleCategory": "Product Engineering",
+      "location": "Global",
+      "workMode": "Remote",
+      "salaryRange": "$130k – $170k",
+      "applicationOpens": "2026-12-21",
+      "deadline": "2027-01-13",
+      "dateApplied": "",
+      "status": "Preparing",
+      "priority": "High",
+      "resumeVersion": "",
+      "outcome": "",
+      "researchNotes": "Remote India eligible. Read their public product handbook before writing cover note.",
+      "prep": {
+        "requiredSkills": [
+          "React",
+          "TypeScript",
+          "PostgreSQL",
+          "Database Optimization",
+          "System Design"
+        ],
+        "matchingSkills": [
+          "React",
+          "TypeScript"
+        ],
+        "missingSkills": [
+          "PostgreSQL",
+          "Database Optimization",
+          "System Design"
+        ],
+        "relevantProjectIds": [
+          "proj-8438d73d93d1"
+        ]
+      },
+      "prepSections": {
+        "companyResearch": "Public handbook, transparent compensation, high autonomy.",
+        "whyCompany": "Love their honest engineering culture and developer-focused products.",
+        "whyRole": "Matches analytics dashboard work from HealthSync.",
+        "prepRoadmap": "- [ ] Read handbook engineering page\n- [ ] Draft tailored cover note\n- [ ] Submit application"
+      },
+      "activities": [
+        {
+          "id": "ja-50a545c9e262",
+          "date": "2026-12-24",
+          "type": "Discovered",
+          "title": "Spotted in HN Who is Hiring",
+          "notes": "",
+          "outcome": "Preparing",
+          "followUpDate": "2026-12-31"
+        }
+      ],
+      "createdAt": "2026-12-24T13:57:36.666Z",
+      "updatedAt": "2026-12-24T13:57:36.666Z"
+    },
+    {
+      "_id": "job-2cec71d94cfe",
+      "ownerId": "user-86bf1782953e",
+      "companyId": "comp-803ad14c5751",
+      "company": "Stripe",
+      "title": "Software Engineer, API Platform",
+      "slug": "stripe-api-c92e",
+      "description": "Design reliable developer APIs, webhooks, and versioning guarantees.",
+      "postingUrl": "https://stripe.com/jobs",
+      "roleCategory": "Backend",
+      "location": "Bengaluru",
+      "workMode": "Hybrid",
+      "salaryRange": "₹32L – ₹45L",
+      "applicationOpens": "",
+      "deadline": "",
+      "dateApplied": "2026-11-24",
+      "status": "Rejected",
+      "priority": "High",
+      "resumeVersion": "Resume_v3_General.pdf",
+      "outcome": "Rejected after system design screen — action item: drill distributed rate limiting.",
+      "researchNotes": "",
+      "prep": {
+        "requiredSkills": [
+          "API Design",
+          "System Design",
+          "PostgreSQL",
+          "Authentication",
+          "Redis"
+        ],
+        "matchingSkills": [
+          "API Design",
+          "Authentication"
+        ],
+        "missingSkills": [
+          "System Design",
+          "PostgreSQL",
+          "Redis"
+        ],
+        "relevantProjectIds": [
+          "proj-8438d73d93d1"
+        ]
+      },
+      "prepSections": {
+        "finalReflection": "Passed coding cleanly. Needed deeper tradeoff clarity on Redis sharding and idempotency keys."
+      },
+      "activities": [
+        {
+          "id": "ja-dc2e3039f355",
+          "date": "2026-11-24",
+          "type": "Applied",
+          "title": "Submitted application",
+          "notes": "",
+          "outcome": "Applied",
+          "followUpDate": ""
+        },
+        {
+          "id": "ja-2c46b495f3d3",
+          "date": "2026-12-08",
+          "type": "Interview",
+          "title": "System design screen",
+          "notes": "Rate limiter tradeoffs.",
+          "outcome": "Rejected",
+          "followUpDate": ""
+        }
+      ],
+      "createdAt": "2026-11-24T13:57:36.666Z",
+      "updatedAt": "2026-12-12T13:57:36.666Z"
+    },
+    {
+      "_id": "job-7ab68fc30d59",
+      "ownerId": "user-86bf1782953e",
+      "companyId": "comp-28e1f3700e75",
+      "company": "Google",
+      "title": "SWE Summer Intern 2027",
+      "slug": "google-swe-intern-2027-35c6",
+      "description": "10–12 week software engineering internship across cloud, search, or developer platforms.",
+      "postingUrl": "https://careers.google.com",
+      "roleCategory": "Internship",
+      "location": "Bengaluru / Hyderabad",
+      "workMode": "On-site",
+      "salaryRange": "₹1.1L / mo",
+      "applicationOpens": "2027-01-15",
+      "deadline": "2027-03-01",
+      "dateApplied": "",
+      "status": "Tracking",
+      "priority": "Critical",
+      "resumeVersion": "",
+      "outcome": "",
+      "researchNotes": "2027 watchlist anchor target.",
+      "prep": {
+        "requiredSkills": [
+          "System Design",
+          "Node.js",
+          "PostgreSQL"
+        ],
+        "matchingSkills": [
+          "Node.js"
+        ],
+        "missingSkills": [
+          "System Design",
+          "PostgreSQL"
+        ],
+        "relevantProjectIds": [
+          "proj-c53dfbedad4d",
+          "proj-ce36bcc1e2aa"
+        ]
+      },
+      "prepSections": {
+        "prepRoadmap": "- [ ] Finish 2 graph/DP problem sets per week\n- [ ] Get referral confirmed before portal opens"
+      },
+      "activities": [],
+      "createdAt": "2026-12-16T13:57:36.666Z",
+      "updatedAt": "2026-12-18T13:57:36.666Z"
+    },
+    {
+      "_id": "job-03d11ed1b201",
+      "ownerId": "user-86bf1782953e",
+      "companyId": "comp-d72d9293532d",
+      "company": "Vercel",
+      "title": "Backend Engineer, Runtime",
+      "slug": "vercel-runtime-a2dd",
+      "description": "Edge routing, serverless runtime caching, and observability pipelines.",
+      "postingUrl": "https://vercel.com/careers",
+      "roleCategory": "Backend",
+      "location": "Remote",
+      "workMode": "Remote",
+      "salaryRange": "$155k – $190k",
+      "applicationOpens": "2027-01-25",
+      "deadline": "2027-03-26",
+      "dateApplied": "",
+      "status": "Open",
+      "priority": "Medium",
+      "resumeVersion": "",
+      "outcome": "",
+      "researchNotes": "Build Redis caching project first to strengthen fit.",
+      "prep": {
+        "requiredSkills": [
+          "Node.js",
+          "System Design",
+          "Redis",
+          "Docker",
+          "API Design"
+        ],
+        "matchingSkills": [
+          "Node.js",
+          "API Design"
+        ],
+        "missingSkills": [
+          "System Design",
+          "Redis",
+          "Docker"
+        ],
+        "relevantProjectIds": [
+          "proj-c53dfbedad4d"
+        ]
+      },
+      "prepSections": {},
+      "activities": [],
+      "createdAt": "2026-12-20T13:57:36.666Z",
+      "updatedAt": "2026-12-20T13:57:36.666Z"
+    }
+  ],
+  "opportunities": [
+    {
+      "_id": "opp-gsoc",
+      "name": "Google Summer of Code 2027",
+      "organization": "Google Open Source",
+      "slug": "gsoc-2027",
+      "category": "Open-Source Program",
+      "description": "Mentored open-source coding stipend program contributing directly to major ecosystems.",
+      "url": "https://summerofcode.withgoogle.com",
+      "eligibility": "Students and open-source beginners 18+.",
+      "location": "Global",
+      "workMode": "Remote",
+      "openingDate": "2027-01-10",
+      "deadline": "2027-02-16",
+      "commitment": "12–22 weeks (175–350 hrs)",
+      "reward": "$1,500 – $6,600 stipend",
+      "status": "Shortlisted",
+      "tags": [
+        "open-source",
+        "mentorship"
+      ],
+      "prep": {
+        "whyWorthPursuing": "Unbeatable real-world codebase credibility, strong mentorship, and direct proof of collaboration on large systems.",
+        "eligibilityChecklist": [
+          {
+            "id": "ec1",
+            "label": "18+ years old",
+            "met": true
+          },
+          {
+            "id": "ec2",
+            "label": "Pick 2 target orgs matching React/Node stack",
+            "met": true
+          },
+          {
+            "id": "ec3",
+            "label": "Land 3 small PRs before proposal window",
+            "met": false
+          },
+          {
+            "id": "ec4",
+            "label": "Draft detailed technical proposal with timeline",
+            "met": false
+          }
+        ],
+        "requiredSkills": [
+          "React",
+          "Node.js",
+          "TypeScript",
+          "API Design"
+        ],
+        "matchingSkills": [
+          "React",
+          "Node.js",
+          "TypeScript",
+          "API Design"
+        ],
+        "missingSkills": [],
+        "roadmap": "Week 1: Shortlist issues labeled good-first-issue.\nWeek 2–4: Submit fixes and ask thoughtful architecture questions.\nWeek 5: Write proposal.",
+        "requiredDocuments": "Technical proposal PDF, resume, links to merged PRs.",
+        "submissionRequirements": "Submit via GSoC portal before deadline with mentor feedback incorporated.",
+        "notes": "Focus on developer tooling or documentation infrastructure orgs."
+      },
+      "createdAt": "2026-12-11T13:27:33.632Z",
+      "updatedAt": "2026-12-23T13:27:33.632Z",
+      "ownerId": "user-0872d8740386",
+      "priority": "Medium"
+    },
+    {
+      "_id": "opp-ethhack",
+      "name": "Nocturne Global AI Hackathon",
+      "organization": "DevPost / Open Coalition",
+      "slug": "nocturne-global-ai-hackathon",
+      "category": "Hackathon",
+      "description": "48-hour online build sprint focused on practical developer tools and local-first AI.",
+      "url": "https://devpost.com",
+      "eligibility": "Open to individual builders and teams up to 4.",
+      "location": "Global",
+      "workMode": "Remote",
+      "openingDate": "2026-12-21",
+      "deadline": "2026-12-30",
+      "commitment": "48 hours",
+      "reward": "$25,000 prize pool",
+      "status": "Preparing",
+      "tags": [
+        "ai",
+        "sprint"
+      ],
+      "prep": {
+        "whyWorthPursuing": "Fast way to pressure-test an AI resurrection of StudyBuddy using local WebGPU models.",
+        "eligibilityChecklist": [
+          {
+            "id": "ec5",
+            "label": "Registered team account",
+            "met": true
+          },
+          {
+            "id": "ec6",
+            "label": "Scope MVP achievable in 30 hours",
+            "met": true
+          },
+          {
+            "id": "ec7",
+            "label": "Record 2-min demo video",
+            "met": false
+          }
+        ],
+        "requiredSkills": [
+          "React",
+          "TypeScript",
+          "AI Integration"
+        ],
+        "matchingSkills": [
+          "React",
+          "TypeScript"
+        ],
+        "missingSkills": [
+          "AI Integration"
+        ],
+        "roadmap": "Day 1: Core ingestion + local inference stub.\nDay 2: Polish demo UX, write README, record pitch video.",
+        "requiredDocuments": "Public GitHub repo, live URL, 2-minute demo video.",
+        "submissionRequirements": "All commits must occur during hackathon window.",
+        "notes": "Pair up with Eve for prompt eval testing."
+      },
+      "createdAt": "2026-12-19T13:27:33.632Z",
+      "updatedAt": "2026-12-25T13:27:33.632Z",
+      "ownerId": "user-0872d8740386",
+      "priority": "Medium"
+    },
+    {
+      "_id": "opp-research",
+      "name": "Systems & Security Summer Fellowship",
+      "organization": "Distributed Labs Institute",
+      "slug": "systems-security-fellowship",
+      "category": "Fellowship",
+      "description": "Paid 10-week research fellowship examining verifiable credentials and distributed trust.",
+      "url": "https://example.org/fellowship",
+      "eligibility": "Undergraduate / early-career engineers with published code.",
+      "location": "Remote / Zurich",
+      "workMode": "Hybrid",
+      "openingDate": "2026-12-16",
+      "deadline": "2027-01-07",
+      "commitment": "10 weeks full-time",
+      "reward": "$8,000 grant + travel",
+      "status": "Preparing",
+      "tags": [
+        "research",
+        "security",
+        "cryptography"
+      ],
+      "prep": {
+        "whyWorthPursuing": "Direct alignment with VeriTrail! Ideal opportunity to turn a paused prototype into publishable research.",
+        "eligibilityChecklist": [
+          {
+            "id": "ec8",
+            "label": "Portfolio includes security/verification project",
+            "met": true
+          },
+          {
+            "id": "ec9",
+            "label": "Request recommendation letter",
+            "met": false
+          },
+          {
+            "id": "ec10",
+            "label": "Write 1-page research statement",
+            "met": false
+          }
+        ],
+        "requiredSkills": [
+          "System Design",
+          "Authentication",
+          "Node.js",
+          "PostgreSQL"
+        ],
+        "matchingSkills": [
+          "Authentication",
+          "Node.js"
+        ],
+        "missingSkills": [
+          "System Design",
+          "PostgreSQL"
+        ],
+        "roadmap": "1. Polish VeriTrail architecture write-up.\n2. Draft research statement focusing on batch Merkle proofs.\n3. Confirm recommender.",
+        "requiredDocuments": "CV, 1-page statement, 1 reference letter, GitHub link.",
+        "submissionRequirements": "Single PDF packet submitted by midnight UTC.",
+        "notes": "Follow up with mentor regarding recommendation letter by next Tuesday."
+      },
+      "createdAt": "2026-12-16T13:27:33.632Z",
+      "updatedAt": "2026-12-24T13:27:33.632Z",
+      "ownerId": "user-0872d8740386",
+      "priority": "Medium"
+    },
+    {
+      "_id": "opp-grant",
+      "name": "Indie Dev Micro-Grant",
+      "organization": "Crafted Tools Fund",
+      "slug": "indie-dev-micro-grant",
+      "category": "Grant",
+      "description": "Non-dilutive micro-grants backing quirky, high-craft open-source software.",
+      "url": "https://example.org/grants",
+      "eligibility": "Independent developers shipping public tools.",
+      "location": "Global",
+      "workMode": "Remote",
+      "openingDate": "2026-12-06",
+      "deadline": "2027-01-23",
+      "commitment": "Self-paced (ship milestone in 3 months)",
+      "reward": "$5,000 equity-free",
+      "status": "Discovered",
+      "tags": [
+        "funding",
+        "indie"
+      ],
+      "prep": {
+        "whyWorthPursuing": "Could fund hosting & MIDI hardware support for SynthWave without commercial pressure.",
+        "eligibilityChecklist": [
+          {
+            "id": "ec11",
+            "label": "Working public demo URL",
+            "met": true
+          },
+          {
+            "id": "ec12",
+            "label": "Clear 3-month milestone budget",
+            "met": false
+          }
+        ],
+        "requiredSkills": [
+          "React",
+          "TypeScript"
+        ],
+        "matchingSkills": [
+          "React",
+          "TypeScript"
+        ],
+        "missingSkills": [],
+        "roadmap": "Write crisp 500-word proposal linking SynthWave dev build.",
+        "requiredDocuments": "Short project memo + milestone plan.",
+        "submissionRequirements": "Online form, no deck required.",
+        "notes": "Low application effort, high upside."
+      },
+      "createdAt": "2026-12-20T13:27:33.632Z",
+      "updatedAt": "2026-12-20T13:27:33.632Z",
+      "ownerId": "user-0872d8740386",
+      "priority": "Medium"
+    },
+    {
+      "_id": "opp-7496822caafb",
+      "ownerId": "user-e1d102ebae68",
+      "name": "Google Summer of Code 2027",
+      "organization": "Google Open Source",
+      "slug": "gsoc-2027-057d",
+      "category": "Open-Source Program",
+      "description": "Mentored open-source coding stipend program contributing to major ecosystems.",
+      "url": "https://summerofcode.withgoogle.com",
+      "eligibility": "Students and open-source beginners 18+.",
+      "location": "Global",
+      "workMode": "Remote",
+      "openingDate": "2027-01-10",
+      "deadline": "2027-02-16",
+      "commitment": "12–22 weeks",
+      "reward": "$1,500 – $6,600 stipend",
+      "status": "Shortlisted",
+      "priority": "High",
+      "prep": {
+        "whyWorthPursuing": "Strong mentorship and public proof of collaboration on large systems.",
+        "eligibilityChecklist": [
+          {
+            "id": "ec1",
+            "label": "18+ years old",
+            "met": true
+          },
+          {
+            "id": "ec2",
+            "label": "Pick 2 target orgs matching React/Node",
+            "met": true
+          },
+          {
+            "id": "ec3",
+            "label": "Land 3 small PRs before proposal window",
+            "met": false
+          }
+        ],
+        "requiredSkills": [
+          "React",
+          "Node.js",
+          "TypeScript"
+        ],
+        "matchingSkills": [
+          "React",
+          "Node.js",
+          "TypeScript"
+        ],
+        "missingSkills": [],
+        "roadmap": "- Week 1: Shortlist good-first-issue bugs\n- Week 2–4: Submit clean PRs\n- Week 5: Draft proposal",
+        "requiredDocuments": "Technical proposal PDF, resume, merged PR links.",
+        "submissionRequirements": "Submit via GSoC portal before deadline.",
+        "notes": "Focus on developer tooling orgs."
+      },
+      "createdAt": "2026-12-11T13:56:50.641Z",
+      "updatedAt": "2026-12-23T13:56:50.641Z"
+    },
+    {
+      "_id": "opp-535a5cec3b85",
+      "ownerId": "user-e1d102ebae68",
+      "name": "Nocturne Global AI Hackathon",
+      "organization": "DevPost / Open Coalition",
+      "slug": "nocturne-ai-83be",
+      "category": "Hackathon",
+      "description": "48-hour online build sprint for practical dev tools and local-first AI.",
+      "url": "https://devpost.com",
+      "eligibility": "Teams up to 4.",
+      "location": "Global",
+      "workMode": "Remote",
+      "openingDate": "2026-12-21",
+      "deadline": "2026-12-30",
+      "commitment": "48 hours",
+      "reward": "$25,000 prize pool",
+      "status": "Preparing",
+      "priority": "Critical",
+      "prep": {
+        "whyWorthPursuing": "Fast way to test a local WebGPU resurrection of StudyBuddy.",
+        "eligibilityChecklist": [
+          {
+            "id": "ec4",
+            "label": "Registered team account",
+            "met": true
+          },
+          {
+            "id": "ec5",
+            "label": "Scope 30-hour MVP",
+            "met": true
+          },
+          {
+            "id": "ec6",
+            "label": "Record 2-min demo video",
+            "met": false
+          }
+        ],
+        "requiredSkills": [
+          "React",
+          "TypeScript",
+          "AI Integration"
+        ],
+        "matchingSkills": [
+          "React",
+          "TypeScript"
+        ],
+        "missingSkills": [
+          "AI Integration"
+        ],
+        "roadmap": "Day 1: Core ingestion.\nDay 2: UX polish + pitch video.",
+        "requiredDocuments": "GitHub repo, live demo URL, video.",
+        "submissionRequirements": "All commits within hackathon window.",
+        "notes": ""
+      },
+      "createdAt": "2026-12-19T13:56:50.641Z",
+      "updatedAt": "2026-12-25T13:56:50.641Z"
+    },
+    {
+      "_id": "opp-ccf5dc3398f4",
+      "ownerId": "user-e1d102ebae68",
+      "name": "Systems & Security Summer Fellowship",
+      "organization": "Distributed Labs Institute",
+      "slug": "systems-fellowship-02ab",
+      "category": "Fellowship",
+      "description": "Paid 10-week research fellowship in verifiable credentials and distributed trust.",
+      "url": "https://example.org/fellowship",
+      "eligibility": "Undergraduate / early-career engineers.",
+      "location": "Remote / Zurich",
+      "workMode": "Hybrid",
+      "openingDate": "2026-12-16",
+      "deadline": "2027-01-07",
+      "commitment": "10 weeks full-time",
+      "reward": "$8,000 grant",
+      "status": "Preparing",
+      "priority": "High",
+      "prep": {
+        "whyWorthPursuing": "Direct alignment with VeriTrail architecture.",
+        "eligibilityChecklist": [
+          {
+            "id": "ec7",
+            "label": "Security/verification portfolio project",
+            "met": true
+          },
+          {
+            "id": "ec8",
+            "label": "Request reference letter",
+            "met": false
+          },
+          {
+            "id": "ec9",
+            "label": "Write 1-page research statement",
+            "met": false
+          }
+        ],
+        "requiredSkills": [
+          "System Design",
+          "Authentication",
+          "PostgreSQL"
+        ],
+        "matchingSkills": [
+          "Authentication"
+        ],
+        "missingSkills": [
+          "System Design",
+          "PostgreSQL"
+        ],
+        "roadmap": "1. Polish VeriTrail write-up.\n2. Draft research statement.",
+        "requiredDocuments": "CV, statement, reference letter.",
+        "submissionRequirements": "Single PDF packet.",
+        "notes": ""
+      },
+      "createdAt": "2026-12-16T13:56:50.641Z",
+      "updatedAt": "2026-12-24T13:56:50.641Z"
+    },
+    {
+      "_id": "opp-bb36acd8f19e",
+      "ownerId": "user-86bf1782953e",
+      "name": "Google Summer of Code 2027",
+      "organization": "Google Open Source",
+      "slug": "gsoc-2027-d49a",
+      "category": "Open-Source Program",
+      "description": "Mentored open-source coding stipend program contributing to major ecosystems.",
+      "url": "https://summerofcode.withgoogle.com",
+      "eligibility": "Students and open-source beginners 18+.",
+      "location": "Global",
+      "workMode": "Remote",
+      "openingDate": "2027-01-10",
+      "deadline": "2027-02-16",
+      "commitment": "12–22 weeks",
+      "reward": "$1,500 – $6,600 stipend",
+      "status": "Shortlisted",
+      "priority": "High",
+      "prep": {
+        "whyWorthPursuing": "Strong mentorship and public proof of collaboration on large systems.",
+        "eligibilityChecklist": [
+          {
+            "id": "ec1",
+            "label": "18+ years old",
+            "met": true
+          },
+          {
+            "id": "ec2",
+            "label": "Pick 2 target orgs matching React/Node",
+            "met": true
+          },
+          {
+            "id": "ec3",
+            "label": "Land 3 small PRs before proposal window",
+            "met": false
+          }
+        ],
+        "requiredSkills": [
+          "React",
+          "Node.js",
+          "TypeScript"
+        ],
+        "matchingSkills": [
+          "React",
+          "Node.js",
+          "TypeScript"
+        ],
+        "missingSkills": [],
+        "roadmap": "- Week 1: Shortlist good-first-issue bugs\n- Week 2–4: Submit clean PRs\n- Week 5: Draft proposal",
+        "requiredDocuments": "Technical proposal PDF, resume, merged PR links.",
+        "submissionRequirements": "Submit via GSoC portal before deadline.",
+        "notes": "Focus on developer tooling orgs."
+      },
+      "createdAt": "2026-12-11T13:57:36.666Z",
+      "updatedAt": "2026-12-23T13:57:36.666Z"
+    },
+    {
+      "_id": "opp-285ee3cec71c",
+      "ownerId": "user-86bf1782953e",
+      "name": "Nocturne Global AI Hackathon",
+      "organization": "DevPost / Open Coalition",
+      "slug": "nocturne-ai-98b0",
+      "category": "Hackathon",
+      "description": "48-hour online build sprint for practical dev tools and local-first AI.",
+      "url": "https://devpost.com",
+      "eligibility": "Teams up to 4.",
+      "location": "Global",
+      "workMode": "Remote",
+      "openingDate": "2026-12-21",
+      "deadline": "2026-12-30",
+      "commitment": "48 hours",
+      "reward": "$25,000 prize pool",
+      "status": "Preparing",
+      "priority": "Critical",
+      "prep": {
+        "whyWorthPursuing": "Fast way to test a local WebGPU resurrection of StudyBuddy.",
+        "eligibilityChecklist": [
+          {
+            "id": "ec4",
+            "label": "Registered team account",
+            "met": true
+          },
+          {
+            "id": "ec5",
+            "label": "Scope 30-hour MVP",
+            "met": true
+          },
+          {
+            "id": "ec6",
+            "label": "Record 2-min demo video",
+            "met": false
+          }
+        ],
+        "requiredSkills": [
+          "React",
+          "TypeScript",
+          "AI Integration"
+        ],
+        "matchingSkills": [
+          "React",
+          "TypeScript"
+        ],
+        "missingSkills": [
+          "AI Integration"
+        ],
+        "roadmap": "Day 1: Core ingestion.\nDay 2: UX polish + pitch video.",
+        "requiredDocuments": "GitHub repo, live demo URL, video.",
+        "submissionRequirements": "All commits within hackathon window.",
+        "notes": ""
+      },
+      "createdAt": "2026-12-19T13:57:36.667Z",
+      "updatedAt": "2026-12-25T13:57:36.667Z"
+    },
+    {
+      "_id": "opp-ab39e1d6738d",
+      "ownerId": "user-86bf1782953e",
+      "name": "Systems & Security Summer Fellowship",
+      "organization": "Distributed Labs Institute",
+      "slug": "systems-fellowship-c547",
+      "category": "Fellowship",
+      "description": "Paid 10-week research fellowship in verifiable credentials and distributed trust.",
+      "url": "https://example.org/fellowship",
+      "eligibility": "Undergraduate / early-career engineers.",
+      "location": "Remote / Zurich",
+      "workMode": "Hybrid",
+      "openingDate": "2026-12-16",
+      "deadline": "2027-01-07",
+      "commitment": "10 weeks full-time",
+      "reward": "$8,000 grant",
+      "status": "Preparing",
+      "priority": "High",
+      "prep": {
+        "whyWorthPursuing": "Direct alignment with VeriTrail architecture.",
+        "eligibilityChecklist": [
+          {
+            "id": "ec7",
+            "label": "Security/verification portfolio project",
+            "met": true
+          },
+          {
+            "id": "ec8",
+            "label": "Request reference letter",
+            "met": false
+          },
+          {
+            "id": "ec9",
+            "label": "Write 1-page research statement",
+            "met": false
+          }
+        ],
+        "requiredSkills": [
+          "System Design",
+          "Authentication",
+          "PostgreSQL"
+        ],
+        "matchingSkills": [
+          "Authentication"
+        ],
+        "missingSkills": [
+          "System Design",
+          "PostgreSQL"
+        ],
+        "roadmap": "1. Polish VeriTrail write-up.\n2. Draft research statement.",
+        "requiredDocuments": "CV, statement, reference letter.",
+        "submissionRequirements": "Single PDF packet.",
+        "notes": ""
+      },
+      "createdAt": "2026-12-16T13:57:36.667Z",
+      "updatedAt": "2026-12-24T13:57:36.667Z"
+    }
+  ],
+  "skills": [
+    {
+      "_id": "skill-react",
+      "name": "React",
+      "category": "Frontend",
+      "proficiency": "Strong",
+      "notes": "Built multiple production SPAs and interactive dashboards using React 18/19 hooks and context.",
+      "resources": [
+        {
+          "id": "r1",
+          "title": "React Official Docs",
+          "url": "https://react.dev",
+          "type": "Docs"
+        },
+        {
+          "id": "r2",
+          "title": "Patterns.dev",
+          "url": "https://www.patterns.dev",
+          "type": "Guide"
+        }
+      ],
+      "ownerId": "user-0872d8740386"
+    },
+    {
+      "_id": "skill-ts",
+      "name": "TypeScript",
+      "category": "Frontend",
+      "proficiency": "Intermediate",
+      "notes": "Comfortable with generics, discriminated unions, and API contracts.",
+      "resources": [
+        {
+          "id": "r3",
+          "title": "TypeScript Handbook",
+          "url": "https://www.typescriptlang.org/docs/",
+          "type": "Docs"
+        }
+      ],
+      "ownerId": "user-0872d8740386"
+    },
+    {
+      "_id": "skill-node",
+      "name": "Node.js",
+      "category": "Backend",
+      "proficiency": "Intermediate",
+      "notes": "REST APIs with Express, JWT auth, background jobs, and stream processing.",
+      "resources": [
+        {
+          "id": "r4",
+          "title": "Node.js Best Practices",
+          "url": "https://github.com/goldbergyoni/nodebestpractices",
+          "type": "Guide"
+        }
+      ],
+      "ownerId": "user-0872d8740386"
+    },
+    {
+      "_id": "skill-postgres",
+      "name": "PostgreSQL",
+      "category": "Database",
+      "proficiency": "Practicing",
+      "notes": "Focusing on indexing, query plans, and relational schema modeling.",
+      "resources": [
+        {
+          "id": "r5",
+          "title": "Use The Index, Luke",
+          "url": "https://use-the-index-luke.com",
+          "type": "Guide"
+        }
+      ],
+      "ownerId": "user-0872d8740386"
+    },
+    {
+      "_id": "skill-mongo",
+      "name": "MongoDB",
+      "category": "Database",
+      "proficiency": "Intermediate",
+      "notes": "Schema design with Mongoose, aggregation pipelines, and indexing.",
+      "resources": [],
+      "ownerId": "user-0872d8740386"
+    },
+    {
+      "_id": "skill-sysdesign",
+      "name": "System Design",
+      "category": "Systems & Cloud",
+      "proficiency": "Learning",
+      "notes": "Studying rate limiting, queues, caching strategies, and distributed tracing.",
+      "resources": [
+        {
+          "id": "r6",
+          "title": "System Design Primer",
+          "url": "https://github.com/donnemartin/system-design-primer",
+          "type": "Repo"
+        }
+      ],
+      "ownerId": "user-0872d8740386"
+    },
+    {
+      "_id": "skill-api",
+      "name": "API Design",
+      "category": "Backend",
+      "proficiency": "Intermediate",
+      "notes": "REST pagination, idempotency, error envelopes, and OpenAPI specs.",
+      "resources": [],
+      "ownerId": "user-0872d8740386"
+    },
+    {
+      "_id": "skill-auth",
+      "name": "Authentication",
+      "category": "Backend",
+      "proficiency": "Intermediate",
+      "notes": "JWT rotation, bcrypt hashing, OAuth 2.0 flows, and RBAC middleware.",
+      "resources": [],
+      "ownerId": "user-0872d8740386"
+    },
+    {
+      "_id": "skill-dbopt",
+      "name": "Database Optimization",
+      "category": "Database",
+      "proficiency": "Learning",
+      "notes": "Learning EXPLAIN ANALYZE, compound indexes, and N+1 elimination.",
+      "resources": [],
+      "ownerId": "user-0872d8740386"
+    },
+    {
+      "_id": "skill-ai",
+      "name": "AI Integration",
+      "category": "AI & Data",
+      "proficiency": "Practicing",
+      "notes": "Structured LLM outputs, RAG pipelines, token budgeting, and evaluation harnesses.",
+      "resources": [],
+      "ownerId": "user-0872d8740386"
+    },
+    {
+      "_id": "skill-docker",
+      "name": "Docker",
+      "category": "Systems & Cloud",
+      "proficiency": "Learning",
+      "notes": "Multi-stage builds and docker-compose for local development.",
+      "resources": [],
+      "ownerId": "user-0872d8740386"
+    },
+    {
+      "_id": "skill-graphql",
+      "name": "GraphQL",
+      "category": "Backend",
+      "proficiency": "Learning",
+      "notes": "Repeatedly appearing in target backend & fullstack roles.",
+      "resources": [],
+      "ownerId": "user-0872d8740386"
+    },
+    {
+      "_id": "skill-redis",
+      "name": "Redis",
+      "category": "Database",
+      "proficiency": "Learning",
+      "notes": "Caching patterns and distributed session storage.",
+      "resources": [],
+      "ownerId": "user-0872d8740386"
+    },
+    {
+      "_id": "skill-tailwind",
+      "name": "Tailwind CSS",
+      "category": "Frontend",
+      "proficiency": "Strong",
+      "notes": "Design tokens, responsive layouts, and custom themes with Tailwind v4.",
+      "resources": [],
+      "ownerId": "user-0872d8740386"
+    },
+    {
+      "_id": "skill-17b6918d64f5",
+      "ownerId": "user-e1d102ebae68",
+      "name": "React",
+      "category": "Frontend",
+      "proficiency": "Strong",
+      "notes": "Production SPAs, hooks, state management, and performance tuning.",
+      "resources": [
+        {
+          "id": "r1",
+          "title": "React Docs",
+          "url": "https://react.dev",
+          "type": "Docs"
+        }
+      ]
+    },
+    {
+      "_id": "skill-24a7b4dcce67",
+      "ownerId": "user-e1d102ebae68",
+      "name": "TypeScript",
+      "category": "Frontend",
+      "proficiency": "Intermediate",
+      "notes": "Generics, discriminated unions, and API contracts.",
+      "resources": [
+        {
+          "id": "r2",
+          "title": "TS Handbook",
+          "url": "https://www.typescriptlang.org/docs/",
+          "type": "Docs"
+        }
+      ]
+    },
+    {
+      "_id": "skill-85ec1ba9c835",
+      "ownerId": "user-e1d102ebae68",
+      "name": "Node.js",
+      "category": "Backend",
+      "proficiency": "Intermediate",
+      "notes": "Express REST APIs, auth flows, middleware, and async jobs.",
+      "resources": []
+    },
+    {
+      "_id": "skill-0a3b8bb89603",
+      "ownerId": "user-e1d102ebae68",
+      "name": "PostgreSQL",
+      "category": "Database",
+      "proficiency": "Practicing",
+      "notes": "Relational modeling, indexing, and EXPLAIN plans.",
+      "resources": [
+        {
+          "id": "r3",
+          "title": "Use The Index, Luke",
+          "url": "https://use-the-index-luke.com",
+          "type": "Guide"
+        }
+      ]
+    },
+    {
+      "_id": "skill-03a6d5877208",
+      "ownerId": "user-e1d102ebae68",
+      "name": "MongoDB",
+      "category": "Database",
+      "proficiency": "Intermediate",
+      "notes": "Mongoose schemas and aggregation pipelines.",
+      "resources": []
+    },
+    {
+      "_id": "skill-0e9140cb4f47",
+      "ownerId": "user-e1d102ebae68",
+      "name": "System Design",
+      "category": "Systems & Cloud",
+      "proficiency": "Learning",
+      "notes": "Rate limiting, caching, queues, and consistency tradeoffs.",
+      "resources": [
+        {
+          "id": "r4",
+          "title": "System Design Primer",
+          "url": "https://github.com/donnemartin/system-design-primer",
+          "type": "Repo"
+        }
+      ]
+    },
+    {
+      "_id": "skill-9c9158e18597",
+      "ownerId": "user-e1d102ebae68",
+      "name": "API Design",
+      "category": "Backend",
+      "proficiency": "Intermediate",
+      "notes": "Pagination, idempotency keys, REST conventions.",
+      "resources": []
+    },
+    {
+      "_id": "skill-ae448ba4589b",
+      "ownerId": "user-e1d102ebae68",
+      "name": "Authentication",
+      "category": "Backend",
+      "proficiency": "Intermediate",
+      "notes": "bcrypt, JWT expiration, OAuth 2.0, RBAC.",
+      "resources": []
+    },
+    {
+      "_id": "skill-f2571c212fc9",
+      "ownerId": "user-e1d102ebae68",
+      "name": "Database Optimization",
+      "category": "Database",
+      "proficiency": "Learning",
+      "notes": "Composite indexes, query tuning, N+1 prevention.",
+      "resources": []
+    },
+    {
+      "_id": "skill-c8840e1cf978",
+      "ownerId": "user-e1d102ebae68",
+      "name": "AI Integration",
+      "category": "AI & Data",
+      "proficiency": "Practicing",
+      "notes": "Structured LLM outputs, evals, token budgeting.",
+      "resources": []
+    },
+    {
+      "_id": "skill-4ca985fa54a3",
+      "ownerId": "user-e1d102ebae68",
+      "name": "Docker",
+      "category": "Systems & Cloud",
+      "proficiency": "Learning",
+      "notes": "Multi-stage Dockerfiles and compose.",
+      "resources": []
+    },
+    {
+      "_id": "skill-acaeee2a7178",
+      "ownerId": "user-e1d102ebae68",
+      "name": "GraphQL",
+      "category": "Backend",
+      "proficiency": "Learning",
+      "notes": "Frequently requested in product engineering roles.",
+      "resources": []
+    },
+    {
+      "_id": "skill-46eb84dfcae8",
+      "ownerId": "user-e1d102ebae68",
+      "name": "Redis",
+      "category": "Database",
+      "proficiency": "Learning",
+      "notes": "Caching, TTL keys, rate limiters.",
+      "resources": []
+    },
+    {
+      "_id": "skill-4a99c33dcde1",
+      "ownerId": "user-e1d102ebae68",
+      "name": "Tailwind CSS",
+      "category": "Frontend",
+      "proficiency": "Strong",
+      "notes": "Design systems and responsive layouts.",
+      "resources": []
+    },
+    {
+      "_id": "skill-3be81bafb032",
+      "ownerId": "user-86bf1782953e",
+      "name": "React",
+      "category": "Frontend",
+      "proficiency": "Strong",
+      "notes": "Production SPAs, hooks, state management, and performance tuning.",
+      "resources": [
+        {
+          "id": "r1",
+          "title": "React Docs",
+          "url": "https://react.dev",
+          "type": "Docs"
+        }
+      ]
+    },
+    {
+      "_id": "skill-45e20e79e5b7",
+      "ownerId": "user-86bf1782953e",
+      "name": "TypeScript",
+      "category": "Frontend",
+      "proficiency": "Intermediate",
+      "notes": "Generics, discriminated unions, and API contracts.",
+      "resources": [
+        {
+          "id": "r2",
+          "title": "TS Handbook",
+          "url": "https://www.typescriptlang.org/docs/",
+          "type": "Docs"
+        }
+      ]
+    },
+    {
+      "_id": "skill-b579312298b7",
+      "ownerId": "user-86bf1782953e",
+      "name": "Node.js",
+      "category": "Backend",
+      "proficiency": "Intermediate",
+      "notes": "Express REST APIs, auth flows, middleware, and async jobs.",
+      "resources": []
+    },
+    {
+      "_id": "skill-2b62a161d30c",
+      "ownerId": "user-86bf1782953e",
+      "name": "PostgreSQL",
+      "category": "Database",
+      "proficiency": "Practicing",
+      "notes": "Relational modeling, indexing, and EXPLAIN plans.",
+      "resources": [
+        {
+          "id": "r3",
+          "title": "Use The Index, Luke",
+          "url": "https://use-the-index-luke.com",
+          "type": "Guide"
+        }
+      ]
+    },
+    {
+      "_id": "skill-c39e89c330dc",
+      "ownerId": "user-86bf1782953e",
+      "name": "MongoDB",
+      "category": "Database",
+      "proficiency": "Intermediate",
+      "notes": "Mongoose schemas and aggregation pipelines.",
+      "resources": []
+    },
+    {
+      "_id": "skill-757ca423050f",
+      "ownerId": "user-86bf1782953e",
+      "name": "System Design",
+      "category": "Systems & Cloud",
+      "proficiency": "Learning",
+      "notes": "Rate limiting, caching, queues, and consistency tradeoffs.",
+      "resources": [
+        {
+          "id": "r4",
+          "title": "System Design Primer",
+          "url": "https://github.com/donnemartin/system-design-primer",
+          "type": "Repo"
+        }
+      ]
+    },
+    {
+      "_id": "skill-bb2a419535d2",
+      "ownerId": "user-86bf1782953e",
+      "name": "API Design",
+      "category": "Backend",
+      "proficiency": "Intermediate",
+      "notes": "Pagination, idempotency keys, REST conventions.",
+      "resources": []
+    },
+    {
+      "_id": "skill-a90abcd7b4bc",
+      "ownerId": "user-86bf1782953e",
+      "name": "Authentication",
+      "category": "Backend",
+      "proficiency": "Intermediate",
+      "notes": "bcrypt, JWT expiration, OAuth 2.0, RBAC.",
+      "resources": []
+    },
+    {
+      "_id": "skill-d7a348bd6d35",
+      "ownerId": "user-86bf1782953e",
+      "name": "Database Optimization",
+      "category": "Database",
+      "proficiency": "Learning",
+      "notes": "Composite indexes, query tuning, N+1 prevention.",
+      "resources": []
+    },
+    {
+      "_id": "skill-c2b089270040",
+      "ownerId": "user-86bf1782953e",
+      "name": "AI Integration",
+      "category": "AI & Data",
+      "proficiency": "Practicing",
+      "notes": "Structured LLM outputs, evals, token budgeting.",
+      "resources": []
+    },
+    {
+      "_id": "skill-28b1e745b5e1",
+      "ownerId": "user-86bf1782953e",
+      "name": "Docker",
+      "category": "Systems & Cloud",
+      "proficiency": "Learning",
+      "notes": "Multi-stage Dockerfiles and compose.",
+      "resources": []
+    },
+    {
+      "_id": "skill-aa0066d33309",
+      "ownerId": "user-86bf1782953e",
+      "name": "GraphQL",
+      "category": "Backend",
+      "proficiency": "Learning",
+      "notes": "Frequently requested in product engineering roles.",
+      "resources": []
+    },
+    {
+      "_id": "skill-a1965e5fd5a0",
+      "ownerId": "user-86bf1782953e",
+      "name": "Redis",
+      "category": "Database",
+      "proficiency": "Learning",
+      "notes": "Caching, TTL keys, rate limiters.",
+      "resources": []
+    },
+    {
+      "_id": "skill-6ca4f6e3e8b7",
+      "ownerId": "user-86bf1782953e",
+      "name": "Tailwind CSS",
+      "category": "Frontend",
+      "proficiency": "Strong",
+      "notes": "Design systems and responsive layouts.",
+      "resources": []
+    }
+  ],
+  "skillCategories": [
+    {
+      "_id": "cat-b320b607ebb2",
+      "ownerId": "user-0872d8740386",
+      "name": "Frontend"
+    },
+    {
+      "_id": "cat-fcdcd5912de4",
+      "ownerId": "user-0872d8740386",
+      "name": "Backend"
+    },
+    {
+      "_id": "cat-e35f9f73354d",
+      "ownerId": "user-0872d8740386",
+      "name": "Database"
+    },
+    {
+      "_id": "cat-fd0daec1ad36",
+      "ownerId": "user-0872d8740386",
+      "name": "Systems & Cloud"
+    },
+    {
+      "_id": "cat-a577ee629de5",
+      "ownerId": "user-0872d8740386",
+      "name": "AI & Data"
+    },
+    {
+      "_id": "cat-6a571fe96e11",
+      "ownerId": "user-0872d8740386",
+      "name": "Design & Product"
+    },
+    {
+      "_id": "cat-1a506af0f618",
+      "ownerId": "user-e1d102ebae68",
+      "name": "Frontend"
+    },
+    {
+      "_id": "cat-b616ee900dfd",
+      "ownerId": "user-e1d102ebae68",
+      "name": "Backend"
+    },
+    {
+      "_id": "cat-7114e96e90d5",
+      "ownerId": "user-e1d102ebae68",
+      "name": "Database"
+    },
+    {
+      "_id": "cat-31f0f36722d1",
+      "ownerId": "user-e1d102ebae68",
+      "name": "Systems & Cloud"
+    },
+    {
+      "_id": "cat-8f90ef5afe70",
+      "ownerId": "user-e1d102ebae68",
+      "name": "AI & Data"
+    },
+    {
+      "_id": "cat-86802ade0af8",
+      "ownerId": "user-e1d102ebae68",
+      "name": "Design & Product"
+    },
+    {
+      "_id": "cat-9dafbc638d46",
+      "ownerId": "user-86bf1782953e",
+      "name": "Frontend"
+    },
+    {
+      "_id": "cat-b6c01842c9db",
+      "ownerId": "user-86bf1782953e",
+      "name": "Backend"
+    },
+    {
+      "_id": "cat-92b9085e8664",
+      "ownerId": "user-86bf1782953e",
+      "name": "Database"
+    },
+    {
+      "_id": "cat-6574164efbc6",
+      "ownerId": "user-86bf1782953e",
+      "name": "Systems & Cloud"
+    },
+    {
+      "_id": "cat-09c794411756",
+      "ownerId": "user-86bf1782953e",
+      "name": "AI & Data"
+    },
+    {
+      "_id": "cat-d061969963a3",
+      "ownerId": "user-86bf1782953e",
+      "name": "Design & Product"
+    }
+  ],
+  "ideas": [
+    {
+      "_id": "idea-reviewer",
+      "title": "AI Code Reviewer",
+      "slug": "ai-code-reviewer",
+      "problem": "Manual code reviews miss subtle security flaws.",
+      "description": "A GitHub app that automatically reviews PRs for security vulnerabilities and suggests minimal patches.",
+      "targetUsers": [
+        "Software engineering teams"
+      ],
+      "initialSolution": "Use static analysis + focused LLM reasoning for common CWEs.",
+      "potentialStack": [
+        "Node.js",
+        "TypeScript",
+        "GitHub Apps API"
+      ],
+      "status": "Exploring feasibility",
+      "notes": "Consider building as an extension of the Nocturne hackathon.",
+      "createdAt": "2026-12-06T13:27:33.632Z",
+      "ownerId": "user-0872d8740386"
+    }
+  ],
+  "learningLogs": [
+    {
+      "_id": "learn-3a48aa20a89f",
+      "ownerId": "user-0872d8740386",
+      "title": "PostgreSQL B-Tree vs GIN Indexing Tradeoffs",
+      "type": "Article",
+      "status": "Completed",
+      "priority": "High",
+      "date": "2026-12-22",
+      "url": "https://use-the-index-luke.com",
+      "skills": [
+        "PostgreSQL",
+        "Database Optimization"
+      ],
+      "summary": "Compared partial indexes vs composite indexes and read EXPLAIN (ANALYZE, BUFFERS) output.",
+      "takeaways": "Always test query plans against realistic data skew.",
+      "createdAt": "2026-12-22T13:48:03.382Z",
+      "updatedAt": "2026-12-22T13:48:03.382Z"
+    },
+    {
+      "_id": "learn-d160d420338e",
+      "ownerId": "user-0872d8740386",
+      "title": "Token Bucket vs Sliding Window Rate Limiters",
+      "type": "Note",
+      "status": "In Progress",
+      "priority": "Critical",
+      "date": "2026-12-24",
+      "url": "https://github.com/donnemartin/system-design-primer",
+      "skills": [
+        "System Design",
+        "Redis",
+        "API Design"
+      ],
+      "summary": "Studying distributed counters with atomic Redis Lua scripts after Stripe feedback.",
+      "takeaways": "Memory footprint per client matters for bursty anonymous traffic.",
+      "createdAt": "2026-12-24T13:48:03.382Z",
+      "updatedAt": "2026-12-25T13:48:03.382Z"
+    },
+    {
+      "_id": "learn-f5aa64af020c",
+      "ownerId": "user-e1d102ebae68",
+      "title": "PostgreSQL B-Tree vs GIN Indexing Tradeoffs",
+      "type": "Article",
+      "status": "Completed",
+      "priority": "High",
+      "date": "2026-12-22",
+      "url": "https://use-the-index-luke.com",
+      "skills": [
+        "PostgreSQL",
+        "Database Optimization"
+      ],
+      "summary": "Compared partial indexes vs composite indexes and read EXPLAIN (ANALYZE, BUFFERS) output.",
+      "takeaways": "Always test query plans against realistic data skew.",
+      "createdAt": "2026-12-22T13:56:50.642Z",
+      "updatedAt": "2026-12-22T13:56:50.642Z"
+    },
+    {
+      "_id": "learn-9763b94d9dbc",
+      "ownerId": "user-e1d102ebae68",
+      "title": "Token Bucket vs Sliding Window Rate Limiters",
+      "type": "Note",
+      "status": "In Progress",
+      "priority": "Critical",
+      "date": "2026-12-24",
+      "url": "https://github.com/donnemartin/system-design-primer",
+      "skills": [
+        "System Design",
+        "Redis",
+        "API Design"
+      ],
+      "summary": "Studying distributed counters with atomic Redis Lua scripts after Stripe feedback.",
+      "takeaways": "Memory footprint per client matters for bursty anonymous traffic.",
+      "createdAt": "2026-12-24T13:56:50.642Z",
+      "updatedAt": "2026-12-25T13:56:50.642Z"
+    },
+    {
+      "_id": "learn-50b6f43e3322",
+      "ownerId": "user-86bf1782953e",
+      "title": "PostgreSQL B-Tree vs GIN Indexing Tradeoffs",
+      "type": "Article",
+      "status": "Completed",
+      "priority": "High",
+      "date": "2026-12-22",
+      "url": "https://use-the-index-luke.com",
+      "skills": [
+        "PostgreSQL",
+        "Database Optimization"
+      ],
+      "summary": "Compared partial indexes vs composite indexes and read EXPLAIN (ANALYZE, BUFFERS) output.",
+      "takeaways": "Always test query plans against realistic data skew.",
+      "createdAt": "2026-12-22T13:57:36.667Z",
+      "updatedAt": "2026-12-22T13:57:36.667Z"
+    },
+    {
+      "_id": "learn-6b873590b1f3",
+      "ownerId": "user-86bf1782953e",
+      "title": "Token Bucket vs Sliding Window Rate Limiters",
+      "type": "Note",
+      "status": "In Progress",
+      "priority": "Critical",
+      "date": "2026-12-24",
+      "url": "https://github.com/donnemartin/system-design-primer",
+      "skills": [
+        "System Design",
+        "Redis",
+        "API Design"
+      ],
+      "summary": "Studying distributed counters with atomic Redis Lua scripts after Stripe feedback.",
+      "takeaways": "Memory footprint per client matters for bursty anonymous traffic.",
+      "createdAt": "2026-12-24T13:57:36.667Z",
+      "updatedAt": "2026-12-25T13:57:36.667Z"
+    }
+  ],
+  "activities": [
+    {
+      "_id": "act-1",
+      "entityType": "job",
+      "entityId": "job-linear",
+      "entityName": "Linear — Full-Stack Product Engineer",
+      "action": "status_changed",
+      "summary": "Advanced to Interview after recruiter screen",
+      "timestamp": "2026-12-24T13:27:33.632Z",
+      "ownerId": "user-0872d8740386"
+    },
+    {
+      "_id": "act-2",
+      "entityType": "opportunity",
+      "entityId": "opp-ethhack",
+      "entityName": "Nocturne Global AI Hackathon",
+      "action": "updated",
+      "summary": "Deadline approaching in 4 days — MVP scope locked",
+      "timestamp": "2026-12-25T13:27:33.632Z",
+      "ownerId": "user-0872d8740386"
+    },
+    {
+      "_id": "act-3",
+      "entityType": "job",
+      "entityId": "job-supabase",
+      "entityName": "Supabase — Developer Experience Engineer",
+      "action": "status_changed",
+      "summary": "Received technical take-home assessment",
+      "timestamp": "2026-12-23T13:27:33.632Z",
+      "ownerId": "user-0872d8740386"
+    },
+    {
+      "_id": "act-4",
+      "entityType": "project",
+      "entityId": "proj-synthwave",
+      "entityName": "SynthWave",
+      "action": "updated",
+      "summary": "Documented audio ramp fix & TypeScript progression",
+      "timestamp": "2026-12-21T13:27:33.632Z",
+      "ownerId": "user-0872d8740386"
+    },
+    {
+      "_id": "act-5",
+      "entityType": "skill",
+      "entityId": "skill-sysdesign",
+      "entityName": "System Design",
+      "action": "resource_added",
+      "summary": "Added System Design Primer after Stripe feedback",
+      "timestamp": "2026-12-18T13:27:33.632Z",
+      "ownerId": "user-0872d8740386"
+    },
+    {
+      "_id": "act-6",
+      "entityType": "project",
+      "entityId": "proj-ciphermail",
+      "entityName": "CipherMail Notes",
+      "action": "created",
+      "summary": "Logged new idea in the Project Graveyard",
+      "timestamp": "2026-12-14T13:27:33.632Z",
+      "ownerId": "user-0872d8740386"
+    },
+    {
+      "_id": "act-058d9f950c3a",
+      "ownerId": "user-e1d102ebae68",
+      "entityType": "job",
+      "entityId": "job-5c48b2e75699",
+      "entityName": "Linear — Full-Stack Product Engineer",
+      "action": "status_changed",
+      "summary": "Moved to Interviewing after recruiter call",
+      "timestamp": "2026-12-24T13:56:50.642Z"
+    },
+    {
+      "_id": "act-d23733f63a20",
+      "ownerId": "user-e1d102ebae68",
+      "entityType": "opportunity",
+      "entityId": "opp-535a5cec3b85",
+      "entityName": "Nocturne Global AI Hackathon",
+      "action": "updated",
+      "summary": "Deadline in 4 days — MVP scope locked",
+      "timestamp": "2026-12-25T13:56:50.642Z"
+    },
+    {
+      "_id": "act-50c331343e05",
+      "ownerId": "user-e1d102ebae68",
+      "entityType": "company",
+      "entityId": "comp-eb80b84fb05e",
+      "entityName": "PostHog",
+      "action": "created",
+      "summary": "Added company research profile (Remote India)",
+      "timestamp": "2026-12-24T13:56:50.642Z"
+    },
+    {
+      "_id": "act-976ee44f1f47",
+      "ownerId": "user-e1d102ebae68",
+      "entityType": "project",
+      "entityId": "proj-2fc60153c5ef",
+      "entityName": "SynthWave",
+      "action": "updated",
+      "summary": "Documented audio ref optimization",
+      "timestamp": "2026-12-21T13:56:50.642Z"
+    },
+    {
+      "_id": "act-56eb49f11a9a",
+      "ownerId": "user-86bf1782953e",
+      "entityType": "job",
+      "entityId": "job-b08372174576",
+      "entityName": "Linear — Full-Stack Product Engineer",
+      "action": "status_changed",
+      "summary": "Moved to Interviewing after recruiter call",
+      "timestamp": "2026-12-24T13:57:36.667Z"
+    },
+    {
+      "_id": "act-9dcacb7c96d7",
+      "ownerId": "user-86bf1782953e",
+      "entityType": "opportunity",
+      "entityId": "opp-285ee3cec71c",
+      "entityName": "Nocturne Global AI Hackathon",
+      "action": "updated",
+      "summary": "Deadline in 4 days — MVP scope locked",
+      "timestamp": "2026-12-25T13:57:36.667Z"
+    },
+    {
+      "_id": "act-3d92326d3181",
+      "ownerId": "user-86bf1782953e",
+      "entityType": "company",
+      "entityId": "comp-7777389f4c30",
+      "entityName": "PostHog",
+      "action": "created",
+      "summary": "Added company research profile (Remote India)",
+      "timestamp": "2026-12-24T13:57:36.667Z"
+    },
+    {
+      "_id": "act-c16829b6ccd4",
+      "ownerId": "user-86bf1782953e",
+      "entityType": "project",
+      "entityId": "proj-ce36bcc1e2aa",
+      "entityName": "SynthWave",
+      "action": "updated",
+      "summary": "Documented audio ref optimization",
+      "timestamp": "2026-12-21T13:57:36.667Z"
+    }
+  ]
+}

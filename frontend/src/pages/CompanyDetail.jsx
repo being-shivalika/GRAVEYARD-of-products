@@ -1,0 +1,253 @@
+import { useState, useMemo } from 'react';
+import { useParams, Link, useNavigate } from 'react-router';
+import { useArchive } from '../data/archiveStore';
+import { PRIORITIES, ensureUrlProtocol, formatDate } from '../types/constants';
+import NotebookEditor from '../Components/ui/NotebookEditor';
+import CollapsibleSection from '../Components/ui/CollapsibleSection';
+import StatusBadge from '../Components/ui/StatusBadge';
+import DeadlineBadge from '../Components/ui/DeadlineBadge';
+import { IconArrowLeft, IconExternal, IconPlus, IconTrash, IconStar } from '../Components/ui/Icons';
+
+export default function CompanyDetail() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { companies, jobs, updateCompany, deleteCompany, openQuickAdd, confirm, pushToast } = useArchive();
+  const [roleDraft, setRoleDraft] = useState('');
+
+  const company = useMemo(
+    () => companies.find((c) => c._id === id || c.slug === id),
+    [companies, id]
+  );
+
+  const linkedJobs = useMemo(() => {
+    if (!company) return [];
+    return jobs.filter((j) => j.companyId === company._id || (j.company && j.company.toLowerCase() === company.name.toLowerCase()));
+  }, [jobs, company]);
+
+  if (!company) {
+    return (
+      <div className="max-w-2xl mx-auto px-6 py-20 text-center space-y-3">
+        <h1 className="text-lg font-semibold text-[#1c1c1a]">Company not found</h1>
+        <Link to="/companies" className="nb-btn-secondary"><IconArrowLeft className="w-3.5 h-3.5" /> Back to Companies</Link>
+      </div>
+    );
+  }
+
+  const saveField = (field, value) => {
+    updateCompany(company._id, { [field]: value });
+  };
+
+  const addTargetRole = (e) => {
+    e.preventDefault();
+    const r = roleDraft.trim();
+    if (!r) return;
+    const next = [...new Set([...(company.targetRoles || []), r])];
+    saveField('targetRoles', next);
+    setRoleDraft('');
+  };
+
+  const handleDelete = async () => {
+    if (await confirm({ title: `Delete "${company.name}"?`, message: 'Removes this permanent company research profile.', confirmLabel: 'Delete' })) {
+      await deleteCompany(company._id);
+      navigate('/companies');
+    }
+  };
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-8 py-6 space-y-8">
+      {/* Slim Breadcrumb */}
+      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#ecece7]">
+        <div className="flex items-center gap-2 text-xs text-[#787870]">
+          <Link to="/companies" className="hover:text-[#1c1c1a] inline-flex items-center gap-1">
+            <IconArrowLeft className="w-3.5 h-3.5" /> Companies
+          </Link>
+          <span>/</span>
+          <span className="text-[#1c1c1a] font-medium truncate">{company.name}</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => openQuickAdd('job')}
+            className="nb-btn-primary"
+          >
+            <IconPlus className="w-3.5 h-3.5" /> Add Application
+          </button>
+          <button type="button" onClick={handleDelete} className="nb-btn-danger">
+            <IconTrash className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Header + Inline Editable Title & Description */}
+      <header className="space-y-4">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => { saveField('dreamCompany', !company.dreamCompany); pushToast(company.dreamCompany ? 'Removed from Dream Companies' : 'Marked as Dream Company', 'info'); }}
+            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] cursor-pointer ${
+              company.dreamCompany ? 'border-[#fde047] bg-[#fefce8] text-[#854d0e]' : 'border-[#e4e4de] bg-white text-[#787870]'
+            }`}
+          >
+            <IconStar className="w-3 h-3" /> Dream Company
+          </button>
+          <button
+            type="button"
+            onClick={() => saveField('eligibleNow', !company.eligibleNow)}
+            className={`px-2 py-0.5 rounded-full border text-[11px] cursor-pointer ${company.eligibleNow ? 'border-[#bfdbfe] bg-[#eff6ff] text-[#1e40af]' : 'border-[#e4e4de] bg-white text-[#787870]'}`}
+          >
+            Eligible Now
+          </button>
+          <button
+            type="button"
+            onClick={() => saveField('watchlist2027', !company.watchlist2027)}
+            className={`px-2 py-0.5 rounded-full border text-[11px] cursor-pointer ${company.watchlist2027 ? 'border-[#fde68a] bg-[#fffbeb] text-[#92400e]' : 'border-[#e4e4de] bg-white text-[#787870]'}`}
+          >
+            2027 Watchlist
+          </button>
+          <button
+            type="button"
+            onClick={() => saveField('remoteIndia', !company.remoteIndia)}
+            className={`px-2 py-0.5 rounded-full border text-[11px] cursor-pointer ${company.remoteIndia ? 'border-[#bbf7d0] bg-[#f0fdf4] text-[#166534]' : 'border-[#e4e4de] bg-white text-[#787870]'}`}
+          >
+            Remote India
+          </button>
+        </div>
+
+        <input
+          type="text"
+          defaultValue={company.name}
+          onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== company.name) saveField('name', v); }}
+          className="w-full bg-transparent text-3xl font-semibold text-[#1c1c1a] tracking-tight focus:outline-none focus:bg-[#f7f7f4] rounded px-1 -mx-1"
+        />
+        <textarea
+          rows={2}
+          defaultValue={company.description}
+          onBlur={(e) => { if (e.target.value !== company.description) saveField('description', e.target.value); }}
+          placeholder="Brief company overview..."
+          className="w-full bg-transparent text-sm text-[#52524c] leading-relaxed resize-none focus:outline-none focus:bg-[#f7f7f4] rounded px-1 -mx-1"
+        />
+
+        {/* Complete 16-field Notion-style Properties Grid */}
+        <div className="rounded-lg border border-[#e8e8e3] bg-[#fafaf8] divide-y divide-[#ecece7] text-xs">
+          <Prop label="Industry">
+            <input type="text" defaultValue={company.industry || ''} onBlur={(e) => saveField('industry', e.target.value)} placeholder="Add industry..." className="w-full bg-transparent text-[#1c1c1a] focus:outline-none" />
+          </Prop>
+          <Prop label="Priority">
+            <select value={company.priority || 'Medium'} onChange={(e) => saveField('priority', e.target.value)} className="nb-select-inline">
+              {PRIORITIES.map((p) => <option key={p} value={p}>{p}</option>)}
+            </select>
+          </Prop>
+          <Prop label="Official Website">
+            <div className="flex items-center gap-2">
+              <input type="text" defaultValue={company.website || ''} onBlur={(e) => saveField('website', ensureUrlProtocol(e.target.value.trim()))} placeholder="https://..." className="flex-1 bg-transparent text-[#1c1c1a] focus:outline-none" />
+              {company.website && <a href={company.website} target="_blank" rel="noopener noreferrer" className="text-[#2563eb]"><IconExternal className="w-3.5 h-3.5" /></a>}
+            </div>
+          </Prop>
+          <Prop label="Careers Page">
+            <div className="flex items-center gap-2">
+              <input type="text" defaultValue={company.careersUrl || ''} onBlur={(e) => saveField('careersUrl', ensureUrlProtocol(e.target.value.trim()))} placeholder="https://.../careers" className="flex-1 bg-transparent text-[#1c1c1a] focus:outline-none" />
+              {company.careersUrl && <a href={company.careersUrl} target="_blank" rel="noopener noreferrer" className="text-[#2563eb]"><IconExternal className="w-3.5 h-3.5" /></a>}
+            </div>
+          </Prop>
+          <Prop label="Location">
+            <input type="text" defaultValue={company.location || ''} onBlur={(e) => saveField('location', e.target.value)} placeholder="City / Remote..." className="w-full bg-transparent text-[#1c1c1a] focus:outline-none" />
+          </Prop>
+          <Prop label="Graduation Eligibility">
+            <input type="text" defaultValue={company.graduationEligibility || ''} onBlur={(e) => saveField('graduationEligibility', e.target.value)} placeholder="e.g., 2027–2028 Cohort" className="w-full bg-transparent text-[#1c1c1a] focus:outline-none" />
+          </Prop>
+          <Prop label="Application Opens">
+            <input type="text" defaultValue={company.applicationOpens || ''} onBlur={(e) => saveField('applicationOpens', e.target.value)} placeholder="Rolling or date..." className="w-full bg-transparent text-[#1c1c1a] focus:outline-none" />
+          </Prop>
+          <Prop label="Hiring Cycle">
+            <input type="text" defaultValue={company.hiringCycle || ''} onBlur={(e) => saveField('hiringCycle', e.target.value)} placeholder="Annual Aug–Nov / Continuous" className="w-full bg-transparent text-[#1c1c1a] focus:outline-none" />
+          </Prop>
+          <Prop label="Last Verified Date">
+            <div className="flex items-center gap-3">
+              <input type="date" value={company.lastVerifiedDate || ''} onChange={(e) => saveField('lastVerifiedDate', e.target.value)} className="nb-select-inline" />
+              <button
+                type="button"
+                onClick={() => { saveField('lastVerifiedDate', new Date().toISOString().split('T')[0]); pushToast('Marked verified today', 'success'); }}
+                className="text-[11px] font-medium text-[#2563eb] hover:underline cursor-pointer"
+              >
+                Verify today
+              </button>
+            </div>
+          </Prop>
+          <Prop label="Target Roles">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap gap-1">
+                {(company.targetRoles || []).map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => saveField('targetRoles', company.targetRoles.filter((x) => x !== r))}
+                    className="px-2 py-0.5 rounded bg-white border border-[#e3e3de] text-[11px] text-[#33332f] hover:border-[#fecdd3] hover:text-[#9f1239] cursor-pointer"
+                    title="Click to remove"
+                  >
+                    {r} ×
+                  </button>
+                ))}
+              </div>
+              <form onSubmit={addTargetRole} className="flex gap-1.5">
+                <input type="text" value={roleDraft} onChange={(e) => setRoleDraft(e.target.value)} placeholder="Add target role + Enter..." className="flex-1 bg-transparent text-xs text-[#1c1c1a] focus:outline-none" />
+              </form>
+            </div>
+          </Prop>
+        </div>
+      </header>
+
+      {/* Linked Job Applications (1 Company -> Many Roles) */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#5c5c56]">
+            Associated Applications &amp; Roles ({linkedJobs.length})
+          </h2>
+          <Link to="/jobs" className="text-xs text-[#2563eb] hover:underline">Open Tracker →</Link>
+        </div>
+        {linkedJobs.length === 0 ? (
+          <div className="p-4 rounded-lg border border-dashed border-[#deded8] bg-[#fafaf8] text-xs text-[#7c7c74]">
+            No roles tracked for {company.name} yet. Click &ldquo;Add Application&rdquo; above to link a position.
+          </div>
+        ) : (
+          <div className="rounded-lg border border-[#e8e8e3] bg-white divide-y divide-[#f0f0ec]">
+            {linkedJobs.map((j) => (
+              <Link key={j._id} to={`/jobs/${j._id}`} className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 hover:bg-[#fafaf8]">
+                <div>
+                  <div className="text-sm font-medium text-[#1c1c1a]">{j.title}</div>
+                  <div className="text-[11px] text-[#7c7c74]">{j.roleCategory || j.workMode}{j.dateApplied ? ` · Applied ${formatDate(j.dateApplied)}` : ''}</div>
+                </div>
+                <div className="flex items-center gap-2">
+                  {j.deadline && <DeadlineBadge date={j.deadline} compact />}
+                  <StatusBadge status={j.status} />
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Permanent Company Research Notebook Sections */}
+      <section className="space-y-2.5">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-[#5c5c56]">Permanent Research Notes</h2>
+        <CollapsibleSection title="Research Notes" defaultOpen>
+          <NotebookEditor value={company.researchNotes || ''} onSave={(v) => saveField('researchNotes', v)} placeholder="Product thesis, recent engineering posts, business model..." />
+        </CollapsibleSection>
+        <CollapsibleSection title="Technical Requirements" defaultOpen={Boolean(company.technicalRequirements)}>
+          <NotebookEditor value={company.technicalRequirements || ''} onSave={(v) => saveField('technicalRequirements', v)} placeholder="Common tech stack, system design expectations, DSA bar..." />
+        </CollapsibleSection>
+        <CollapsibleSection title="Company Culture Notes" defaultOpen={Boolean(company.cultureNotes)}>
+          <NotebookEditor value={company.cultureNotes || ''} onSave={(v) => saveField('cultureNotes', v)} placeholder="Engineering culture, meetings, mentorship, async habits..." />
+        </CollapsibleSection>
+      </section>
+    </div>
+  );
+}
+
+function Prop({ label, children }) {
+  return (
+    <div className="grid grid-cols-12 items-center px-3.5 py-2 gap-3">
+      <span className="col-span-4 sm:col-span-3 text-[#787870]">{label}</span>
+      <div className="col-span-8 sm:col-span-9">{children}</div>
+    </div>
+  );
+}

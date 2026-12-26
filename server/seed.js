@@ -6,6 +6,11 @@ const Project = require('./src/models/Project');
 const Idea = require('./src/models/Idea');
 
 const seedData = async () => {
+  if (process.env.NODE_ENV === 'production' || !process.argv.includes('--confirm-seed')) {
+    console.error('Refusing to run destructive seed script. Pass --confirm-seed in non-production environments only.');
+    process.exit(1);
+  }
+  const { connectDB } = require('./src/config/db');
   await connectDB();
 
   try {

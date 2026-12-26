@@ -1,8 +1,12 @@
 const Idea = require('../models/Idea');
 
+const getOwnerId = (req) => req.user?._id || req.admin?._id;
+
 const getIdeas = async (req, res) => {
   try {
-    const ideas = await Idea.find({}).sort({ createdAt: -1 });
+    const userId = getOwnerId(req);
+    if (!userId) return res.status(401).json({ message: 'Authentication required' });
+    const ideas = await Idea.find({ userId }).sort({ createdAt: -1 });
     res.json(ideas);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -11,7 +15,9 @@ const getIdeas = async (req, res) => {
 
 const getIdeaBySlug = async (req, res) => {
   try {
-    const idea = await Idea.findOne({ slug: req.params.slug });
+    const userId = getOwnerId(req);
+    if (!userId) return res.status(401).json({ message: 'Authentication required' });
+    const idea = await Idea.findOne({ slug: req.params.slug, userId });
     if (idea) {
       res.json(idea);
     } else {
@@ -24,7 +30,9 @@ const getIdeaBySlug = async (req, res) => {
 
 const createIdea = async (req, res) => {
   try {
-    const idea = new Idea(req.body);
+    const userId = getOwnerId(req);
+    if (!userId) return res.status(401).json({ message: 'Authentication required' });
+    const idea = new Idea({ ...req.body, userId });
     const createdIdea = await idea.save();
     res.status(201).json(createdIdea);
   } catch (error) {
@@ -34,9 +42,14 @@ const createIdea = async (req, res) => {
 
 const updateIdea = async (req, res) => {
   try {
-    const idea = await Idea.findById(req.params.id);
+    const userId = getOwnerId(req);
+    if (!userId) return res.status(401).json({ message: 'Authentication required' });
+    const idea = await Idea.findOne({ _id: req.params.id, userId });
     if (idea) {
-      Object.assign(idea, req.body);
+      const patch = { ...req.body };
+      delete patch.userId;
+      delete patch.ownerId;
+      Object.assign(idea, patch);
       const updatedIdea = await idea.save();
       res.json(updatedIdea);
     } else {
@@ -49,7 +62,9 @@ const updateIdea = async (req, res) => {
 
 const deleteIdea = async (req, res) => {
   try {
-    const idea = await Idea.findById(req.params.id);
+    const userId = getOwnerId(req);
+    if (!userId) return res.status(401).json({ message: 'Authentication required' });
+    const idea = await Idea.findOne({ _id: req.params.id, userId });
     if (idea) {
       await idea.deleteOne();
       res.json({ message: 'Idea removed' });

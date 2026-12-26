@@ -1,59 +1,74 @@
 import { Routes, Route, Navigate } from 'react-router';
-import Navbar from './components/layout/Navbar';
-import Footer from './components/layout/Footer';
+import { ArchiveProvider, useArchive } from './data/archiveStore';
+import AppShell from './Components/Layout/AppShell';
 
-// Public Pages
-import Home from './pages/Home';
-import Graveyard from './pages/Graveyard';
+import AuthPage from './pages/AuthPage';
+import Overview from './pages/Overview';
+import CompaniesDirectory from './pages/CompaniesDirectory';
+import CompanyDetail from './pages/CompanyDetail';
+import ProjectGraveyard from './pages/ProjectGraveyard';
 import ProjectDetails from './pages/ProjectDetails';
-import Heaven from './pages/Heaven';
-import Limbo from './pages/Limbo';
-import Ideas from './pages/Ideas';
-import About from './pages/About';
+import JobArchive from './pages/JobArchive';
+import JobDetail from './pages/JobDetail';
+import OpportunityHunt from './pages/OpportunityHunt';
+import OpportunityDetail from './pages/OpportunityDetail';
+import SkillToolbox from './pages/SkillToolbox';
+import LearningLog from './pages/LearningLog';
+import AllRecords from './pages/AllRecords';
+import ArchiveView from './pages/ArchiveView';
+import Settings from './pages/Settings';
 import NotFound from './pages/NotFound';
 
-// Admin Pages
-import AdminLogin from './pages/admin/Login';
-import AdminDashboard from './pages/admin/Dashboard';
-import AdminProjectList from './pages/admin/ProjectList';
-import AdminProjectForm from './pages/admin/ProjectForm';
-import AdminIdeaList from './pages/admin/IdeaList';
-import { getAuthToken } from './utils/api';
+function ProtectedWorkspace({ children }) {
+  const { user, authReady } = useArchive();
+  if (!authReady) {
+    return (
+      <div className="min-h-screen bg-[#fafaf8] flex items-center justify-center text-xs font-mono text-[#7c7c74]">
+        Loading workspace...
+      </div>
+    );
+  }
+  if (!user) return <Navigate to="/login" replace />;
+  return <AppShell>{children}</AppShell>;
+}
 
-const ProtectedRoute = ({ children }) => {
-  const token = getAuthToken();
-  if (!token) return <Navigate to="/admin/login" replace />;
-  return children;
-};
+function PublicAuthRoute({ mode }) {
+  const { user, authReady } = useArchive();
+  if (!authReady) return null;
+  if (user) return <Navigate to="/" replace />;
+  return <AuthPage initialMode={mode} />;
+}
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-[#050505] text-[#e2e8f0] font-sans selection:bg-[#262626] selection:text-white pb-10">
-      <Navbar />
-      <main>
-        <Routes>
-          {/* Public Routes */}
-          <Route path="/" element={<Home />} />
-          <Route path="/graveyard" element={<Graveyard />} />
-          <Route path="/project/:slug" element={<ProjectDetails />} />
-          <Route path="/heaven" element={<Heaven />} />
-          <Route path="/limbo" element={<Limbo />} />
-          <Route path="/ideas" element={<Ideas />} />
-          <Route path="/about" element={<About />} />
-          
-          {/* Admin Routes */}
-          <Route path="/admin/login" element={<AdminLogin />} />
-          <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
-          <Route path="/admin/projects" element={<ProtectedRoute><AdminProjectList /></ProtectedRoute>} />
-          <Route path="/admin/projects/new" element={<ProtectedRoute><AdminProjectForm /></ProtectedRoute>} />
-          <Route path="/admin/projects/:id/edit" element={<ProtectedRoute><AdminProjectForm /></ProtectedRoute>} />
-          <Route path="/admin/ideas" element={<ProtectedRoute><AdminIdeaList /></ProtectedRoute>} />
+    <ArchiveProvider>
+      <Routes>
+        {/* Authentication */}
+        <Route path="/login" element={<PublicAuthRoute mode="login" />} />
+        <Route path="/register" element={<PublicAuthRoute mode="register" />} />
 
-          {/* 404 */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </main>
-      <Footer />
-    </div>
+        {/* Protected Workspace */}
+        <Route path="/" element={<ProtectedWorkspace><Overview /></ProtectedWorkspace>} />
+        <Route path="/companies" element={<ProtectedWorkspace><CompaniesDirectory /></ProtectedWorkspace>} />
+        <Route path="/companies/:id" element={<ProtectedWorkspace><CompanyDetail /></ProtectedWorkspace>} />
+        <Route path="/projects" element={<ProtectedWorkspace><ProjectGraveyard /></ProtectedWorkspace>} />
+        <Route path="/graveyard" element={<Navigate to="/projects" replace />} />
+        <Route path="/project/:slug" element={<ProtectedWorkspace><ProjectDetails /></ProtectedWorkspace>} />
+        <Route path="/projects/:slug" element={<ProtectedWorkspace><ProjectDetails /></ProtectedWorkspace>} />
+        <Route path="/jobs" element={<ProtectedWorkspace><JobArchive /></ProtectedWorkspace>} />
+        <Route path="/jobs/:id" element={<ProtectedWorkspace><JobDetail /></ProtectedWorkspace>} />
+        <Route path="/opportunities" element={<ProtectedWorkspace><OpportunityHunt /></ProtectedWorkspace>} />
+        <Route path="/opportunities/:id" element={<ProtectedWorkspace><OpportunityDetail /></ProtectedWorkspace>} />
+        <Route path="/toolbox" element={<ProtectedWorkspace><SkillToolbox /></ProtectedWorkspace>} />
+        <Route path="/learning" element={<ProtectedWorkspace><LearningLog /></ProtectedWorkspace>} />
+        <Route path="/records" element={<ProtectedWorkspace><AllRecords /></ProtectedWorkspace>} />
+        <Route path="/archive" element={<ProtectedWorkspace><ArchiveView /></ProtectedWorkspace>} />
+        <Route path="/settings" element={<ProtectedWorkspace><Settings /></ProtectedWorkspace>} />
+
+        {/* Legacy redirects */}
+        <Route path="/admin/*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<ProtectedWorkspace><NotFound /></ProtectedWorkspace>} />
+      </Routes>
+    </ArchiveProvider>
   );
 }

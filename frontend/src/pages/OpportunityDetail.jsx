@@ -1,0 +1,114 @@
+import { useState, useMemo } from 'react';
+import { useParams, Link, useNavigate } from 'react-router';
+import { useArchive } from '../data/archiveStore';
+import { OPPORTUNITY_STATUSES, PRIORITIES, formatDate, makeClientId, ensureUrlProtocol } from '../types/constants';
+import DeadlineBadge from '../Components/ui/DeadlineBadge';
+import CollapsibleSection from '../Components/ui/CollapsibleSection';
+import NotebookEditor from '../Components/ui/NotebookEditor';
+import { IconArrowLeft, IconTrash, IconExternal, IconCheck, IconPlus, IconX } from '../Components/ui/Icons';
+
+export default function OpportunityDetail() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { opportunities, updateOpportunity, deleteOpportunity, confirm, pushToast } = useArchive();
+  const [newCheck, setNewCheck] = useState('');
+
+  const opp = useMemo(() => opportunities.find((o) => o._id === id || o.slug === id), [opportunities, id]);
+
+  if (!opp) {
+    return (
+      <div className="max-w-2xl mx-auto px-6 py-20 text-center space-y-3">
+        <h1 className="text-lg font-semibold text-[#1c1c1a]">Opportunity not found</h1>
+        <Link to="/opportunities" className="nb-btn-secondary"><IconArrowLeft className="w-3.5 h-3.5" /> Back to Opportunities</Link>
+      </div>
+    );
+  }
+
+  const checklist = opp.prep?.eligibilityChecklist || [];
+  const metCount = checklist.filter((i) => i.met).length;
+  const save = (patch) => updateOpportunity(opp._id, patch);
+
+  const toggleCheck = (itemId) => {
+    save({ prep: { ...opp.prep, eligibilityChecklist: checklist.map((i) => (i.id === itemId ? { ...i, met: !i.met } : i)) } });
+  };
+  const addCheckItem = (e) => {
+    e.preventDefault();
+    if (!newCheck.trim()) return;
+    save({ prep: { ...opp.prep, eligibilityChecklist: [...checklist, { id: makeClientId('ec'), label: newCheck.trim(), met: false }] } });
+    setNewCheck('');
+  };
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-8 py-6 space-y-8">
+      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#ecece7]">
+        <div className="flex items-center gap-2 text-xs text-[#787870]">
+          <Link to="/opportunities" className="hover:text-[#1c1c1a] inline-flex items-center gap-1"><IconArrowLeft className="w-3.5 h-3.5" /> Opportunities</Link>
+          <span>/</span>
+          <span className="text-[#1c1c1a] font-medium truncate">{opp.name}</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          {opp.url && <a href={opp.url} target="_blank" rel="noopener noreferrer" className="nb-btn-secondary">Portal <IconExternal className="w-3 h-3" /></a>}
+          <button type="button" onClick={async () => { if (await confirm({ title: `Delete "${opp.name}"?`, message: 'Remove permanently.', confirmLabel: 'Delete' })) { await deleteOpportunity(opp._id); navigate('/opportunities'); } }} className="nb-btn-danger"><IconTrash className="w-3.5 h-3.5" /></button>
+        </div>
+      </div>
+
+      <header className="space-y-4">
+        <div className="text-xs font-medium text-[#8a5c16]">{opp.category} · {opp.organization}</div>
+        <input type="text" defaultValue={opp.name} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== opp.name) save({ name: v }); }} className="w-full bg-transparent text-3xl font-semibold text-[#1c1c1a] tracking-tight focus:outline-none focus:bg-[#f7f7f4] rounded px-1 -mx-1" />
+        <textarea rows={2} defaultValue={opp.description} onBlur={(e) => { if (e.target.value !== opp.description) save({ description: e.target.value }); }} className="w-full bg-transparent text-sm text-[#52524c] resize-none focus:outline-none focus:bg-[#f7f7f4] rounded px-1 -mx-1" />
+
+        <div className="rounded-lg border border-[#e8e8e3] bg-[#fafaf8] divide-y divide-[#ecece7] text-xs">
+          <Prop label="Status"><select value={opp.status} onChange={(e) => { save({ status: e.target.value }); pushToast(`Status → ${e.target.value}`, 'success'); }} className="nb-select-inline">{OPPORTUNITY_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}</select></Prop>
+          <Prop label="Priority"><select value={opp.priority || 'Medium'} onChange={(e) => save({ priority: e.target.value })} className="nb-select-inline">{PRIORITIES.map((p) => <option key={p} value={p}>{p}</option>)}</select></Prop>
+          <Prop label="Deadline"><div className="flex flex-wrap items-center gap-3">{opp.deadline ? <DeadlineBadge date={opp.deadline} /> : '—'}<input type="date" value={opp.deadline || ''} onChange={(e) => save({ deadline: e.target.value })} className="nb-select-inline" /></div></Prop>
+          <Prop label="Reward / Commitment"><span className="font-mono text-[#5c5c56]">{opp.reward || '—'} · {opp.commitment || '—'}</span></Prop>
+          <Prop label="Official URL"><input type="text" defaultValue={opp.url || ''} onBlur={(e) => save({ url: ensureUrlProtocol(e.target.value.trim()) })} className="w-full bg-transparent text-[#1c1c1a] focus:outline-none" /></Prop>
+          <Prop label="Opening Date"><span className="font-mono text-[#5c5c56]">{formatDate(opp.openingDate)}</span></Prop>
+        </div>
+      </header>
+
+      <section className="space-y-3">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-[#5c5c56]">Eligibility Checklist ({metCount}/{checklist.length})</h2>
+        <div className="rounded-lg border border-[#e8e8e3] bg-white divide-y divide-[#f0f0ec]">
+          {checklist.map((item) => (
+            <div key={item.id} className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <button type="button" onClick={() => toggleCheck(item.id)} className="flex items-center gap-2.5 text-left flex-1 cursor-pointer">
+                <span className={`w-4 h-4 rounded-[3px] border flex items-center justify-center shrink-0 ${item.met ? 'bg-[#1c1c1a] border-[#1c1c1a] text-white' : 'border-[#c8c8c0]'}`}>{item.met && <IconCheck className="w-3 h-3" />}</span>
+                <span className={`text-sm ${item.met ? 'line-through text-[#8c8c84]' : 'text-[#1c1c1a]'}`}>{item.label}</span>
+              </button>
+              <button type="button" onClick={() => save({ prep: { ...opp.prep, eligibilityChecklist: checklist.filter((x) => x.id !== item.id) } })} className="text-[#96968e] hover:text-[#9f2d3f] cursor-pointer"><IconX className="w-3.5 h-3.5" /></button>
+            </div>
+          ))}
+          <form onSubmit={addCheckItem} className="p-2 flex gap-2">
+            <input type="text" value={newCheck} onChange={(e) => setNewCheck(e.target.value)} placeholder="Add requirement..." className="nb-input h-8 text-xs" />
+            <button type="submit" className="nb-btn-secondary h-8"><IconPlus className="w-3.5 h-3.5" /> Add</button>
+          </form>
+        </div>
+      </section>
+
+      <section className="space-y-2">
+        <CollapsibleSection title="Why Worth Pursuing" defaultOpen>
+          <NotebookEditor value={opp.prep?.whyWorthPursuing || ''} onSave={(v) => save({ prep: { ...opp.prep, whyWorthPursuing: v } })} />
+        </CollapsibleSection>
+        <CollapsibleSection title="Preparation Roadmap" defaultOpen={Boolean(opp.prep?.roadmap)}>
+          <NotebookEditor value={opp.prep?.roadmap || ''} onSave={(v) => save({ prep: { ...opp.prep, roadmap: v } })} />
+        </CollapsibleSection>
+        <CollapsibleSection title="Required Documents">
+          <NotebookEditor value={opp.prep?.requiredDocuments || ''} onSave={(v) => save({ prep: { ...opp.prep, requiredDocuments: v } })} />
+        </CollapsibleSection>
+        <CollapsibleSection title="Submission Requirements & Notes">
+          <NotebookEditor value={opp.prep?.notes || ''} onSave={(v) => save({ prep: { ...opp.prep, notes: v } })} />
+        </CollapsibleSection>
+      </section>
+    </div>
+  );
+}
+
+function Prop({ label, children }) {
+  return (
+    <div className="grid grid-cols-12 items-center px-3.5 py-2 gap-3">
+      <span className="col-span-4 sm:col-span-3 text-[#787870]">{label}</span>
+      <div className="col-span-8 sm:col-span-9">{children}</div>
+    </div>
+  );
+}

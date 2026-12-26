@@ -1,14 +1,38 @@
 const mongoose = require('mongoose');
 
+const skillLinkSchema = new mongoose.Schema(
+  {
+    skillId: { type: String, default: '' },
+    name: { type: String, required: true, trim: true },
+    beforeLevel: {
+      type: String,
+      enum: ['Learning', 'Practicing', 'Intermediate', 'Strong'],
+      default: 'Learning',
+    },
+    afterLevel: {
+      type: String,
+      enum: ['Learning', 'Practicing', 'Intermediate', 'Strong'],
+      default: 'Practicing',
+    },
+  },
+  { _id: false }
+);
+
 const projectSchema = new mongoose.Schema(
   {
-    name: { type: String, required: true },
-    slug: { type: String, required: true, unique: true },
-    shortDescription: { type: String, required: true },
-    type: { type: String, required: true },
-    status: { type: String, required: true },
-    limboState: { type: String },
-    year: { type: Number, required: true },
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    name: { type: String, required: true, trim: true, maxlength: 180 },
+    slug: { type: String, required: true, trim: true },
+    shortDescription: { type: String, default: '' },
+    category: { type: String, default: 'Product' },
+    type: { type: String, default: 'Product' },
+    status: { type: String, default: 'In Development' },
+    priority: { type: String, enum: ['Low', 'Medium', 'High', 'Critical'], default: 'Medium' },
+    limboState: { type: String, default: '' },
+    year: { type: Number },
+    startDate: { type: String, default: '' },
+    endDate: { type: String, default: '' },
+    coverImage: { type: String, default: '' },
     team: [
       {
         name: { type: String },
@@ -16,20 +40,34 @@ const projectSchema = new mongoose.Schema(
       },
     ],
     technologies: [{ type: String }],
-    problem: { type: String },
-    idea: { type: String },
-    solution: { type: String },
-    impact: { type: String },
-    existingAlternatives: { type: String },
+    skillLinks: [skillLinkSchema],
+    tags: [{ type: String }],
+    docs: {
+      originalIdea: { type: String, default: '' },
+      whyBuilt: { type: String, default: '' },
+      architecture: { type: String, default: '' },
+      challenges: { type: String, default: '' },
+      solutions: { type: String, default: '' },
+      learned: { type: String, default: '' },
+      skillsDeveloped: { type: String, default: '' },
+      finalOutcome: { type: String, default: '' },
+      futureResurrection: { type: String, default: '' },
+    },
+    // Legacy fields preserved for compatibility
+    problem: { type: String, default: '' },
+    idea: { type: String, default: '' },
+    solution: { type: String, default: '' },
+    impact: { type: String, default: '' },
+    existingAlternatives: { type: String, default: '' },
     features: [{ type: String }],
-    currentState: { type: String },
-    outcome: { type: String },
-    lessonsLearned: { type: String },
-    liveUrl: { type: String },
-    githubUrl: { type: String },
-    figmaUrl: { type: String },
-    demoUrl: { type: String },
-    documentationUrl: { type: String },
+    currentState: { type: String, default: '' },
+    outcome: { type: String, default: '' },
+    lessonsLearned: { type: String, default: '' },
+    liveUrl: { type: String, default: '' },
+    githubUrl: { type: String, default: '' },
+    figmaUrl: { type: String, default: '' },
+    demoUrl: { type: String, default: '' },
+    documentationUrl: { type: String, default: '' },
     process: [
       {
         stage: { type: String },
@@ -40,7 +78,8 @@ const projectSchema = new mongoose.Schema(
     ],
     timeline: [
       {
-        date: { type: Date },
+        id: { type: String },
+        date: { type: String },
         title: { type: String },
         description: { type: String },
       },
@@ -49,5 +88,9 @@ const projectSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+projectSchema.index({ userId: 1, slug: 1 }, { unique: true });
+projectSchema.index({ userId: 1, status: 1 });
+projectSchema.index({ userId: 1, updatedAt: -1 });
 
 module.exports = mongoose.model('Project', projectSchema);

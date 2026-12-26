@@ -1,8 +1,12 @@
 const Project = require('../models/Project');
 
+const getOwnerId = (req) => req.user?._id || req.admin?._id;
+
 const getProjects = async (req, res) => {
   try {
-    const filter = {};
+    const userId = getOwnerId(req);
+    if (!userId) return res.status(401).json({ message: 'Authentication required' });
+    const filter = { userId };
     if (req.query.status) {
       if (req.query.status !== 'all' && req.query.status !== 'ALL') {
         filter.status = new RegExp('^' + req.query.status + '$', 'i');
@@ -34,7 +38,9 @@ const getProjects = async (req, res) => {
 
 const getProjectBySlug = async (req, res) => {
   try {
-    const project = await Project.findOne({ slug: req.params.slug });
+    const userId = getOwnerId(req);
+    if (!userId) return res.status(401).json({ message: 'Authentication required' });
+    const project = await Project.findOne({ slug: req.params.slug, userId });
     if (project) {
       res.json(project);
     } else {
@@ -47,7 +53,9 @@ const getProjectBySlug = async (req, res) => {
 
 const createProject = async (req, res) => {
   try {
-    const project = new Project(req.body);
+    const userId = getOwnerId(req);
+    if (!userId) return res.status(401).json({ message: 'Authentication required' });
+    const project = new Project({ ...req.body, userId });
     const createdProject = await project.save();
     res.status(201).json(createdProject);
   } catch (error) {
@@ -57,9 +65,14 @@ const createProject = async (req, res) => {
 
 const updateProject = async (req, res) => {
   try {
-    const project = await Project.findById(req.params.id);
+    const userId = getOwnerId(req);
+    if (!userId) return res.status(401).json({ message: 'Authentication required' });
+    const project = await Project.findOne({ _id: req.params.id, userId });
     if (project) {
-      Object.assign(project, req.body);
+      const patch = { ...req.body };
+      delete patch.userId;
+      delete patch.ownerId;
+      Object.assign(project, patch);
       const updatedProject = await project.save();
       res.json(updatedProject);
     } else {
@@ -72,7 +85,9 @@ const updateProject = async (req, res) => {
 
 const archiveProject = async (req, res) => {
   try {
-    const project = await Project.findById(req.params.id);
+    const userId = getOwnerId(req);
+    if (!userId) return res.status(401).json({ message: 'Authentication required' });
+    const project = await Project.findOne({ _id: req.params.id, userId });
     if (project) {
       project.status = 'archived';
       project.archivedAt = Date.now();
@@ -88,7 +103,9 @@ const archiveProject = async (req, res) => {
 
 const deleteProject = async (req, res) => {
   try {
-    const project = await Project.findById(req.params.id);
+    const userId = getOwnerId(req);
+    if (!userId) return res.status(401).json({ message: 'Authentication required' });
+    const project = await Project.findOne({ _id: req.params.id, userId });
     if (project) {
       await project.deleteOne();
       res.json({ message: 'Project removed' });
