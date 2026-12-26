@@ -6,7 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  const apiTarget = env.VITE_API_BASE_URL || "http://localhost:5000";
+  const apiTarget = env.VITE_API_BASE_URL || "https://graveyard-of-products.onrender.com";
 
   return {
     plugins: [

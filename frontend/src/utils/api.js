@@ -1,4 +1,5 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+const DEFAULT_API_BASE = 'https://graveyard-of-products.onrender.com';
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE).replace(/\/+$/, '');
 const apiUrl = (path) => `${API_BASE}${path}`;
 
 // Short-lived access token kept strictly in memory (never localStorage)

@@ -65,6 +65,9 @@ function summarizeUserAgent(ua = '') {
   return clean;
 }
 
+const DEFAULT_LIVE_FRONTEND_ORIGIN = 'https://graveyard-of-products.vercel.app';
+const DEFAULT_LOCAL_FRONTEND_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173'];
+
 function normalizeOrigin(raw = '') {
   const trimmed = String(raw || '').trim();
   if (!trimmed) return '';
@@ -76,12 +79,23 @@ function normalizeOrigin(raw = '') {
 }
 
 function parseAllowedOrigins(raw) {
-  const sources = raw
-    ? [raw]
-    : [
-        process.env.FRONTEND_ORIGIN || 'http://localhost:5173',
-        process.env.FRONTEND_LIVE_ORIGIN || '',
-      ];
+  if (raw) {
+    return [
+      ...new Set(
+        String(raw)
+          .split(',')
+          .map(normalizeOrigin)
+          .filter(Boolean)
+      ),
+    ];
+  }
+  const sources = [
+    DEFAULT_LIVE_FRONTEND_ORIGIN,
+    ...DEFAULT_LOCAL_FRONTEND_ORIGINS,
+    process.env.FRONTEND_ORIGIN || '',
+    process.env.FRONTEND_LIVE_ORIGIN || '',
+    process.env.FRONTEND_DEV_ORIGIN || '',
+  ];
   return [
     ...new Set(
       sources
@@ -100,14 +114,18 @@ function createApp(options = {}) {
     );
   }
 
+  const isHostedProduction =
+    process.env.NODE_ENV === 'production' || process.env.RENDER === 'true' || Boolean(process.env.RENDER_EXTERNAL_URL);
   const accessTokenExpiresIn = options.expiresIn || process.env.ACCESS_TOKEN_EXPIRES_IN || '15m';
   const cookieSecure =
     options.cookieSecure !== undefined
       ? Boolean(options.cookieSecure)
       : process.env.COOKIE_SECURE !== undefined
       ? process.env.COOKIE_SECURE === 'true'
-      : process.env.NODE_ENV === 'production';
-  const rawSameSite = String(options.cookieSameSite || process.env.COOKIE_SAMESITE || 'lax').toLowerCase();
+      : isHostedProduction;
+  const rawSameSite = String(
+    options.cookieSameSite || process.env.COOKIE_SAMESITE || (isHostedProduction ? 'none' : 'lax')
+  ).toLowerCase();
   const cookieSameSite = ['lax', 'strict', 'none'].includes(rawSameSite) ? rawSameSite : 'lax';
   if (cookieSameSite === 'none' && !cookieSecure) {
     console.warn('[Auth] COOKIE_SAMESITE=none requires COOKIE_SECURE=true; browsers will reject cross-site cookies without Secure.');

@@ -3,7 +3,8 @@ import { makeClientId, normalizeProjectStatus } from '../types/constants';
 import { clearServiceWorkerCaches } from '../utils/registerSW';
 import { setAuthToken as setApiMemoryToken, removeAuthToken as clearApiMemoryToken } from '../utils/api';
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+const DEFAULT_API_BASE = 'https://graveyard-of-products.onrender.com';
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE).replace(/\/+$/, '');
 const apiUrl = (path) => `${API_BASE}${path}`;
 
 const LEGACY_TOKEN_KEYS = ['graveyard_session_token', 'afterlife_token'];
