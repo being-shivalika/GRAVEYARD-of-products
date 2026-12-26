@@ -6,7 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  const apiTarget = env.VITE_API_BASE_URL || "https://graveyard-of-products.onrender.com";
+  const apiTarget = env.VITE_DEV_API_TARGET || env.VITE_API_BASE_URL || "https://graveyard-of-products.onrender.com";
 
   return {
     plugins: [
@@ -19,6 +19,7 @@ export default defineConfig(({ mode }) => {
         "/api": {
           target: apiTarget,
           changeOrigin: true,
+          cookieDomainRewrite: "",
         },
       },
     },

@@ -33,8 +33,9 @@ const {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const REFRESH_COOKIE_NAME = 'gy_refresh';
-const REMEMBER_ME_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
-const SHORT_SESSION_MS = 24 * 60 * 60 * 1000; // 24 hours (browser-session cookie)
+const REMEMBER_ME_MS = 14 * 24 * 60 * 60 * 1000; // 14 days persistent session
+const SHORT_SESSION_MS = 24 * 60 * 60 * 1000; // 24 hours browser-session cookie
+const ROTATION_GRACE_MS = 15 * 1000; // 15s grace window for interrupted/concurrent refresh requests
 
 function hashRefreshToken(token) {
   return crypto.createHash('sha256').update(String(token)).digest('hex');
@@ -124,7 +125,7 @@ function createApp(options = {}) {
       ? process.env.COOKIE_SECURE === 'true'
       : isHostedProduction;
   const rawSameSite = String(
-    options.cookieSameSite || process.env.COOKIE_SAMESITE || (isHostedProduction ? 'none' : 'lax')
+    options.cookieSameSite || process.env.COOKIE_SAMESITE || 'lax'
   ).toLowerCase();
   const cookieSameSite = ['lax', 'strict', 'none'].includes(rawSameSite) ? rawSameSite : 'lax';
   if (cookieSameSite === 'none' && !cookieSecure) {
@@ -382,12 +383,42 @@ function createApp(options = {}) {
         return res.status(401).json({ message: 'No active session cookie.' });
       }
 
+      const now = new Date();
       const refreshHash = hashRefreshToken(rawRefresh);
-      const session = await Session.findOne({
+
+      // 1. Primary lookup by current active refresh hash
+      let session = await Session.findOne({
         refreshTokenHash: refreshHash,
         revokedAt: null,
-        expiresAt: { $gt: new Date() },
+        expiresAt: { $gt: now },
       });
+
+      let usedGraceToken = false;
+
+      // 2. Check if this is a recently rotated token inside the 15s concurrency grace window
+      if (!session) {
+        const prevSession = await Session.findOne({
+          previousRefreshTokenHash: refreshHash,
+          revokedAt: null,
+          expiresAt: { $gt: now },
+        });
+
+        if (prevSession) {
+          if (prevSession.previousTokenGraceUntil && prevSession.previousTokenGraceUntil > now) {
+            // Legitimate overlapping/interrupted refresh inside grace window
+            session = prevSession;
+            usedGraceToken = true;
+          } else {
+            // Replay of an old rotated refresh token AFTER grace window -> revoke compromised session
+            prevSession.revokedAt = now;
+            prevSession.previousRefreshTokenHash = null;
+            prevSession.previousTokenGraceUntil = null;
+            await prevSession.save();
+            clearRefreshCookie(res);
+            return res.status(401).json({ message: 'Refresh token reuse detected. Session revoked.' });
+          }
+        }
+      }
 
       if (!session) {
         clearRefreshCookie(res);
@@ -396,20 +427,36 @@ function createApp(options = {}) {
 
       const user = await User.findById(session.userId);
       if (!user) {
-        session.revokedAt = new Date();
+        session.revokedAt = now;
         await session.save();
         clearRefreshCookie(res);
         return res.status(401).json({ message: 'User account not found.' });
       }
 
-      // Rotate refresh token on every renewal
-      const nextRawRefresh = crypto.randomBytes(48).toString('hex');
-      session.refreshTokenHash = hashRefreshToken(nextRawRefresh);
-      session.lastActiveAt = new Date();
+      session.lastActiveAt = now;
       session.userAgent = summarizeUserAgent(req.headers['user-agent']);
+
+      // Rolling 14-day expiration kept consistent in BOTH MongoDB and cookie
       if (session.rememberMe) {
-        session.expiresAt = new Date(Date.now() + REMEMBER_ME_MS);
+        session.expiresAt = new Date(now.getTime() + REMEMBER_ME_MS);
       }
+
+      if (usedGraceToken) {
+        // Issue a fresh access token without destroying the newer rotated token hash
+        await session.save();
+        const token = signAccessToken(user._id, session._id);
+        return res.json({
+          user: user.toSafeObject(),
+          token,
+          sessionId: session._id.toString(),
+        });
+      }
+
+      // Standard refresh-token rotation with 15s grace window for previous hash
+      const nextRawRefresh = crypto.randomBytes(48).toString('hex');
+      session.previousRefreshTokenHash = session.refreshTokenHash;
+      session.previousTokenGraceUntil = new Date(now.getTime() + ROTATION_GRACE_MS);
+      session.refreshTokenHash = hashRefreshToken(nextRawRefresh);
       await session.save();
 
       setRefreshCookie(res, nextRawRefresh, session.rememberMe);
@@ -431,9 +478,19 @@ function createApp(options = {}) {
       const cookies = parseCookies(req.headers.cookie || '');
       const rawRefresh = cookies[REFRESH_COOKIE_NAME];
       if (rawRefresh) {
+        const refreshHash = hashRefreshToken(rawRefresh);
         await Session.updateOne(
-          { refreshTokenHash: hashRefreshToken(rawRefresh), revokedAt: null },
-          { $set: { revokedAt: new Date() } }
+          {
+            $or: [{ refreshTokenHash: refreshHash }, { previousRefreshTokenHash: refreshHash }],
+            revokedAt: null,
+          },
+          {
+            $set: {
+              revokedAt: new Date(),
+              previousRefreshTokenHash: null,
+              previousTokenGraceUntil: null,
+            },
+          }
         );
       }
 

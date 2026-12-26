@@ -19,31 +19,53 @@ import ArchiveView from './pages/ArchiveView';
 import Settings from './pages/Settings';
 import NotFound from './pages/NotFound';
 
-function ProtectedWorkspace({ children }) {
-  const { user, authReady } = useArchive();
-  if (!authReady) {
-    return (
-      <div className="min-h-[100dvh] bg-[#fafaf8] flex flex-col items-center justify-center gap-3">
-        <img src="/icons/logo.png" alt="Graveyard of Ideas" className="w-11 h-11 rounded-xl" />
-        <span className="text-xs font-mono text-[#7c7c74]">Restoring workspace...</span>
+function SessionSplash({ message }) {
+  return (
+    <div className="min-h-[100dvh] bg-[var(--bg-surface-alt)] flex flex-col items-center justify-center gap-3 px-4 text-center">
+      <img src="/icons/logo.png" alt="Graveyard of Ideas" className="w-11 h-11 rounded-xl" />
+      <span className="text-xs font-mono text-[var(--ink-muted)]">{message}</span>
+    </div>
+  );
+}
+
+function NetworkErrorState({ message, onRetry }) {
+  return (
+    <div className="min-h-[100dvh] bg-[var(--bg-surface-alt)] flex flex-col items-center justify-center p-4">
+      <div className="w-full max-w-sm rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 text-center space-y-3">
+        <img src="/icons/logo.png" alt="Graveyard of Ideas" className="w-11 h-11 rounded-xl mx-auto" />
+        <h1 className="text-base font-semibold text-[var(--ink-primary)]">Connection interrupted</h1>
+        <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+          {message || 'Cannot reach the server right now. Your session is safe — please retry.'}
+        </p>
+        <button type="button" onClick={onRetry} className="nb-btn-primary w-full min-h-[42px]">
+          Retry connection
+        </button>
       </div>
-    );
+    </div>
+  );
+}
+
+function ProtectedWorkspace({ children }) {
+  const { user, authStatus, serverError, retryConnection } = useArchive();
+  if (authStatus === 'checking_session') {
+    return <SessionSplash message="Restoring workspace..." />;
   }
-  if (!user) return <Navigate to="/login" replace />;
+  if (authStatus === 'network_error') {
+    return <NetworkErrorState message={serverError} onRetry={retryConnection} />;
+  }
+  if (authStatus !== 'authenticated' || !user) return <Navigate to="/login" replace />;
   return <AppShell>{children}</AppShell>;
 }
 
 function PublicAuthRoute({ mode }) {
-  const { user, authReady } = useArchive();
-  if (!authReady) {
-    return (
-      <div className="min-h-[100dvh] bg-[#fafaf8] flex flex-col items-center justify-center gap-3">
-        <img src="/icons/logo.png" alt="Graveyard of Ideas" className="w-11 h-11 rounded-xl" />
-        <span className="text-xs font-mono text-[#7c7c74]">Checking session...</span>
-      </div>
-    );
+  const { user, authStatus, serverError, retryConnection } = useArchive();
+  if (authStatus === 'checking_session') {
+    return <SessionSplash message="Checking session..." />;
   }
-  if (user) return <Navigate to="/" replace />;
+  if (authStatus === 'network_error') {
+    return <NetworkErrorState message={serverError} onRetry={retryConnection} />;
+  }
+  if (authStatus === 'authenticated' && user) return <Navigate to="/" replace />;
   return <AuthPage initialMode={mode} />;
 }
 

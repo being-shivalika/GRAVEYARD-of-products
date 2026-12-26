@@ -1,5 +1,6 @@
-const DEFAULT_API_BASE = 'https://graveyard-of-products.onrender.com';
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE).replace(/\/+$/, '');
+// Relative /api uses the same-origin proxy (Vercel rewrite in prod, Vite proxy in dev)
+// so HttpOnly refresh cookies are strictly first-party.
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 const apiUrl = (path) => `${API_BASE}${path}`;
 
 // Short-lived access token kept strictly in memory (never localStorage)

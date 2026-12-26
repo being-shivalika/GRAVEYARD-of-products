@@ -4,8 +4,9 @@ import { clearServiceWorkerCaches } from '../utils/registerSW';
 import { setAuthToken as setApiMemoryToken, removeAuthToken as clearApiMemoryToken } from '../utils/api';
 import { DEFAULT_APPEARANCE, applyAppearance, clearThemeHint } from '../utils/theme';
 
-const DEFAULT_API_BASE = 'https://graveyard-of-products.onrender.com';
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE).replace(/\/+$/, '');
+// Relative /api uses the same-origin proxy (Vercel rewrite in prod, Vite proxy in dev)
+// so HttpOnly refresh cookies are first-party and never blocked as third-party cookies.
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 const apiUrl = (path) => `${API_BASE}${path}`;
 
 const LEGACY_TOKEN_KEYS = ['graveyard_session_token', 'afterlife_token'];
@@ -58,7 +59,8 @@ const ArchiveContext = createContext(null);
 
 export function ArchiveProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [authReady, setAuthReady] = useState(false);
+  // Explicit auth state machine: 'checking_session' | 'authenticated' | 'unauthenticated' | 'network_error'
+  const [authStatus, setAuthStatus] = useState('checking_session');
   const [storageMode, setStorageMode] = useState('mongodb'); // 'mongodb' | 'offline'
   const [serverError, setServerError] = useState('');
   const [data, setData] = useState(emptyWorkspace);
@@ -198,7 +200,9 @@ export function ArchiveProvider({ children }) {
     return accessTokenRef.current ? { Authorization: `Bearer ${accessTokenRef.current}` } : {};
   }, []);
 
-  // Deduplicated silent session renewal via HttpOnly rotating refresh cookie
+  // Deduplicated silent session renewal via HttpOnly rotating refresh cookie.
+  // Returns { status: 'ok' | 'unauthorized' | 'network_error', payload?, message? }
+  // NEVER clears the session on transient network/timeout/5xx errors.
   const refreshSession = useCallback(async () => {
     if (refreshPromiseRef.current) return refreshPromiseRef.current;
     refreshPromiseRef.current = (async () => {
@@ -206,15 +210,31 @@ export function ArchiveProvider({ children }) {
         const res = await fetch(apiUrl('/api/auth/refresh'), {
           method: 'POST',
           credentials: 'include',
-          signal: AbortSignal.timeout(6000),
+          cache: 'no-store',
+          signal: AbortSignal.timeout(20000),
         });
-        if (!res.ok) return null;
+        if (res.status === 401) {
+          return { status: 'unauthorized' };
+        }
+        if (!res.ok) {
+          return {
+            status: 'network_error',
+            message: res.status === 503
+              ? 'Database or server is temporarily starting up. Please retry.'
+              : `Server temporarily unavailable (${res.status}).`,
+          };
+        }
         const payload = await res.json().catch(() => null);
-        if (!payload?.token) return null;
+        if (!payload?.token) {
+          return { status: 'network_error', message: 'Invalid response from auth server.' };
+        }
         setAccessToken(payload.token);
-        return payload;
+        return { status: 'ok', payload };
       } catch {
-        return null;
+        return {
+          status: 'network_error',
+          message: 'Cannot reach the server right now. Check your connection and retry.',
+        };
       } finally {
         refreshPromiseRef.current = null;
       }
@@ -225,66 +245,93 @@ export function ArchiveProvider({ children }) {
   const refreshWorkspace = useCallback(async () => {
     let token = accessTokenRef.current;
     if (!token) {
-      const renewed = await refreshSession();
-      if (!renewed) {
+      const result = await refreshSession();
+      if (result.status === 'unauthorized') {
         clearSessionState();
+        setAuthStatus('unauthenticated');
         return;
       }
-      token = renewed.token;
+      if (result.status !== 'ok') {
+        pushToast(result.message || 'Network error while restoring session.', 'error');
+        return;
+      }
+      token = result.payload.token;
     }
     const res = await fetch(apiUrl('/api/archive'), {
       credentials: 'include',
+      cache: 'no-store',
       headers: { Authorization: `Bearer ${token}` },
     });
     if (res.status === 401) {
       clearSessionState();
+      setAuthStatus('unauthenticated');
       return;
     }
     if (res.ok) {
       const payload = await res.json();
       applyUserSession(payload.user, payload);
+      setAuthStatus('authenticated');
     }
-  }, [applyUserSession, clearSessionState, refreshSession]);
+  }, [applyUserSession, clearSessionState, pushToast, refreshSession]);
 
-  // Boot: probe backend & silently restore session from HttpOnly cookie before showing login page
+  // Boot: restore session from in-memory token or HttpOnly refresh cookie BEFORE rendering login screen.
+  // Only transitions to 'unauthenticated' on a genuine 401 response.
   const checkServerAndBoot = useCallback(async () => {
     purgeLegacyLocalTokens();
     setServerError('');
-    try {
-      const healthRes = await fetch(apiUrl('/api/health'), { signal: AbortSignal.timeout(20000) });
-      const health = await healthRes.json().catch(() => ({}));
-      if (!healthRes.ok || !health.dbConnected) {
-        serverOnline.current = false;
-        setStorageMode('offline');
-        setServerError(health.status === 'degraded' ? 'Database is disconnected.' : 'Backend API unavailable.');
-        setAuthReady(true);
+    setAuthStatus('checking_session');
+
+    let token = accessTokenRef.current;
+    if (!token) {
+      const result = await refreshSession();
+      if (result.status === 'unauthorized') {
+        serverOnline.current = true;
+        setStorageMode('mongodb');
+        clearSessionState();
+        setAuthStatus('unauthenticated');
         return;
       }
+      if (result.status !== 'ok') {
+        serverOnline.current = false;
+        setStorageMode('offline');
+        setServerError(result.message || 'Cannot reach backend server. Ensure you are online and retry.');
+        setAuthStatus('network_error');
+        return;
+      }
+      token = result.payload.token;
+    }
 
+    try {
+      const res = await fetch(apiUrl('/api/archive'), {
+        credentials: 'include',
+        cache: 'no-store',
+        headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(20000),
+      });
+      if (res.status === 401) {
+        serverOnline.current = true;
+        setStorageMode('mongodb');
+        clearSessionState();
+        setAuthStatus('unauthenticated');
+        return;
+      }
+      if (!res.ok) {
+        serverOnline.current = false;
+        setStorageMode('offline');
+        setServerError('Workspace temporarily unavailable. Please retry.');
+        setAuthStatus('network_error');
+        return;
+      }
+      const payload = await res.json();
       serverOnline.current = true;
       setStorageMode('mongodb');
-
-      const renewed = await refreshSession();
-      if (renewed?.token) {
-        const res = await fetch(apiUrl('/api/archive'), {
-          credentials: 'include',
-          headers: { Authorization: `Bearer ${renewed.token}` },
-        });
-        if (res.ok) {
-          const payload = await res.json();
-          applyUserSession(payload.user, payload);
-        } else {
-          clearSessionState();
-        }
-      } else {
-        clearSessionState();
-      }
+      applyUserSession(payload.user, payload);
+      setAuthStatus('authenticated');
     } catch {
       serverOnline.current = false;
       setStorageMode('offline');
-      setServerError('Cannot reach backend server. Ensure the API server is running and you are online.');
-    } finally {
-      setAuthReady(true);
+      setServerError('Network error while loading your workspace. Your session is preserved — please retry.');
+      setAuthStatus('network_error');
     }
   }, [applyUserSession, clearSessionState, refreshSession]);
 
@@ -298,6 +345,7 @@ export function ArchiveProvider({ children }) {
       const res = await fetch(apiUrl(path), {
         method,
         credentials: 'include',
+        cache: 'no-store',
         headers: {
           ...authHeaders(),
           ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
@@ -306,17 +354,22 @@ export function ArchiveProvider({ children }) {
       });
 
       if (res.status === 401 && !isRetry) {
-        const renewed = await refreshSession();
-        if (renewed?.token) {
+        const result = await refreshSession();
+        if (result.status === 'ok') {
           return apiRequest(path, method, body, true);
         }
+        if (result.status === 'network_error') {
+          throw new Error(result.message || 'Temporary network error. Please try again.');
+        }
         clearSessionState();
+        setAuthStatus('unauthenticated');
         pushToast('Session expired. Please sign in again.', 'error');
         throw new Error('Session expired. Please sign in again.');
       }
 
       if (res.status === 401) {
         clearSessionState();
+        setAuthStatus('unauthenticated');
         pushToast('Session expired. Please sign in again.', 'error');
         throw new Error('Session expired. Please sign in again.');
       }
@@ -360,6 +413,7 @@ export function ArchiveProvider({ children }) {
       });
       const workspace = archRes.ok ? await archRes.json() : emptyWorkspace();
       applyUserSession(out.user, workspace);
+      setAuthStatus('authenticated');
       pushToast('Account created — your workspace is ready', 'success');
       return out.user;
     },
@@ -390,10 +444,12 @@ export function ArchiveProvider({ children }) {
       });
       if (!archRes.ok) {
         clearSessionState();
+        setAuthStatus('unauthenticated');
         throw new Error('Failed to load your workspace.');
       }
       const workspace = await archRes.json();
       applyUserSession(out.user, workspace);
+      setAuthStatus('authenticated');
       pushToast(`Welcome back, ${out.user.name}`, 'success');
       return out.user;
     },
@@ -409,6 +465,7 @@ export function ArchiveProvider({ children }) {
       });
     } catch {}
     clearSessionState();
+    setAuthStatus('unauthenticated');
     pushToast('Signed out', 'info');
   }, [authHeaders, clearSessionState, pushToast]);
 
@@ -422,6 +479,7 @@ export function ArchiveProvider({ children }) {
       await apiRequest(`/api/auth/sessions/${encodeURIComponent(sessionId)}`, 'DELETE');
       if (isCurrent) {
         clearSessionState();
+        setAuthStatus('unauthenticated');
       } else {
         pushToast('Device session revoked', 'info');
       }
@@ -604,16 +662,20 @@ export function ArchiveProvider({ children }) {
         headers: authHeaders(),
       });
       if (res.status === 401) {
-        const renewed = await refreshSession();
-        if (renewed?.token) {
+        const result = await refreshSession();
+        if (result.status === 'ok') {
           res = await fetch(apiUrl('/api/archive/export'), {
             credentials: 'include',
-            headers: { Authorization: `Bearer ${renewed.token}` },
+            cache: 'no-store',
+            headers: { Authorization: `Bearer ${result.payload.token}` },
           });
+        } else if (result.status === 'network_error') {
+          throw new Error(result.message || 'Temporary network error. Please try again.');
         }
       }
       if (res.status === 401) {
         clearSessionState();
+        setAuthStatus('unauthenticated');
         throw new Error('Session expired. Please sign in again.');
       }
       if (!res.ok) {
@@ -652,7 +714,8 @@ export function ArchiveProvider({ children }) {
 
   const value = {
     user,
-    authReady,
+    authStatus,
+    authReady: authStatus !== 'checking_session',
     storageMode,
     serverError,
     retryConnection: checkServerAndBoot,

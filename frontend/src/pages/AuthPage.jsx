@@ -166,7 +166,7 @@ export default function AuthPage({ initialMode = "login" }) {
                 onChange={(e) => setRememberMe(e.target.checked)}
                 className="w-4 h-4 accent-[#1c1c1a] rounded"
               />
-              <span>Keep me signed in on this device (30 days)</span>
+              <span>Keep me signed in on this device (14 days)</span>
             </label>
 
             {mode === "register" && (
