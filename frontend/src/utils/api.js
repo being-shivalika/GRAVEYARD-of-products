@@ -1,16 +1,16 @@
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 const apiUrl = (path) => `${API_BASE}${path}`;
 
-const TOKEN_KEY = 'graveyard_session_token';
+// Short-lived access token kept strictly in memory (never localStorage)
+let memoryAccessToken = null;
 
 export const getApiBaseUrl = () => API_BASE;
-export const getAuthToken = () => localStorage.getItem(TOKEN_KEY);
-export const setAuthToken = (token) => localStorage.setItem(TOKEN_KEY, token);
-export const removeAuthToken = () => localStorage.removeItem(TOKEN_KEY);
+export const getAuthToken = () => memoryAccessToken;
+export const setAuthToken = (token) => { memoryAccessToken = token || null; };
+export const removeAuthToken = () => { memoryAccessToken = null; };
 
 const authHeaders = () => {
-  const token = getAuthToken();
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  return memoryAccessToken ? { Authorization: `Bearer ${memoryAccessToken}` } : {};
 };
 
 async function parseJson(res, fallbackMsg) {
@@ -19,13 +19,16 @@ async function parseJson(res, fallbackMsg) {
   return data;
 }
 
-export const loginUser = async (email, password) => {
+export const loginUser = async (email, password, rememberMe = true) => {
   const res = await fetch(apiUrl('/api/auth/login'), {
     method: 'POST',
+    credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, rememberMe }),
   });
-  return parseJson(res, 'Login failed');
+  const data = await parseJson(res, 'Login failed');
+  if (data.token) setAuthToken(data.token);
+  return data;
 };
 
 export const loginAdmin = loginUser;
@@ -34,6 +37,7 @@ export const loginAdmin = loginUser;
 export const fetchProjects = async (filters = {}) => {
   const query = new URLSearchParams(filters).toString();
   const res = await fetch(apiUrl(`/api/projects${query ? `?${query}` : ''}`), {
+    credentials: 'include',
     headers: authHeaders(),
   });
   return parseJson(res, 'Failed to fetch projects');
@@ -41,6 +45,7 @@ export const fetchProjects = async (filters = {}) => {
 
 export const fetchProjectBySlug = async (slug) => {
   const res = await fetch(apiUrl(`/api/projects/${encodeURIComponent(slug)}`), {
+    credentials: 'include',
     headers: authHeaders(),
   });
   return parseJson(res, 'Project not found');
@@ -49,6 +54,7 @@ export const fetchProjectBySlug = async (slug) => {
 export const createProject = async (projectData) => {
   const res = await fetch(apiUrl('/api/projects'), {
     method: 'POST',
+    credentials: 'include',
     headers: { 'Content-Type': 'application/json', ...authHeaders() },
     body: JSON.stringify(projectData),
   });
@@ -58,6 +64,7 @@ export const createProject = async (projectData) => {
 export const updateProject = async (id, projectData) => {
   const res = await fetch(apiUrl(`/api/projects/${encodeURIComponent(id)}`), {
     method: 'PATCH',
+    credentials: 'include',
     headers: { 'Content-Type': 'application/json', ...authHeaders() },
     body: JSON.stringify(projectData),
   });
@@ -67,6 +74,7 @@ export const updateProject = async (id, projectData) => {
 export const archiveProject = async (id) => {
   const res = await fetch(apiUrl(`/api/projects/${encodeURIComponent(id)}/archive`), {
     method: 'PATCH',
+    credentials: 'include',
     headers: authHeaders(),
   });
   return parseJson(res, 'Failed to archive project');
@@ -75,6 +83,7 @@ export const archiveProject = async (id) => {
 export const deleteProject = async (id) => {
   const res = await fetch(apiUrl(`/api/projects/${encodeURIComponent(id)}`), {
     method: 'DELETE',
+    credentials: 'include',
     headers: authHeaders(),
   });
   return parseJson(res, 'Failed to delete project');
@@ -82,12 +91,16 @@ export const deleteProject = async (id) => {
 
 // Ideas
 export const fetchIdeas = async () => {
-  const res = await fetch(apiUrl('/api/ideas'), { headers: authHeaders() });
+  const res = await fetch(apiUrl('/api/ideas'), {
+    credentials: 'include',
+    headers: authHeaders(),
+  });
   return parseJson(res, 'Failed to fetch ideas');
 };
 
 export const fetchIdeaBySlug = async (slug) => {
   const res = await fetch(apiUrl(`/api/ideas/${encodeURIComponent(slug)}`), {
+    credentials: 'include',
     headers: authHeaders(),
   });
   return parseJson(res, 'Idea not found');

@@ -320,9 +320,9 @@ export default function JobDetail() {
 
 function Prop({ label, children }) {
   return (
-    <div className="grid grid-cols-12 items-center px-3.5 py-2 gap-3">
-      <span className="col-span-4 sm:col-span-3 text-[#787870]">{label}</span>
-      <div className="col-span-8 sm:col-span-9">{children}</div>
+    <div className="grid grid-cols-1 sm:grid-cols-12 sm:items-center px-3.5 py-2.5 sm:py-2 gap-1 sm:gap-3">
+      <span className="sm:col-span-3 text-[11px] sm:text-xs font-medium sm:font-normal text-[#787870]">{label}</span>
+      <div className="sm:col-span-9 min-w-0">{children}</div>
     </div>
   );
 }

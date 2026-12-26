@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useArchive } from '../data/archiveStore';
-import { IconGrave } from '../Components/ui/Icons';
 
 export default function AuthPage({ initialMode = 'login' }) {
   const { login, register, storageMode, serverError, retryConnection } = useArchive();
@@ -11,6 +10,7 @@ export default function AuthPage({ initialMode = 'login' }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -20,9 +20,9 @@ export default function AuthPage({ initialMode = 'login' }) {
     setSubmitting(true);
     try {
       if (mode === 'login') {
-        await login({ email, password });
+        await login({ email, password, rememberMe });
       } else {
-        await register({ name, email, password });
+        await register({ name, email, password, rememberMe });
       }
       navigate('/', { replace: true });
     } catch (err) {
@@ -33,24 +33,26 @@ export default function AuthPage({ initialMode = 'login' }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafaf8] flex flex-col justify-center items-center px-4 py-12">
+    <div className="min-h-[100dvh] bg-[#fafaf8] flex flex-col justify-center items-center px-4 py-8 safe-pt safe-pb">
       <div className="w-full max-w-sm space-y-6">
-        <div className="text-center space-y-2">
-          <div className="w-10 h-10 rounded-lg border border-[#e5e5e0] bg-white flex items-center justify-center mx-auto text-[#1c1c1a]">
-            <IconGrave className="w-5 h-5" />
-          </div>
-          <h1 className="text-xl font-semibold text-[#1c1c1a] tracking-tight">Graveyard</h1>
+        <div className="text-center space-y-2.5">
+          <img
+            src="/icons/icon-192.png"
+            alt="Graveyard of Projects"
+            className="w-12 h-12 rounded-xl mx-auto shadow-[0_2px_8px_rgba(0,0,0,0.08)]"
+          />
+          <h1 className="text-xl font-semibold text-[#1c1c1a] tracking-tight">Graveyard of Projects</h1>
           <p className="text-xs text-[#6f6f68]">
             Personal engineering notebook &amp; career radar
           </p>
         </div>
 
-        <div className="bg-white border border-[#e6e6e1] rounded-lg p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-5">
-          <div className="grid grid-cols-2 p-0.5 rounded-md bg-[#f4f4f1] border border-[#e8e8e3]">
+        <div className="bg-white border border-[#e6e6e1] rounded-xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-5">
+          <div className="grid grid-cols-2 p-1 rounded-lg bg-[#f4f4f1] border border-[#e8e8e3]">
             <button
               type="button"
               onClick={() => { setMode('login'); setError(''); }}
-              className={`h-8 rounded text-xs font-medium transition-colors cursor-pointer ${
+              className={`min-h-[38px] rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 mode === 'login' ? 'bg-white text-[#1c1c1a] shadow-[0_1px_2px_rgba(0,0,0,0.06)]' : 'text-[#6c6c65] hover:text-[#1c1c1a]'
               }`}
             >
@@ -59,7 +61,7 @@ export default function AuthPage({ initialMode = 'login' }) {
             <button
               type="button"
               onClick={() => { setMode('register'); setError(''); }}
-              className={`h-8 rounded text-xs font-medium transition-colors cursor-pointer ${
+              className={`min-h-[38px] rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 mode === 'register' ? 'bg-white text-[#1c1c1a] shadow-[0_1px_2px_rgba(0,0,0,0.06)]' : 'text-[#6c6c65] hover:text-[#1c1c1a]'
               }`}
             >
@@ -68,7 +70,7 @@ export default function AuthPage({ initialMode = 'login' }) {
           </div>
 
           {storageMode === 'offline' && (
-            <div className="px-3 py-2.5 rounded-md border border-[#fde68a] bg-[#fffbeb] text-xs text-[#92400e] flex items-center justify-between gap-2">
+            <div className="px-3 py-2.5 rounded-lg border border-[#fde68a] bg-[#fffbeb] text-xs text-[#92400e] flex items-center justify-between gap-2">
               <span>{serverError || 'Backend API is unreachable.'}</span>
               <button
                 type="button"
@@ -81,7 +83,7 @@ export default function AuthPage({ initialMode = 'login' }) {
           )}
 
           {error && (
-            <div className="px-3 py-2 rounded-md border border-[#f2cfd4] bg-[#fff5f6] text-xs text-[#9f2d3f]">
+            <div className="px-3 py-2.5 rounded-lg border border-[#f2cfd4] bg-[#fff5f6] text-xs text-[#9f2d3f]">
               {error}
             </div>
           )}
@@ -89,36 +91,42 @@ export default function AuthPage({ initialMode = 'login' }) {
           <form onSubmit={handleSubmit} className="space-y-3.5">
             {mode === 'register' && (
               <div>
-                <label className="nb-label">Full name</label>
+                <label className="nb-label" htmlFor="auth-name">Full name</label>
                 <input
+                  id="auth-name"
                   type="text"
+                  autoComplete="name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Alex Rivera"
                   className="nb-input"
                   required
-                  autoFocus
                 />
               </div>
             )}
 
             <div>
-              <label className="nb-label">Email address</label>
+              <label className="nb-label" htmlFor="auth-email">Email address</label>
               <input
+                id="auth-email"
                 type="email"
+                inputMode="email"
+                autoComplete="email"
+                autoCapitalize="none"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 className="nb-input"
                 required
-                autoFocus={mode === 'login'}
               />
             </div>
 
             <div>
-              <label className="nb-label">Password</label>
+              <label className="nb-label" htmlFor="auth-password">Password</label>
               <input
+                id="auth-password"
                 type="password"
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={mode === 'register' ? 'At least 8 characters' : '••••••••'}
@@ -128,16 +136,26 @@ export default function AuthPage({ initialMode = 'login' }) {
               />
             </div>
 
+            <label className="flex items-center gap-2.5 min-h-[36px] text-xs text-[#52524c] cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="w-4 h-4 accent-[#1c1c1a] rounded"
+              />
+              <span>Keep me signed in on this device (30 days)</span>
+            </label>
+
             {mode === 'register' && (
               <p className="text-[11px] text-[#787870] leading-relaxed">
-                New accounts start with a completely empty, private workspace. You can optionally load sample template records later from Settings.
+                New accounts start with an empty private workspace. Optional sample templates are available in Settings.
               </p>
             )}
 
             <button
               type="submit"
               disabled={submitting}
-              className="nb-btn-primary w-full h-9 text-xs font-medium mt-1"
+              className="nb-btn-primary w-full min-h-[44px] text-sm sm:text-xs font-medium mt-1"
             >
               {submitting ? 'Please wait...' : mode === 'login' ? 'Sign in to workspace' : 'Create private workspace'}
             </button>
@@ -146,7 +164,7 @@ export default function AuthPage({ initialMode = 'login' }) {
 
         <p className="text-center text-[11px] text-[#84847c]">
           {storageMode === 'mongodb'
-            ? 'Connected to MongoDB · bcrypt hashed passwords & isolated sessions.'
+            ? 'Secure HttpOnly session cookie · MongoDB backed.'
             : 'Waiting for backend API & MongoDB connection.'}
         </p>
       </div>

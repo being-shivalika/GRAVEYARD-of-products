@@ -75,7 +75,38 @@ export default function OpportunityHunt() {
       {filtered.length === 0 ? (
         <EmptyState icon={<IconLantern className="w-8 h-8" />} title="No opportunities tracked" message="Track fellowships, hackathons, grants, and deadlines." actionLabel="Add Opportunity" onAction={() => openQuickAdd('opportunity')} />
       ) : view === 'table' ? (
-        <div className="rounded-lg border border-[#e8e8e3] bg-white overflow-x-auto">
+        <>
+          {/* Mobile Opportunity Cards */}
+          <div className="md:hidden space-y-2.5">
+            {filtered.map((o) => (
+              <div
+                key={o._id}
+                onClick={() => setPeekRecord({ type: 'opportunity', id: o._id })}
+                className="p-3.5 rounded-xl border border-[#e8e8e3] bg-white active:bg-[#fafaf8] space-y-2.5 cursor-pointer"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-[#1c1c1a] truncate">{o.name}</div>
+                    <div className="text-[11px] text-[#7c7c74] truncate">{o.organization} · {o.category}</div>
+                  </div>
+                  <StatusBadge status={o.status} />
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                  <PriorityBadge priority={o.priority} />
+                  {o.reward && <span className="font-mono text-[#5c5c56]">{o.reward}</span>}
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#f2f2ee]">
+                  <div>{o.deadline ? <DeadlineBadge date={o.deadline} compact /> : <span className="text-[11px] text-[#8a8a82]">{relativeTime(o.updatedAt || o.createdAt)}</span>}</div>
+                  <div className="inline-flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                    <Link to={`/opportunities/${o._id}`} className="w-9 h-9 flex items-center justify-center rounded-md text-[#52524c] hover:bg-[#f2f2ee]"><IconArrowUpRight className="w-4 h-4" /></Link>
+                    <button type="button" onClick={async () => { if (await confirm({ title: `Delete "${o.name}"?`, message: 'Remove permanently.', confirmLabel: 'Delete' })) await deleteOpportunity(o._id); }} className="w-9 h-9 flex items-center justify-center rounded-md text-[#787870] hover:text-[#9f2d3f] hover:bg-[#fff1f2]" aria-label="Delete opportunity"><IconTrash className="w-4 h-4" /></button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block rounded-lg border border-[#e8e8e3] bg-white overflow-x-auto">
           <table className="nb-table">
             <thead>
               <tr><th>Opportunity</th><th>Category</th><th>Status</th><th>Priority</th><th>Deadline</th><th>Reward</th><th>Updated</th><th className="text-right">Actions</th></tr>
@@ -108,7 +139,8 @@ export default function OpportunityHunt() {
               ))}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       ) : view === 'deadline' ? (
         <div className="space-y-4">
           {deadlineGroups.map((g) => g.items.length > 0 && (

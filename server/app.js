@@ -90,6 +90,9 @@ function createApp(options = {}) {
       : process.env.NODE_ENV === 'production';
   const rawSameSite = String(options.cookieSameSite || process.env.COOKIE_SAMESITE || 'lax').toLowerCase();
   const cookieSameSite = ['lax', 'strict', 'none'].includes(rawSameSite) ? rawSameSite : 'lax';
+  if (cookieSameSite === 'none' && !cookieSecure) {
+    console.warn('[Auth] COOKIE_SAMESITE=none requires COOKIE_SECURE=true; browsers will reject cross-site cookies without Secure.');
+  }
   const allowedOrigins = parseAllowedOrigins(options.frontendOrigin);
   const app = express();
 
@@ -471,7 +474,7 @@ function createApp(options = {}) {
       const updated = await Session.findOneAndUpdate(
         { _id: req.params.id, userId: req.user._id, revokedAt: null },
         { $set: { revokedAt: new Date() } },
-        { new: true }
+        { returnDocument: 'after' }
       );
       if (!updated) {
         return res.status(404).json({ message: 'Session not found.' });

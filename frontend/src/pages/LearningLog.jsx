@@ -44,7 +44,30 @@ export default function LearningLog() {
       {filtered.length === 0 ? (
         <EmptyState icon={<IconBook className="w-8 h-8" />} title="No learning entries" message="Record what you study and tie takeaways to your skills." actionLabel="Log Entry" onAction={() => openQuickAdd('learning')} />
       ) : view === 'table' ? (
-        <div className="rounded-lg border border-[#e8e8e3] bg-white overflow-x-auto">
+        <>
+          <div className="md:hidden space-y-2.5">
+            {filtered.map((l) => (
+              <div key={l._id} onClick={() => setPeekRecord({ type: 'learning', id: l._id })} className="p-3.5 rounded-xl border border-[#e8e8e3] bg-white active:bg-[#fafaf8] space-y-2 cursor-pointer">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-[#1c1c1a] truncate">{l.title}</div>
+                    <div className="text-[11px] font-mono text-[#7c7c74]">{l.type} · {formatDate(l.date)}</div>
+                  </div>
+                  <StatusBadge status={l.status} />
+                </div>
+                {l.summary && <p className="text-xs text-[#5c5c56] line-clamp-2">{l.summary}</p>}
+                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#f2f2ee]">
+                  <PriorityBadge priority={l.priority || 'Medium'} />
+                  <div className="inline-flex gap-1" onClick={(e) => e.stopPropagation()}>
+                    {l.url && <a href={l.url} target="_blank" rel="noopener noreferrer" className="w-9 h-9 flex items-center justify-center rounded-md text-[#52524c] hover:bg-[#f2f2ee]"><IconExternal className="w-4 h-4" /></a>}
+                    <button type="button" onClick={async () => { if (await confirm({ title: `Delete "${l.title}"?`, message: 'Remove entry permanently.', confirmLabel: 'Delete' })) await deleteLearningLog(l._id); }} className="w-9 h-9 flex items-center justify-center rounded-md text-[#787870] hover:text-[#9f2d3f] hover:bg-[#fff1f2]" aria-label="Delete log"><IconTrash className="w-4 h-4" /></button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block rounded-lg border border-[#e8e8e3] bg-white overflow-x-auto">
           <table className="nb-table">
             <thead><tr><th>Title</th><th>Type</th><th>Status</th><th>Priority</th><th>Date</th><th>Skills</th><th>Updated</th><th className="text-right">Actions</th></tr></thead>
             <tbody>
@@ -67,7 +90,8 @@ export default function LearningLog() {
               ))}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {filtered.map((l) => (

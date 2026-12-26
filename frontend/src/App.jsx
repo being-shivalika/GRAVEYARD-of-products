@@ -23,8 +23,9 @@ function ProtectedWorkspace({ children }) {
   const { user, authReady } = useArchive();
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#fafaf8] flex items-center justify-center text-xs font-mono text-[#7c7c74]">
-        Loading workspace...
+      <div className="min-h-[100dvh] bg-[#fafaf8] flex flex-col items-center justify-center gap-3">
+        <img src="/icons/icon-192.png" alt="Graveyard of Projects" className="w-10 h-10 rounded-xl opacity-90" />
+        <span className="text-xs font-mono text-[#7c7c74]">Restoring workspace...</span>
       </div>
     );
   }
@@ -34,7 +35,14 @@ function ProtectedWorkspace({ children }) {
 
 function PublicAuthRoute({ mode }) {
   const { user, authReady } = useArchive();
-  if (!authReady) return null;
+  if (!authReady) {
+    return (
+      <div className="min-h-[100dvh] bg-[#fafaf8] flex flex-col items-center justify-center gap-3">
+        <img src="/icons/icon-192.png" alt="Graveyard of Projects" className="w-10 h-10 rounded-xl opacity-90" />
+        <span className="text-xs font-mono text-[#7c7c74]">Checking session...</span>
+      </div>
+    );
+  }
   if (user) return <Navigate to="/" replace />;
   return <AuthPage initialMode={mode} />;
 }

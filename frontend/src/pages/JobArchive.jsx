@@ -150,7 +150,7 @@ export default function JobArchive() {
       </header>
 
       {/* Saved Database Views */}
-      <div className="flex flex-wrap items-center gap-1 border-b border-[#ecece7] pb-2">
+      <div className="flex items-center gap-1 border-b border-[#ecece7] pb-2 overflow-x-auto no-scrollbar flex-nowrap">
         {SAVED_VIEWS.map((sv) => {
           const count = jobs.filter((j) => matchSavedView(j, sv.id)).length;
           return (
@@ -195,7 +195,47 @@ export default function JobArchive() {
           onAction={() => openQuickAdd('job')}
         />
       ) : view === 'table' ? (
-        <div className="rounded-lg border border-[#e8e8e3] bg-white overflow-x-auto">
+        <>
+          {/* Mobile Application Cards */}
+          <div className="md:hidden space-y-2.5">
+            {filtered.map((j) => {
+              const req = (j.prep?.requiredSkills || []).length;
+              const match = (j.prep?.matchingSkills || []).length;
+              return (
+                <div
+                  key={j._id}
+                  onClick={() => setPeekRecord({ type: 'job', id: j._id })}
+                  className="p-3.5 rounded-xl border border-[#e8e8e3] bg-white active:bg-[#fafaf8] space-y-2.5 cursor-pointer"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-[#1c1c1a] truncate">{j.title}</div>
+                      <div className="text-xs text-[#2563eb] truncate">{j.company || 'Unlinked company'}</div>
+                    </div>
+                    <StatusBadge status={j.status} />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#66665f]">
+                    <PriorityBadge priority={j.priority || 'Medium'} />
+                    {j.workMode && <span>{j.workMode}</span>}
+                    {j.salaryRange && <span className="font-mono">{j.salaryRange}</span>}
+                    {req > 0 && <span className={`font-mono ${match === req ? 'text-[#166534]' : 'text-[#9f1239]'}`}>{match}/{req} skills</span>}
+                  </div>
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#f2f2ee]">
+                    <div>
+                      {j.deadline ? <DeadlineBadge date={j.deadline} compact /> : <span className="text-[11px] text-[#8a8a82]">{j.dateApplied ? `Applied ${formatDate(j.dateApplied)}` : relativeTime(j.updatedAt || j.createdAt)}</span>}
+                    </div>
+                    <div className="inline-flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                      <Link to={`/jobs/${j._id}`} className="w-9 h-9 flex items-center justify-center rounded-md text-[#52524c] hover:bg-[#f2f2ee]" title="Open prep page"><IconArrowUpRight className="w-4 h-4" /></Link>
+                      <button type="button" onClick={(e) => handleDelete(e, j)} className="w-9 h-9 flex items-center justify-center rounded-md text-[#787870] hover:text-[#9f2d3f] hover:bg-[#fff1f2]" aria-label="Delete application"><IconTrash className="w-4 h-4" /></button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block rounded-lg border border-[#e8e8e3] bg-white overflow-x-auto">
           <table className="nb-table">
             <thead>
               <tr>
@@ -281,7 +321,8 @@ export default function JobArchive() {
               })}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       ) : view === 'kanban' ? (
         <div className="overflow-x-auto pb-4">
           <div className="flex gap-2.5 min-w-max items-start">

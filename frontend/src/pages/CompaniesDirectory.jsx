@@ -117,7 +117,7 @@ export default function CompaniesDirectory() {
       </header>
 
       {/* Saved Database Views */}
-      <div className="flex flex-wrap items-center gap-1 border-b border-[#ecece7] pb-2">
+      <div className="flex items-center gap-1 border-b border-[#ecece7] pb-2 overflow-x-auto no-scrollbar flex-nowrap">
         {SAVED_VIEWS.map((sv) => {
           const count = companies.filter((c) => {
             if (sv.id === 'dream') return c.dreamCompany;
@@ -169,7 +169,41 @@ export default function CompaniesDirectory() {
           onAction={() => openQuickAdd('company')}
         />
       ) : view === 'table' ? (
-        <div className="rounded-lg border border-[#e8e8e3] bg-white overflow-x-auto">
+        <>
+          <div className="md:hidden space-y-2.5">
+            {filtered.map((c) => {
+              const count = roleCounts.get(c._id) || 0;
+              return (
+                <div key={c._id} onClick={() => setPeekRecord({ type: 'company', id: c._id })} className="p-3.5 rounded-xl border border-[#e8e8e3] bg-white active:bg-[#fafaf8] space-y-2 cursor-pointer">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        {c.dreamCompany && <IconStar className="w-3.5 h-3.5 text-[#ca8a04] shrink-0" />}
+                        <span className="text-sm font-semibold text-[#1c1c1a] truncate">{c.name}</span>
+                      </div>
+                      <div className="text-[11px] text-[#7c7c74] truncate">{c.industry || '—'}{c.location ? ` · ${c.location}` : ''}</div>
+                    </div>
+                    <PriorityBadge priority={c.priority || 'Medium'} />
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {c.eligibleNow && <span className="px-1.5 py-0.5 rounded bg-[#eff6ff] border border-[#dbeafe] text-[10px] text-[#1e40af]">Eligible</span>}
+                    {c.remoteIndia && <span className="px-1.5 py-0.5 rounded bg-[#f0fdf4] border border-[#bbf7d0] text-[10px] text-[#166534]">Remote India</span>}
+                    {c.watchlist2027 && <span className="px-1.5 py-0.5 rounded bg-[#fefce8] border border-[#fef08a] text-[10px] text-[#854d0e]">2027</span>}
+                  </div>
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#f2f2ee] text-[11px] text-[#66665f]">
+                    <span className="font-mono">{count} {count === 1 ? 'role' : 'roles'}</span>
+                    <div className="inline-flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                      {c.careersUrl && <a href={c.careersUrl} target="_blank" rel="noopener noreferrer" className="w-9 h-9 flex items-center justify-center rounded-md text-[#52524c] hover:bg-[#f2f2ee]"><IconExternal className="w-4 h-4" /></a>}
+                      <Link to={`/companies/${c._id}`} className="w-9 h-9 flex items-center justify-center rounded-md text-[#52524c] hover:bg-[#f2f2ee]"><IconArrowUpRight className="w-4 h-4" /></Link>
+                      <button type="button" onClick={(e) => handleDelete(e, c)} className="w-9 h-9 flex items-center justify-center rounded-md text-[#787870] hover:text-[#9f2d3f] hover:bg-[#fff1f2]" aria-label="Delete company"><IconTrash className="w-4 h-4" /></button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="hidden md:block rounded-lg border border-[#e8e8e3] bg-white overflow-x-auto">
           <table className="nb-table">
             <thead>
               <tr>
@@ -242,7 +276,8 @@ export default function CompaniesDirectory() {
               })}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
           {filtered.map((c) => {

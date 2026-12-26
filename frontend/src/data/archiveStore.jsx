@@ -1,10 +1,12 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { makeClientId, normalizeProjectStatus } from '../types/constants';
+import { clearServiceWorkerCaches } from '../utils/registerSW';
+import { setAuthToken as setApiMemoryToken, removeAuthToken as clearApiMemoryToken } from '../utils/api';
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 const apiUrl = (path) => `${API_BASE}${path}`;
 
-const TOKEN_KEY = 'graveyard_session_token';
+const LEGACY_TOKEN_KEYS = ['graveyard_session_token', 'afterlife_token'];
 
 const DEFAULT_SETTINGS = {
   archiveTitle: 'Graveyard',
@@ -43,6 +45,12 @@ function loadUserViewPrefs(userId) {
   return { ...DEFAULT_VIEW_PREFS };
 }
 
+function purgeLegacyLocalTokens() {
+  try {
+    for (const k of LEGACY_TOKEN_KEYS) localStorage.removeItem(k);
+  } catch {}
+}
+
 const ArchiveContext = createContext(null);
 
 export function ArchiveProvider({ children }) {
@@ -59,7 +67,16 @@ export function ArchiveProvider({ children }) {
   const [quickAddState, setQuickAddState] = useState({ open: false, type: 'project' });
   const [peekRecord, setPeekRecord] = useState(null);
 
+  // Short-lived access token strictly in memory (HttpOnly cookie handles persistence)
+  const accessTokenRef = useRef(null);
+  const refreshPromiseRef = useRef(null);
   const serverOnline = useRef(false);
+
+  const setAccessToken = useCallback((token) => {
+    accessTokenRef.current = token || null;
+    if (token) setApiMemoryToken(token);
+    else clearApiMemoryToken();
+  }, []);
 
   const pushToast = useCallback((message, tone = 'info') => {
     const id = makeClientId('toast');
@@ -149,24 +166,57 @@ export function ArchiveProvider({ children }) {
   );
 
   const clearSessionState = useCallback(() => {
-    localStorage.removeItem(TOKEN_KEY);
+    setAccessToken(null);
+    purgeLegacyLocalTokens();
     setUser(null);
     setData(emptyWorkspace());
     setSettings(DEFAULT_SETTINGS);
     setViewPrefs(DEFAULT_VIEW_PREFS);
     setPeekRecord(null);
     setCommandOpen(false);
-  }, []);
+    clearServiceWorkerCaches();
+  }, [setAccessToken]);
 
   const authHeaders = useCallback(() => {
-    const token = localStorage.getItem(TOKEN_KEY);
-    return token ? { Authorization: `Bearer ${token}` } : {};
+    return accessTokenRef.current ? { Authorization: `Bearer ${accessTokenRef.current}` } : {};
   }, []);
 
+  // Deduplicated silent session renewal via HttpOnly rotating refresh cookie
+  const refreshSession = useCallback(async () => {
+    if (refreshPromiseRef.current) return refreshPromiseRef.current;
+    refreshPromiseRef.current = (async () => {
+      try {
+        const res = await fetch(apiUrl('/api/auth/refresh'), {
+          method: 'POST',
+          credentials: 'include',
+          signal: AbortSignal.timeout(6000),
+        });
+        if (!res.ok) return null;
+        const payload = await res.json().catch(() => null);
+        if (!payload?.token) return null;
+        setAccessToken(payload.token);
+        return payload;
+      } catch {
+        return null;
+      } finally {
+        refreshPromiseRef.current = null;
+      }
+    })();
+    return refreshPromiseRef.current;
+  }, [setAccessToken]);
+
   const refreshWorkspace = useCallback(async () => {
-    const token = localStorage.getItem(TOKEN_KEY);
-    if (!token) return;
+    let token = accessTokenRef.current;
+    if (!token) {
+      const renewed = await refreshSession();
+      if (!renewed) {
+        clearSessionState();
+        return;
+      }
+      token = renewed.token;
+    }
     const res = await fetch(apiUrl('/api/archive'), {
+      credentials: 'include',
       headers: { Authorization: `Bearer ${token}` },
     });
     if (res.status === 401) {
@@ -177,13 +227,14 @@ export function ArchiveProvider({ children }) {
       const payload = await res.json();
       applyUserSession(payload.user, payload);
     }
-  }, [applyUserSession, clearSessionState]);
+  }, [applyUserSession, clearSessionState, refreshSession]);
 
-  // Probe backend & restore authenticated session from MongoDB
+  // Boot: probe backend & silently restore session from HttpOnly cookie before showing login page
   const checkServerAndBoot = useCallback(async () => {
+    purgeLegacyLocalTokens();
     setServerError('');
     try {
-      const healthRes = await fetch(apiUrl('/api/health'), { signal: AbortSignal.timeout(4000) });
+      const healthRes = await fetch(apiUrl('/api/health'), { signal: AbortSignal.timeout(20000) });
       const health = await healthRes.json().catch(() => ({}));
       if (!healthRes.ok || !health.dbConnected) {
         serverOnline.current = false;
@@ -195,10 +246,12 @@ export function ArchiveProvider({ children }) {
 
       serverOnline.current = true;
       setStorageMode('mongodb');
-      const token = localStorage.getItem(TOKEN_KEY);
-      if (token) {
+
+      const renewed = await refreshSession();
+      if (renewed?.token) {
         const res = await fetch(apiUrl('/api/archive'), {
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: 'include',
+          headers: { Authorization: `Bearer ${renewed.token}` },
         });
         if (res.ok) {
           const payload = await res.json();
@@ -212,27 +265,38 @@ export function ArchiveProvider({ children }) {
     } catch {
       serverOnline.current = false;
       setStorageMode('offline');
-      setServerError('Cannot reach backend server. Ensure the API server is running and VITE_API_BASE_URL is configured.');
+      setServerError('Cannot reach backend server. Ensure the API server is running and you are online.');
     } finally {
       setAuthReady(true);
     }
-  }, [applyUserSession, clearSessionState]);
+  }, [applyUserSession, clearSessionState, refreshSession]);
 
   useEffect(() => {
     checkServerAndBoot();
   }, [checkServerAndBoot]);
 
-  // ===== API REQUEST HELPER =====
+  // ===== API REQUEST HELPER WITH AUTOMATIC SILENT TOKEN RENEWAL =====
   const apiRequest = useCallback(
-    async (path, method = 'GET', body) => {
+    async (path, method = 'GET', body, isRetry = false) => {
       const res = await fetch(apiUrl(path), {
         method,
+        credentials: 'include',
         headers: {
           ...authHeaders(),
           ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
         },
         body: body !== undefined ? JSON.stringify(body) : undefined,
       });
+
+      if (res.status === 401 && !isRetry) {
+        const renewed = await refreshSession();
+        if (renewed?.token) {
+          return apiRequest(path, method, body, true);
+        }
+        clearSessionState();
+        pushToast('Session expired. Please sign in again.', 'error');
+        throw new Error('Session expired. Please sign in again.');
+      }
 
       if (res.status === 401) {
         clearSessionState();
@@ -248,12 +312,12 @@ export function ArchiveProvider({ children }) {
       }
       return payload;
     },
-    [authHeaders, clearSessionState, pushToast]
+    [authHeaders, clearSessionState, pushToast, refreshSession]
   );
 
   // ===== AUTH METHODS =====
   const register = useCallback(
-    async ({ name, email, password }) => {
+    async ({ name, email, password, rememberMe = true }) => {
       const cleanEmail = email.trim().toLowerCase();
       const cleanName = name.trim();
       if (cleanName.length < 2) throw new Error('Name must be at least 2 characters.');
@@ -262,18 +326,19 @@ export function ArchiveProvider({ children }) {
 
       const res = await fetch(apiUrl('/api/auth/register'), {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: cleanName, email: cleanEmail, password }),
+        body: JSON.stringify({ name: cleanName, email: cleanEmail, password, rememberMe }),
       });
       const out = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(out.message || 'Registration failed.');
 
       serverOnline.current = true;
       setStorageMode('mongodb');
-      localStorage.setItem(TOKEN_KEY, out.token);
+      setAccessToken(out.token);
 
-      // Load fresh empty workspace strictly for this new user
       const archRes = await fetch(apiUrl('/api/archive'), {
+        credentials: 'include',
         headers: { Authorization: `Bearer ${out.token}` },
       });
       const workspace = archRes.ok ? await archRes.json() : emptyWorkspace();
@@ -281,27 +346,29 @@ export function ArchiveProvider({ children }) {
       pushToast('Account created — your workspace is ready', 'success');
       return out.user;
     },
-    [applyUserSession, pushToast]
+    [applyUserSession, pushToast, setAccessToken]
   );
 
   const login = useCallback(
-    async ({ email, password }) => {
+    async ({ email, password, rememberMe = true }) => {
       const cleanEmail = email.trim().toLowerCase();
       if (!cleanEmail || !password) throw new Error('Email and password are required.');
 
       const res = await fetch(apiUrl('/api/auth/login'), {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: cleanEmail, password }),
+        body: JSON.stringify({ email: cleanEmail, password, rememberMe }),
       });
       const out = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(out.message || 'Invalid email or password.');
 
       serverOnline.current = true;
       setStorageMode('mongodb');
-      localStorage.setItem(TOKEN_KEY, out.token);
+      setAccessToken(out.token);
 
       const archRes = await fetch(apiUrl('/api/archive'), {
+        credentials: 'include',
         headers: { Authorization: `Bearer ${out.token}` },
       });
       if (!archRes.ok) {
@@ -313,22 +380,37 @@ export function ArchiveProvider({ children }) {
       pushToast(`Welcome back, ${out.user.name}`, 'success');
       return out.user;
     },
-    [applyUserSession, clearSessionState, pushToast]
+    [applyUserSession, clearSessionState, pushToast, setAccessToken]
   );
 
   const logout = useCallback(async () => {
-    const token = localStorage.getItem(TOKEN_KEY);
-    if (token) {
-      try {
-        await fetch(apiUrl('/api/auth/logout'), {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
-        });
-      } catch {}
-    }
+    try {
+      await fetch(apiUrl('/api/auth/logout'), {
+        method: 'POST',
+        credentials: 'include',
+        headers: authHeaders(),
+      });
+    } catch {}
     clearSessionState();
     pushToast('Signed out', 'info');
-  }, [clearSessionState, pushToast]);
+  }, [authHeaders, clearSessionState, pushToast]);
+
+  const listSessions = useCallback(async () => {
+    const out = await apiRequest('/api/auth/sessions', 'GET');
+    return Array.isArray(out.sessions) ? out.sessions : [];
+  }, [apiRequest]);
+
+  const revokeSession = useCallback(
+    async (sessionId, isCurrent = false) => {
+      await apiRequest(`/api/auth/sessions/${encodeURIComponent(sessionId)}`, 'DELETE');
+      if (isCurrent) {
+        clearSessionState();
+      } else {
+        pushToast('Device session revoked', 'info');
+      }
+    },
+    [apiRequest, clearSessionState, pushToast]
+  );
 
   const updateProfile = useCallback(
     async (patch) => {
@@ -357,7 +439,7 @@ export function ArchiveProvider({ children }) {
     [settings, user, apiRequest, pushToast]
   );
 
-  // ===== CRUD HELPERS (STRICTLY BACKED BY MONGODB) =====
+  // ===== CRUD HELPERS =====
   const createRecord = useCallback(
     async (collection, payload, label) => {
       try {
@@ -500,7 +582,19 @@ export function ArchiveProvider({ children }) {
   // ===== BACKUP / EXPORT / IMPORT =====
   const exportArchive = useCallback(async () => {
     try {
-      const res = await fetch(apiUrl('/api/archive/export'), { headers: authHeaders() });
+      let res = await fetch(apiUrl('/api/archive/export'), {
+        credentials: 'include',
+        headers: authHeaders(),
+      });
+      if (res.status === 401) {
+        const renewed = await refreshSession();
+        if (renewed?.token) {
+          res = await fetch(apiUrl('/api/archive/export'), {
+            credentials: 'include',
+            headers: { Authorization: `Bearer ${renewed.token}` },
+          });
+        }
+      }
       if (res.status === 401) {
         clearSessionState();
         throw new Error('Session expired. Please sign in again.');
@@ -520,7 +614,7 @@ export function ArchiveProvider({ children }) {
     } catch (err) {
       pushToast(err.message || 'Export failed', 'error');
     }
-  }, [authHeaders, clearSessionState, pushToast]);
+  }, [authHeaders, clearSessionState, pushToast, refreshSession]);
 
   const importArchive = useCallback(
     async (payload) => {
@@ -532,7 +626,6 @@ export function ArchiveProvider({ children }) {
     [apiRequest, applyWorkspace, pushToast]
   );
 
-  // Explicit, user-initiated optional sample template loader (never called automatically)
   const loadSampleTemplate = useCallback(async () => {
     const result = await apiRequest('/api/archive/load-sample', 'POST', {});
     applyWorkspace(result);
@@ -550,6 +643,8 @@ export function ArchiveProvider({ children }) {
     register,
     login,
     logout,
+    listSessions,
+    revokeSession,
     updateProfile,
     ...data,
     settings,
@@ -593,7 +688,7 @@ export function ArchiveProvider({ children }) {
     exportArchive,
     importArchive,
     loadSampleTemplate,
-    resetToDemo: loadSampleTemplate, // backwards-compatible alias
+    resetToDemo: loadSampleTemplate,
   };
 
   return <ArchiveContext.Provider value={value}>{children}</ArchiveContext.Provider>;

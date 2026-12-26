@@ -117,7 +117,46 @@ export default function ProjectGraveyard() {
       {filtered.length === 0 ? (
         <EmptyState icon={<IconGrave className="w-8 h-8" />} title="No projects yet" message="Add a project to document architecture, challenges, and skill growth." actionLabel="New Project" onAction={() => openQuickAdd('project')} />
       ) : view === 'table' ? (
-        <div className="rounded-lg border border-[#e8e8e3] bg-white overflow-x-auto">
+        <>
+          {/* Mobile Compact Project Cards */}
+          <div className="md:hidden space-y-2.5">
+            {filtered.map((p) => {
+              const skillsList = p.skillLinks?.length ? p.skillLinks.map((s) => s.name) : p.technologies || [];
+              return (
+                <div
+                  key={p._id}
+                  onClick={() => setPeekRecord({ type: 'project', id: p._id })}
+                  className="p-3.5 rounded-xl border border-[#e8e8e3] bg-white active:bg-[#fafaf8] space-y-2.5 cursor-pointer"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-[#1c1c1a] truncate">{p.name}</div>
+                      <div className="text-[11px] text-[#7c7c74]">{p.category || p.type}{p.startDate ? ` · ${formatDate(p.startDate)}` : p.year ? ` · ${p.year}` : ''}</div>
+                    </div>
+                    <StatusBadge status={p.status} />
+                  </div>
+                  {p.shortDescription && (
+                    <p className="text-xs text-[#5c5c56] line-clamp-2">{p.shortDescription}</p>
+                  )}
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#f2f2ee]">
+                    <div className="flex items-center gap-1.5 min-w-0 overflow-hidden">
+                      <PriorityBadge priority={p.priority} />
+                      {skillsList.slice(0, 2).map((s) => (
+                        <span key={s} className="px-1.5 py-0.5 rounded bg-[#f4f4f1] border border-[#e5e5e0] text-[10px] text-[#40403b] truncate">{s}</span>
+                      ))}
+                    </div>
+                    <div className="inline-flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                      <Link to={`/project/${p.slug}`} className="w-9 h-9 flex items-center justify-center rounded-md text-[#52524c] hover:bg-[#f2f2ee]" title="Open page"><IconArrowUpRight className="w-4 h-4" /></Link>
+                      <button type="button" onClick={(e) => handleDelete(e, p)} className="w-9 h-9 flex items-center justify-center rounded-md text-[#787870] hover:text-[#9f2d3f] hover:bg-[#fff1f2]" aria-label="Delete project"><IconTrash className="w-4 h-4" /></button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block rounded-lg border border-[#e8e8e3] bg-white overflow-x-auto">
           <table className="nb-table">
             <thead>
               <tr>
@@ -176,7 +215,8 @@ export default function ProjectGraveyard() {
               })}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       ) : view === 'grid' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
           {filtered.map((p) => {

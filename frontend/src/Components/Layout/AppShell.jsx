@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink, Link, useNavigate } from 'react-router';
+import { NavLink, Link, useNavigate, useLocation } from 'react-router';
 import { useArchive } from '../../data/archiveStore';
 import {
   IconEye,
@@ -24,6 +24,7 @@ import ToastContainer from '../ui/Toast';
 import CommandPalette from '../ui/CommandPalette';
 import QuickAddModal from '../ui/QuickAddModal';
 import RecordPeekDrawer from '../ui/RecordPeekDrawer';
+import InstallPrompt from '../ui/InstallPrompt';
 
 const NAV_GROUPS = [
   {
@@ -53,6 +54,13 @@ const NAV_GROUPS = [
   },
 ];
 
+const BOTTOM_NAV = [
+  { to: '/', label: 'Home', icon: IconEye, end: true },
+  { to: '/projects', label: 'Projects', icon: IconGrave },
+  { to: '/jobs', label: 'Jobs', icon: IconVampire },
+  { to: '/opportunities', label: 'Opps', icon: IconLantern },
+];
+
 export default function AppShell({ children }) {
   const {
     user,
@@ -69,6 +77,7 @@ export default function AppShell({ children }) {
     openQuickAdd,
   } = useArchive();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const collapsed = Boolean(settings.sidebarCollapsed);
@@ -86,18 +95,23 @@ export default function AppShell({ children }) {
       opportunities.filter((o) => ['Rejected', 'Expired', 'Withdrawn'].includes(o.status)).length,
   };
 
+  const isMoreActive = ['/companies', '/toolbox', '/learning', '/records', '/archive', '/settings'].some((p) =>
+    location.pathname.startsWith(p)
+  );
+
   const handleLogout = async () => {
+    setMobileOpen(false);
     await logout();
     navigate('/login');
   };
 
   const renderSidebar = (isCollapsed, onNavigate) => (
-    <div className="flex flex-col h-full select-none">
+    <div className="flex flex-col h-full select-none safe-pt safe-pb">
       {/* Brand + collapse toggle */}
-      <div className={`h-12 px-3 border-b border-[#ecece7] flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
+      <div className={`h-14 lg:h-12 px-3 border-b border-[#ecece7] flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
         {!isCollapsed && (
-          <Link to="/" onClick={onNavigate} className="flex items-center gap-2 min-w-0 pl-1">
-            <IconGrave className="w-4 h-4 text-[#1c1c1a] shrink-0" />
+          <Link to="/" onClick={onNavigate} className="flex items-center gap-2.5 min-w-0 pl-1">
+            <img src="/icons/icon-192.png" alt="" className="w-6 h-6 rounded-md shrink-0" />
             <span className="text-[13px] font-semibold tracking-tight text-[#1c1c1a] truncate">
               {settings.archiveTitle || 'Graveyard'}
             </span>
@@ -118,19 +132,19 @@ export default function AppShell({ children }) {
         <button
           type="button"
           onClick={() => { onNavigate?.(); setCommandOpen(true); }}
-          className={`flex items-center ${isCollapsed ? 'justify-center w-9 h-8' : 'justify-between w-full h-8 px-2.5'} rounded-md border border-[#e3e3de] bg-white text-xs text-[#7c7c74] hover:text-[#1c1c1a] hover:border-[#cfcfc8] cursor-pointer`}
+          className={`flex items-center ${isCollapsed ? 'justify-center w-9 h-8' : 'justify-between w-full min-h-[40px] lg:min-h-0 lg:h-8 px-2.5'} rounded-md border border-[#e3e3de] bg-white text-xs text-[#7c7c74] hover:text-[#1c1c1a] hover:border-[#cfcfc8] cursor-pointer`}
           title="Search (Ctrl+K)"
         >
           <span className="flex items-center gap-2">
             <IconSearch className="w-3.5 h-3.5 shrink-0" />
             {!isCollapsed && <span>Search</span>}
           </span>
-          {!isCollapsed && <kbd className="font-mono text-[10px] px-1 rounded bg-[#f4f4f1] text-[#8c8c84]">⌘K</kbd>}
+          {!isCollapsed && <kbd className="hidden lg:inline font-mono text-[10px] px-1 rounded bg-[#f4f4f1] text-[#8c8c84]">⌘K</kbd>}
         </button>
 
         <button
           type="button"
-          onClick={() => { onNavigate?.(); openQuickAdd('job'); }}
+          onClick={() => { onNavigate?.(); openQuickAdd('project'); }}
           className={`nb-btn-primary ${isCollapsed ? 'w-9 px-0' : 'w-full'}`}
           title="Quick Add"
         >
@@ -160,7 +174,7 @@ export default function AppShell({ children }) {
                     onClick={onNavigate}
                     title={isCollapsed ? item.label : undefined}
                     className={({ isActive }) =>
-                      `flex items-center ${isCollapsed ? 'justify-center h-8 w-9 mx-auto' : 'justify-between px-2.5 h-8'} rounded-md text-[13px] transition-colors ${
+                      `flex items-center ${isCollapsed ? 'justify-center h-8 w-9 mx-auto' : 'justify-between px-2.5 min-h-[42px] lg:min-h-0 lg:h-8'} rounded-md text-[13px] transition-colors ${
                         isActive
                           ? 'bg-[#eaeae5] text-[#1c1c1a] font-medium'
                           : 'text-[#5c5c56] hover:text-[#1c1c1a] hover:bg-[#efefec]'
@@ -194,9 +208,9 @@ export default function AppShell({ children }) {
             <IconLogOut className="w-4 h-4" />
           </button>
         ) : (
-          <div className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-md bg-white border border-[#e8e8e3]">
-            <Link to="/settings" onClick={onNavigate} className="flex items-center gap-2 min-w-0">
-              <div className="w-6 h-6 rounded-full bg-[#1c1c1a] text-white text-[10px] font-semibold flex items-center justify-center shrink-0">
+          <div className="flex items-center justify-between gap-2 px-2 py-2 lg:py-1.5 rounded-md bg-white border border-[#e8e8e3]">
+            <Link to="/settings" onClick={onNavigate} className="flex items-center gap-2.5 min-w-0">
+              <div className="w-7 h-7 lg:w-6 lg:h-6 rounded-full bg-[#1c1c1a] text-white text-[11px] lg:text-[10px] font-semibold flex items-center justify-center shrink-0">
                 {(user?.name || 'U').slice(0, 1).toUpperCase()}
               </div>
               <div className="min-w-0">
@@ -207,11 +221,11 @@ export default function AppShell({ children }) {
             <button
               type="button"
               onClick={handleLogout}
-              className="p-1.5 rounded text-[#7c7c74] hover:text-[#9f1239] hover:bg-[#fff1f2] cursor-pointer shrink-0"
+              className="w-9 h-9 lg:w-7 lg:h-7 flex items-center justify-center rounded text-[#7c7c74] hover:text-[#9f1239] hover:bg-[#fff1f2] cursor-pointer shrink-0"
               title="Sign out"
               aria-label="Sign out"
             >
-              <IconLogOut className="w-3.5 h-3.5" />
+              <IconLogOut className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
             </button>
           </div>
         )}
@@ -230,15 +244,16 @@ export default function AppShell({ children }) {
         {renderSidebar(collapsed)}
       </aside>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Secondary Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-black/25" onClick={() => setMobileOpen(false)} />
-          <aside className="relative z-10 w-64 max-w-[82vw] bg-[#f7f7f5] border-r border-[#e5e5e0] h-full shadow-xl">
+          <div className="fixed inset-0 bg-black/30 backdrop-blur-[1px]" onClick={() => setMobileOpen(false)} />
+          <aside className="relative z-10 w-72 max-w-[85vw] bg-[#f7f7f5] border-r border-[#e5e5e0] h-full shadow-2xl animate-slide-in-right">
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
-              className="absolute top-3 right-3 p-1.5 rounded text-[#7c7c74] hover:text-[#1c1c1a]"
+              className="absolute top-2.5 right-2.5 w-10 h-10 flex items-center justify-center rounded-md text-[#7c7c74] hover:text-[#1c1c1a] hover:bg-[#efefec]"
+              aria-label="Close navigation"
             >
               <IconX className="w-4 h-4" />
             </button>
@@ -249,20 +264,99 @@ export default function AppShell({ children }) {
 
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col min-h-screen bg-white">
-        <header className="lg:hidden sticky top-0 z-30 h-12 px-3 bg-white/95 backdrop-blur border-b border-[#e8e8e3] flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <button type="button" onClick={() => setMobileOpen(true)} className="p-1.5 rounded text-[#52524c]" aria-label="Menu">
-              <IconMenu className="w-4 h-4" />
-            </button>
-            <Link to="/" className="text-sm font-semibold text-[#1c1c1a]">{settings.archiveTitle || 'Graveyard'}</Link>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <button type="button" onClick={() => setCommandOpen(true)} className="nb-btn-secondary h-7 px-2"><IconSearch className="w-3.5 h-3.5" /></button>
-            <button type="button" onClick={() => openQuickAdd('job')} className="nb-btn-primary h-7 px-2.5"><IconPlus className="w-3 h-3" /> Add</button>
+        {/* Compact Mobile Top Header */}
+        <header className="lg:hidden sticky top-0 z-30 safe-pt bg-white/95 backdrop-blur border-b border-[#e8e8e3]">
+          <div className="h-14 px-3 flex items-center justify-between gap-2">
+            <Link to="/" className="flex items-center gap-2 min-w-0">
+              <img src="/icons/icon-192.png" alt="" className="w-7 h-7 rounded-md shrink-0" />
+              <span className="text-[15px] font-semibold tracking-tight text-[#1c1c1a] truncate">
+                {settings.archiveTitle || 'Graveyard'}
+              </span>
+            </Link>
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => setCommandOpen(true)}
+                className="w-10 h-10 flex items-center justify-center rounded-lg border border-[#e5e5e0] bg-white text-[#52524c] active:bg-[#f4f4f1]"
+                aria-label="Search"
+              >
+                <IconSearch className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => openQuickAdd('project')}
+                className="h-10 px-3 flex items-center gap-1 rounded-lg bg-[#1c1c1a] text-white text-xs font-medium active:bg-[#333330]"
+                aria-label="Quick add"
+              >
+                <IconPlus className="w-3.5 h-3.5" />
+                <span>Add</span>
+              </button>
+            </div>
           </div>
         </header>
 
-        <main className="flex-1 w-full">{children}</main>
+        {/* Subtle Mobile PWA Install Banner */}
+        <InstallPrompt />
+
+        {/* Page Container (extra bottom padding on mobile for bottom navigation bar) */}
+        <main className="flex-1 w-full pb-[calc(76px+var(--safe-bottom))] lg:pb-8">
+          {children}
+        </main>
+
+        {/* Compact Mobile Bottom Navigation Bar */}
+        <nav
+          aria-label="Primary navigation"
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-[#e8e8e3] safe-pb"
+        >
+          <div className="grid grid-cols-5 h-[60px] max-w-lg mx-auto">
+            {BOTTOM_NAV.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    `flex flex-col items-center justify-center gap-1 min-h-[44px] text-[10px] font-medium transition-colors ${
+                      isActive ? 'text-[#1c1c1a]' : 'text-[#84847c] active:text-[#1c1c1a]'
+                    }`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <span
+                        className={`flex items-center justify-center w-8 h-6 rounded-full transition-colors ${
+                          isActive ? 'bg-[#efefec]' : ''
+                        }`}
+                      >
+                        <Icon className="w-[18px] h-[18px]" />
+                      </span>
+                      <span className="leading-none">{item.label}</span>
+                    </>
+                  )}
+                </NavLink>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              className={`flex flex-col items-center justify-center gap-1 min-h-[44px] text-[10px] font-medium transition-colors cursor-pointer ${
+                isMoreActive || mobileOpen ? 'text-[#1c1c1a]' : 'text-[#84847c] active:text-[#1c1c1a]'
+              }`}
+              aria-label="More sections"
+            >
+              <span
+                className={`flex items-center justify-center w-8 h-6 rounded-full transition-colors ${
+                  isMoreActive || mobileOpen ? 'bg-[#efefec]' : ''
+                }`}
+              >
+                <IconMenu className="w-[18px] h-[18px]" />
+              </span>
+              <span className="leading-none">More</span>
+            </button>
+          </div>
+        </nav>
       </div>
 
       <CommandPalette />
