@@ -65,12 +65,31 @@ function summarizeUserAgent(ua = '') {
   return clean;
 }
 
+function normalizeOrigin(raw = '') {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return '';
+  try {
+    return new URL(trimmed).origin;
+  } catch {
+    return trimmed.replace(/\/+$/, '');
+  }
+}
+
 function parseAllowedOrigins(raw) {
-  const value = raw || process.env.FRONTEND_ORIGIN || 'http://localhost:5173';
-  return value
-    .split(',')
-    .map((o) => o.trim().replace(/\/+$/, ''))
-    .filter(Boolean);
+  const sources = raw
+    ? [raw]
+    : [
+        process.env.FRONTEND_ORIGIN || 'http://localhost:5173',
+        process.env.FRONTEND_LIVE_ORIGIN || '',
+      ];
+  return [
+    ...new Set(
+      sources
+        .flatMap((src) => String(src).split(','))
+        .map(normalizeOrigin)
+        .filter(Boolean)
+    ),
+  ];
 }
 
 function createApp(options = {}) {
