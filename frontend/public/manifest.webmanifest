@@ -1,13 +1,13 @@
 {
   "name": "Graveyard of Projects",
   "short_name": "Graveyard",
-  "description": "Personal engineering notebook, project archive, and career radar with private multi-user workspaces.",
+  "description": "Personal engineering archive for ideas, experiments, unfinished builds, and career progress.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
-  "theme_color": "#1c1c1a",
+  "theme_color": "#000000",
   "background_color": "#ffffff",
   "categories": ["productivity", "utilities", "education"],
   "icons": [

@@ -108,24 +108,40 @@ export default function AppShell({ children }) {
   const renderSidebar = (isCollapsed, onNavigate) => (
     <div className="flex flex-col h-full select-none safe-pt safe-pb">
       {/* Brand + collapse toggle */}
-      <div className={`h-14 lg:h-12 px-3 border-b border-[#ecece7] flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
-        {!isCollapsed && (
-          <Link to="/" onClick={onNavigate} className="flex items-center gap-2.5 min-w-0 pl-1">
-            <img src="/icons/icon-192.png" alt="" className="w-6 h-6 rounded-md shrink-0" />
-            <span className="text-[13px] font-semibold tracking-tight text-[#1c1c1a] truncate">
+      <div className={`h-14 lg:h-12 px-3 border-b border-[#ecece7] flex items-center ${isCollapsed ? 'justify-center gap-1' : 'justify-between'}`}>
+        {isCollapsed ? (
+          <Link to="/" onClick={onNavigate} title={settings.archiveTitle || 'Graveyard of Projects'}>
+            <img src="/icons/logo.png" alt="Graveyard" className="w-7 h-7 rounded-[7px] shrink-0" />
+          </Link>
+        ) : (
+          <Link to="/" onClick={onNavigate} className="flex items-center gap-2.5 min-w-0 pl-0.5">
+            <img src="/icons/logo.png" alt="" className="w-7 h-7 rounded-[7px] shrink-0" />
+            <span className="text-[13px] font-semibold tracking-tight text-[#111110] truncate">
               {settings.archiveTitle || 'Graveyard'}
             </span>
           </Link>
         )}
+        {!isCollapsed && (
+          <button
+            type="button"
+            onClick={() => updateSettings({ sidebarCollapsed: !collapsed })}
+            className="hidden lg:flex w-7 h-7 items-center justify-center rounded text-[#7c7c74] hover:text-[#111110] hover:bg-[#efefec] cursor-pointer"
+            title="Collapse sidebar"
+          >
+            <IconSidebar className="w-4 h-4" />
+          </button>
+        )}
+      </div>
+      {isCollapsed && (
         <button
           type="button"
-          onClick={() => updateSettings({ sidebarCollapsed: !collapsed })}
-          className="hidden lg:flex w-7 h-7 items-center justify-center rounded text-[#7c7c74] hover:text-[#1c1c1a] hover:bg-[#efefec] cursor-pointer"
-          title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          onClick={() => updateSettings({ sidebarCollapsed: false })}
+          className="hidden lg:flex w-9 h-7 mx-auto mt-2 items-center justify-center rounded text-[#7c7c74] hover:text-[#111110] hover:bg-[#efefec] cursor-pointer"
+          title="Expand sidebar"
         >
           <IconSidebar className="w-4 h-4" />
         </button>
-      </div>
+      )}
 
       {/* Global Search + Quick Add */}
       <div className={`px-2.5 pt-3 pb-2 space-y-1.5 ${isCollapsed ? 'flex flex-col items-center' : ''}`}>
@@ -268,8 +284,8 @@ export default function AppShell({ children }) {
         <header className="lg:hidden sticky top-0 z-30 safe-pt bg-white/95 backdrop-blur border-b border-[#e8e8e3]">
           <div className="h-14 px-3 flex items-center justify-between gap-2">
             <Link to="/" className="flex items-center gap-2 min-w-0">
-              <img src="/icons/icon-192.png" alt="" className="w-7 h-7 rounded-md shrink-0" />
-              <span className="text-[15px] font-semibold tracking-tight text-[#1c1c1a] truncate">
+              <img src="/icons/logo.png" alt="" className="w-7 h-7 rounded-[7px] shrink-0" />
+              <span className="text-[15px] font-semibold tracking-tight text-[#111110] truncate">
                 {settings.archiveTitle || 'Graveyard'}
               </span>
             </Link>

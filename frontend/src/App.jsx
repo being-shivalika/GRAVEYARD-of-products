@@ -24,7 +24,7 @@ function ProtectedWorkspace({ children }) {
   if (!authReady) {
     return (
       <div className="min-h-[100dvh] bg-[#fafaf8] flex flex-col items-center justify-center gap-3">
-        <img src="/icons/icon-192.png" alt="Graveyard of Projects" className="w-10 h-10 rounded-xl opacity-90" />
+        <img src="/icons/logo.png" alt="Graveyard of Projects" className="w-11 h-11 rounded-xl" />
         <span className="text-xs font-mono text-[#7c7c74]">Restoring workspace...</span>
       </div>
     );
@@ -38,7 +38,7 @@ function PublicAuthRoute({ mode }) {
   if (!authReady) {
     return (
       <div className="min-h-[100dvh] bg-[#fafaf8] flex flex-col items-center justify-center gap-3">
-        <img src="/icons/icon-192.png" alt="Graveyard of Projects" className="w-10 h-10 rounded-xl opacity-90" />
+        <img src="/icons/logo.png" alt="Graveyard of Projects" className="w-11 h-11 rounded-xl" />
         <span className="text-xs font-mono text-[#7c7c74]">Checking session...</span>
       </div>
     );

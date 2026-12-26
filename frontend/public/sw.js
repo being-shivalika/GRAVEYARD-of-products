@@ -1,8 +1,10 @@
-const CACHE_VERSION = 'graveyard-static-v1';
+const CACHE_VERSION = 'graveyard-static-v2';
 const STATIC_SHELL = [
   '/offline.html',
   '/manifest.webmanifest',
-  '/favicon.svg',
+  '/icons/favicon-32.png',
+  '/icons/favicon-64.png',
+  '/icons/logo.png',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/icon-maskable-512.png',
@@ -67,7 +69,6 @@ self.addEventListener('fetch', (event) => {
   const isStaticAsset =
     url.pathname.startsWith('/assets/') ||
     url.pathname.startsWith('/icons/') ||
-    url.pathname === '/favicon.svg' ||
     url.pathname === '/manifest.webmanifest' ||
     url.pathname === '/offline.html' ||
     /\.(js|css|svg|png|jpg|jpeg|webp|woff2?)$/i.test(url.pathname);

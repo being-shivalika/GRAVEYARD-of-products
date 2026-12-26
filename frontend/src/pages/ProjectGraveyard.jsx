@@ -115,7 +115,7 @@ export default function ProjectGraveyard() {
       </div>
 
       {filtered.length === 0 ? (
-        <EmptyState icon={<IconGrave className="w-8 h-8" />} title="No projects yet" message="Add a project to document architecture, challenges, and skill growth." actionLabel="New Project" onAction={() => openQuickAdd('project')} />
+        <EmptyState icon={<IconGrave className="w-8 h-8" />} title="Nothing buried here yet" message="Log your first build, experiment, or unfinished prototype." actionLabel="New Project" onAction={() => openQuickAdd('project')} />
       ) : view === 'table' ? (
         <>
           {/* Mobile Compact Project Cards */}

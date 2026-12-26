@@ -87,9 +87,9 @@ export default function InstallPrompt() {
     <div className="px-3 py-2 bg-[#fafaf8] border-b border-[#e8e8e3] flex items-center justify-between gap-2.5 text-xs lg:hidden">
       <div className="flex items-center gap-2.5 min-w-0">
         <img
-          src="/icons/icon-192.png"
+          src="/icons/logo.png"
           alt=""
-          className="w-7 h-7 rounded-md shrink-0 border border-[#e3e3de]"
+          className="w-7 h-7 rounded-[7px] shrink-0"
         />
         <div className="min-w-0">
           <div className="font-medium text-[#1c1c1a] truncate">Install Graveyard</div>

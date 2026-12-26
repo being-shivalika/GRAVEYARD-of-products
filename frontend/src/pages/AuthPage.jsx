@@ -37,9 +37,9 @@ export default function AuthPage({ initialMode = 'login' }) {
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center space-y-2.5">
           <img
-            src="/icons/icon-192.png"
+            src="/icons/logo.png"
             alt="Graveyard of Projects"
-            className="w-12 h-12 rounded-xl mx-auto shadow-[0_2px_8px_rgba(0,0,0,0.08)]"
+            className="w-14 h-14 rounded-2xl mx-auto"
           />
           <h1 className="text-xl font-semibold text-[#1c1c1a] tracking-tight">Graveyard of Projects</h1>
           <p className="text-xs text-[#6f6f68]">

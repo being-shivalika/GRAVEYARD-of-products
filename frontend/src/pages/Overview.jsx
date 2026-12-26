@@ -149,10 +149,11 @@ export default function Overview() {
       </section>
 
       {isEmpty && (
-        <section className="p-5 rounded-xl border border-dashed border-[#d8d8d2] bg-[#fafaf8] text-center space-y-3">
-          <h2 className="text-sm font-semibold text-[#1c1c1a]">Your private workspace is empty</h2>
+        <section className="p-5 sm:p-6 rounded-xl border border-dashed border-[#d4d4ce] bg-[#fafaf8] text-center space-y-3">
+          <img src="/icons/logo.png" alt="" className="w-9 h-9 rounded-lg mx-auto opacity-85" />
+          <h2 className="text-sm font-semibold text-[#111110]">An empty archive</h2>
           <p className="text-xs text-[#66665f] max-w-md mx-auto leading-relaxed">
-            Start by adding a project, job application, or opportunity. You can also import a backup or load an optional sample template from Settings.
+            Nothing buried here yet. Start building something, or import a personal backup from Settings.
           </p>
           <div className="flex flex-wrap justify-center gap-2">
             <button type="button" onClick={() => openQuickAdd('project')} className="nb-btn-primary">
