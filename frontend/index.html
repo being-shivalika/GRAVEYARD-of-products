@@ -20,7 +20,26 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
-    <title>Graveyard of Projects</title>
+    <title>Graveyard of Ideas</title>
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('graveyard_appearance_hint_v1');
+          var prefs = raw ? JSON.parse(raw) : null;
+          var pref = prefs && prefs.theme ? prefs.theme : 'light';
+          var contrast = prefs && prefs.contrast === 'high' ? 'high' : 'standard';
+          var resolved =
+            pref === 'dark' || (pref === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+              ? 'dark'
+              : 'light';
+          var root = document.documentElement;
+          root.setAttribute('data-theme', resolved);
+          root.setAttribute('data-theme-pref', pref);
+          root.setAttribute('data-contrast', contrast);
+          root.style.colorScheme = resolved;
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

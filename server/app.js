@@ -553,6 +553,25 @@ function createApp(options = {}) {
         if (typeof req.body.settings.sidebarCollapsed === 'boolean') {
           user.settings.sidebarCollapsed = req.body.settings.sidebarCollapsed;
         }
+        if (req.body.settings.theme !== undefined) {
+          if (!['light', 'dark', 'system'].includes(req.body.settings.theme)) {
+            return res.status(400).json({ message: 'Invalid theme preference.' });
+          }
+          user.settings.theme = req.body.settings.theme;
+        }
+        if (req.body.settings.accentColor !== undefined) {
+          const hex = String(req.body.settings.accentColor).trim().toLowerCase();
+          if (!/^#[0-9a-f]{6}$/.test(hex)) {
+            return res.status(400).json({ message: 'Accent color must be a valid 6-digit hex color (e.g. #1c1c1a).' });
+          }
+          user.settings.accentColor = hex;
+        }
+        if (req.body.settings.contrast !== undefined) {
+          if (!['standard', 'high'].includes(req.body.settings.contrast)) {
+            return res.status(400).json({ message: 'Invalid contrast preference.' });
+          }
+          user.settings.contrast = req.body.settings.contrast;
+        }
       }
 
       await user.save();

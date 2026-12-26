@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, useCallback, useRef } f
 import { makeClientId, normalizeProjectStatus } from '../types/constants';
 import { clearServiceWorkerCaches } from '../utils/registerSW';
 import { setAuthToken as setApiMemoryToken, removeAuthToken as clearApiMemoryToken } from '../utils/api';
+import { DEFAULT_APPEARANCE, applyAppearance, clearThemeHint } from '../utils/theme';
 
 const DEFAULT_API_BASE = 'https://graveyard-of-products.onrender.com';
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE).replace(/\/+$/, '');
@@ -13,6 +14,7 @@ const DEFAULT_SETTINGS = {
   archiveTitle: 'Graveyard',
   ownerLabel: 'Engineering Career Radar',
   sidebarCollapsed: false,
+  ...DEFAULT_APPEARANCE,
 };
 
 const DEFAULT_VIEW_PREFS = {
@@ -156,10 +158,23 @@ export function ArchiveProvider({ children }) {
     });
   }, []);
 
+  // Apply appearance instantly whenever settings change & track OS theme changes when set to 'system'
+  useEffect(() => {
+    if (!user) return;
+    applyAppearance(settings, { persistHint: true });
+    if (settings.theme !== 'system' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => applyAppearance(settings, { persistHint: true });
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, [settings, user]);
+
   const applyUserSession = useCallback(
     (nextUser, workspacePayload) => {
+      const mergedSettings = { ...DEFAULT_SETTINGS, ...(nextUser?.settings || {}) };
       setUser(nextUser);
-      setSettings({ ...DEFAULT_SETTINGS, ...(nextUser?.settings || {}) });
+      setSettings(mergedSettings);
+      applyAppearance(mergedSettings, { persistHint: true });
       setViewPrefs(loadUserViewPrefs(nextUser?._id));
       applyWorkspace(workspacePayload || emptyWorkspace());
     },
@@ -172,6 +187,7 @@ export function ArchiveProvider({ children }) {
     setUser(null);
     setData(emptyWorkspace());
     setSettings(DEFAULT_SETTINGS);
+    clearThemeHint();
     setViewPrefs(DEFAULT_VIEW_PREFS);
     setPeekRecord(null);
     setCommandOpen(false);

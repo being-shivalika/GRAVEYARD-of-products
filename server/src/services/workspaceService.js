@@ -170,6 +170,9 @@ async function exportUserWorkspace(userId) {
       archiveTitle: user?.settings?.archiveTitle || 'Graveyard',
       ownerLabel: user?.settings?.ownerLabel || 'Engineering Career Radar',
       sidebarCollapsed: Boolean(user?.settings?.sidebarCollapsed),
+      theme: ['light', 'dark', 'system'].includes(user?.settings?.theme) ? user.settings.theme : 'light',
+      accentColor: /^#[0-9a-fA-F]{6}$/.test(user?.settings?.accentColor || '') ? user.settings.accentColor.toLowerCase() : '#1c1c1a',
+      contrast: ['standard', 'high'].includes(user?.settings?.contrast) ? user.settings.contrast : 'standard',
     },
     counts: {
       companies: workspace.companies.length,
@@ -631,6 +634,15 @@ async function importUserWorkspace(userId, payload) {
       }
       if (typeof payload.settings.ownerLabel === 'string' && payload.settings.ownerLabel.trim()) {
         user.settings.ownerLabel = payload.settings.ownerLabel.trim().slice(0, 60);
+      }
+      if (['light', 'dark', 'system'].includes(payload.settings.theme)) {
+        user.settings.theme = payload.settings.theme;
+      }
+      if (typeof payload.settings.accentColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(payload.settings.accentColor.trim())) {
+        user.settings.accentColor = payload.settings.accentColor.trim().toLowerCase();
+      }
+      if (['standard', 'high'].includes(payload.settings.contrast)) {
+        user.settings.contrast = payload.settings.contrast;
       }
       await user.save();
     }

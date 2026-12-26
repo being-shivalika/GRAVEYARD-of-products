@@ -2,6 +2,7 @@ import { useRef, useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import { useArchive } from '../data/archiveStore';
 import { relativeTime } from '../types/constants';
+import AppearanceSection from '../Components/settings/AppearanceSection';
 import { IconDownload, IconUpload, IconPlus, IconLogOut, IconTrash } from '../Components/ui/Icons';
 
 function formatDeviceLabel(ua = '') {
@@ -257,6 +258,9 @@ export default function Settings() {
           </div>
         )}
       </section>
+
+      {/* Appearance & Accessibility */}
+      <AppearanceSection />
 
       {/* Workspace Preferences */}
       <section className="p-4 sm:p-5 rounded-xl sm:rounded-lg border border-[#e8e8e3] bg-white space-y-4">

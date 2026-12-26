@@ -110,7 +110,7 @@ export default function AppShell({ children }) {
       {/* Brand + collapse toggle */}
       <div className={`h-14 lg:h-12 px-3 border-b border-[#ecece7] flex items-center ${isCollapsed ? 'justify-center gap-1' : 'justify-between'}`}>
         {isCollapsed ? (
-          <Link to="/" onClick={onNavigate} title={settings.archiveTitle || 'Graveyard of Projects'}>
+          <Link to="/" onClick={onNavigate} title={settings.archiveTitle || 'Graveyard of Ideas'}>
             <img src="/icons/logo.png" alt="Graveyard" className="w-7 h-7 rounded-[7px] shrink-0" />
           </Link>
         ) : (
@@ -192,7 +192,7 @@ export default function AppShell({ children }) {
                     className={({ isActive }) =>
                       `flex items-center ${isCollapsed ? 'justify-center h-8 w-9 mx-auto' : 'justify-between px-2.5 min-h-[42px] lg:min-h-0 lg:h-8'} rounded-md text-[13px] transition-colors ${
                         isActive
-                          ? 'bg-[#eaeae5] text-[#1c1c1a] font-medium'
+                          ? 'nb-nav-active'
                           : 'text-[#5c5c56] hover:text-[#1c1c1a] hover:bg-[#efefec]'
                       }`
                     }
@@ -334,7 +334,7 @@ export default function AppShell({ children }) {
                   end={item.end}
                   className={({ isActive }) =>
                     `flex flex-col items-center justify-center gap-1 min-h-[44px] text-[10px] font-medium transition-colors ${
-                      isActive ? 'text-[#1c1c1a]' : 'text-[#84847c] active:text-[#1c1c1a]'
+                      isActive ? 'nb-bottom-nav-active' : 'text-[#84847c] active:text-[#1c1c1a]'
                     }`
                   }
                 >
@@ -342,7 +342,7 @@ export default function AppShell({ children }) {
                     <>
                       <span
                         className={`flex items-center justify-center w-8 h-6 rounded-full transition-colors ${
-                          isActive ? 'bg-[#efefec]' : ''
+                          isActive ? 'nb-bottom-nav-pill' : ''
                         }`}
                       >
                         <Icon className="w-[18px] h-[18px]" />

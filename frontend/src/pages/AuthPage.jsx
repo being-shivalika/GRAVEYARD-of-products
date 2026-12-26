@@ -1,32 +1,33 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
-import { useArchive } from '../data/archiveStore';
+import { useState } from "react";
+import { useNavigate } from "react-router";
+import { useArchive } from "../data/archiveStore";
 
-export default function AuthPage({ initialMode = 'login' }) {
-  const { login, register, storageMode, serverError, retryConnection } = useArchive();
+export default function AuthPage({ initialMode = "login" }) {
+  const { login, register, storageMode, serverError, retryConnection } =
+    useArchive();
   const navigate = useNavigate();
 
   const [mode, setMode] = useState(initialMode); // 'login' | 'register'
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setError("");
     setSubmitting(true);
     try {
-      if (mode === 'login') {
+      if (mode === "login") {
         await login({ email, password, rememberMe });
       } else {
         await register({ name, email, password, rememberMe });
       }
-      navigate('/', { replace: true });
+      navigate("/", { replace: true });
     } catch (err) {
-      setError(err.message || 'Authentication failed.');
+      setError(err.message || "Authentication failed.");
     } finally {
       setSubmitting(false);
     }
@@ -38,10 +39,12 @@ export default function AuthPage({ initialMode = 'login' }) {
         <div className="text-center space-y-2.5">
           <img
             src="/icons/logo.png"
-            alt="Graveyard of Projects"
+            alt="Graveyard of Ideas"
             className="w-14 h-14 rounded-2xl mx-auto"
           />
-          <h1 className="text-xl font-semibold text-[#1c1c1a] tracking-tight">Graveyard of Projects</h1>
+          <h1 className="text-xl font-semibold text-[#1c1c1a] tracking-tight">
+            Graveyard of Ideas
+          </h1>
           <p className="text-xs text-[#6f6f68]">
             Personal engineering notebook &amp; career radar
           </p>
@@ -51,27 +54,37 @@ export default function AuthPage({ initialMode = 'login' }) {
           <div className="grid grid-cols-2 p-1 rounded-lg bg-[#f4f4f1] border border-[#e8e8e3]">
             <button
               type="button"
-              onClick={() => { setMode('login'); setError(''); }}
+              onClick={() => {
+                setMode("login");
+                setError("");
+              }}
               className={`min-h-[38px] rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                mode === 'login' ? 'bg-white text-[#1c1c1a] shadow-[0_1px_2px_rgba(0,0,0,0.06)]' : 'text-[#6c6c65] hover:text-[#1c1c1a]'
+                mode === "login"
+                  ? "bg-white text-[#1c1c1a] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+                  : "text-[#6c6c65] hover:text-[#1c1c1a]"
               }`}
             >
               Sign in
             </button>
             <button
               type="button"
-              onClick={() => { setMode('register'); setError(''); }}
+              onClick={() => {
+                setMode("register");
+                setError("");
+              }}
               className={`min-h-[38px] rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                mode === 'register' ? 'bg-white text-[#1c1c1a] shadow-[0_1px_2px_rgba(0,0,0,0.06)]' : 'text-[#6c6c65] hover:text-[#1c1c1a]'
+                mode === "register"
+                  ? "bg-white text-[#1c1c1a] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+                  : "text-[#6c6c65] hover:text-[#1c1c1a]"
               }`}
             >
               Create account
             </button>
           </div>
 
-          {storageMode === 'offline' && (
+          {storageMode === "offline" && (
             <div className="px-3 py-2.5 rounded-lg border border-[#fde68a] bg-[#fffbeb] text-xs text-[#92400e] flex items-center justify-between gap-2">
-              <span>{serverError || 'Backend API is unreachable.'}</span>
+              <span>{serverError || "Backend API is unreachable."}</span>
               <button
                 type="button"
                 onClick={retryConnection}
@@ -89,9 +102,11 @@ export default function AuthPage({ initialMode = 'login' }) {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-3.5">
-            {mode === 'register' && (
+            {mode === "register" && (
               <div>
-                <label className="nb-label" htmlFor="auth-name">Full name</label>
+                <label className="nb-label" htmlFor="auth-name">
+                  Full name
+                </label>
                 <input
                   id="auth-name"
                   type="text"
@@ -106,7 +121,9 @@ export default function AuthPage({ initialMode = 'login' }) {
             )}
 
             <div>
-              <label className="nb-label" htmlFor="auth-email">Email address</label>
+              <label className="nb-label" htmlFor="auth-email">
+                Email address
+              </label>
               <input
                 id="auth-email"
                 type="email"
@@ -122,17 +139,23 @@ export default function AuthPage({ initialMode = 'login' }) {
             </div>
 
             <div>
-              <label className="nb-label" htmlFor="auth-password">Password</label>
+              <label className="nb-label" htmlFor="auth-password">
+                Password
+              </label>
               <input
                 id="auth-password"
                 type="password"
-                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                autoComplete={
+                  mode === "login" ? "current-password" : "new-password"
+                }
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder={mode === 'register' ? 'At least 8 characters' : '••••••••'}
+                placeholder={
+                  mode === "register" ? "At least 8 characters" : "••••••••"
+                }
                 className="nb-input"
                 required
-                minLength={mode === 'register' ? 8 : 1}
+                minLength={mode === "register" ? 8 : 1}
               />
             </div>
 
@@ -146,9 +169,10 @@ export default function AuthPage({ initialMode = 'login' }) {
               <span>Keep me signed in on this device (30 days)</span>
             </label>
 
-            {mode === 'register' && (
+            {mode === "register" && (
               <p className="text-[11px] text-[#787870] leading-relaxed">
-                New accounts start with an empty private workspace. Optional sample templates are available in Settings.
+                New accounts start with an empty private workspace. Optional
+                sample templates are available in Settings.
               </p>
             )}
 
@@ -157,15 +181,19 @@ export default function AuthPage({ initialMode = 'login' }) {
               disabled={submitting}
               className="nb-btn-primary w-full min-h-[44px] text-sm sm:text-xs font-medium mt-1"
             >
-              {submitting ? 'Please wait...' : mode === 'login' ? 'Sign in to workspace' : 'Create private workspace'}
+              {submitting
+                ? "Please wait..."
+                : mode === "login"
+                  ? "Sign in to workspace"
+                  : "Create private workspace"}
             </button>
           </form>
         </div>
 
         <p className="text-center text-[11px] text-[#84847c]">
-          {storageMode === 'mongodb'
-            ? 'Secure HttpOnly session cookie · MongoDB backed.'
-            : 'Waiting for backend API & MongoDB connection.'}
+          {storageMode === "mongodb"
+            ? "Secure HttpOnly session cookie · MongoDB backed."
+            : "Waiting for backend API & MongoDB connection."}
         </p>
       </div>
     </div>
