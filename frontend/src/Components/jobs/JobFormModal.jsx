@@ -330,33 +330,32 @@ export default function JobFormModal({ open, onClose, initialJob, onSave }) {
         </div>
 
         {/* Skills mapping */}
-        <div className="pt-4 border-t border-[#1d1d27] space-y-4">
+        <div className="pt-4 border-t border-[var(--border-light)] space-y-4">
           <SkillPicker
             label="Required Skills (auto-matched against your Toolbox)"
-            accent="crimson"
             selected={form.requiredSkills}
             onChange={handleRequiredChange}
           />
           {form.requiredSkills.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div className="p-3 rounded border border-[#223d31] bg-[#0e1713]">
-                <div className="font-mono text-[10px] uppercase tracking-wider text-[#84b59f] mb-1.5">
+              <div className="p-3.5 rounded-2xl border border-[var(--pastel-sage-border)]/70 bg-[var(--pastel-sage-soft)]">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--pastel-sage-ink)] mb-1.5">
                   Matching ({form.matchingSkills.length})
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {form.matchingSkills.length ? form.matchingSkills.map((s) => (
-                    <span key={s} className="px-2 py-0.5 rounded-full bg-[#13261d] text-[#9ed1ba] text-[11px]">{s}</span>
-                  )) : <span className="text-[#6a6a7c]">None yet</span>}
+                    <span key={s} className="px-2.5 py-0.5 rounded-full bg-[var(--pastel-sage)] text-[var(--pastel-sage-ink)] text-[11px] font-medium">{s}</span>
+                  )) : <span className="text-[var(--ink-secondary)]">None yet</span>}
                 </div>
               </div>
-              <div className="p-3 rounded border border-[#452229] bg-[#1a0f12]">
-                <div className="font-mono text-[10px] uppercase tracking-wider text-[#df8491] mb-1.5">
+              <div className="p-3.5 rounded-2xl border border-[var(--pastel-rose-border)]/70 bg-[var(--pastel-rose-soft)]">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--pastel-rose-ink)] mb-1.5">
                   Gaps / Missing ({form.missingSkills.length})
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {form.missingSkills.length ? form.missingSkills.map((s) => (
-                    <span key={s} className="px-2 py-0.5 rounded-full bg-[#291318] text-[#e89ea8] text-[11px]">{s}</span>
-                  )) : <span className="text-[#6a6a7c]">Zero gaps!</span>}
+                    <span key={s} className="px-2.5 py-0.5 rounded-full bg-[var(--pastel-rose)] text-[var(--pastel-rose-ink)] text-[11px] font-medium">{s}</span>
+                  )) : <span className="text-[var(--ink-secondary)]">Zero gaps!</span>}
                 </div>
               </div>
             </div>
@@ -364,7 +363,7 @@ export default function JobFormModal({ open, onClose, initialJob, onSave }) {
         </div>
 
         {/* Prep notes */}
-        <CollapsibleSection title="Application Preparation Notes" subtitle="Why this company, why this role, topics to revise, interview notes">
+        <CollapsibleSection tone="blue" title="Application Preparation Notes" subtitle="Why this company, why this role, topics to revise, interview notes">
           <div className="space-y-4 pt-2">
             <div>
               <label className="archive-label">Why this company?</label>
@@ -397,11 +396,7 @@ export default function JobFormModal({ open, onClose, initialJob, onSave }) {
                         key={p._id}
                         type="button"
                         onClick={() => toggleProject(p._id)}
-                        className={`px-3 py-1 rounded-full border text-xs cursor-pointer transition-colors ${
-                          active
-                            ? 'bg-[#13221c] border-[#3d6e59] text-[#9ed1ba]'
-                            : 'border-[#252532] bg-[#0e0e14] text-[#9696a8] hover:text-white'
-                        }`}
+                        className={`px-2.5 py-1 rounded-[6px] border text-xs font-medium cursor-pointer transition-colors ${active ? 'bg-[var(--accent-periwinkle-tint)] border-[var(--accent-periwinkle-border)] text-[var(--accent-periwinkle-ink)]' : 'bg-white border-[var(--border-default)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'}`}
                       >
                         {p.name}
                       </button>
@@ -413,12 +408,12 @@ export default function JobFormModal({ open, onClose, initialJob, onSave }) {
           </div>
         </CollapsibleSection>
 
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#1d1d27]">
-          <button type="button" onClick={onClose} className="px-4 py-2 rounded border border-[#2a2a38] text-xs font-mono uppercase tracking-wider text-[#a8a8b8] hover:text-white cursor-pointer">
+        <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[var(--border-light)]">
+          <button type="button" onClick={onClose} className="nb-btn-secondary">
             Cancel
           </button>
-          <button type="submit" className="px-5 py-2 rounded bg-[#c45464] text-white text-xs font-mono uppercase tracking-wider font-semibold hover:bg-[#d66474] cursor-pointer">
-            {isEdit ? 'Save Dossier' : 'Add to Archive'}
+          <button type="submit" className={isEdit ? 'nb-btn-butter' : 'nb-btn-blue'}>
+            {isEdit ? 'Save Changes' : 'Add Job'}
           </button>
         </div>
       </form>

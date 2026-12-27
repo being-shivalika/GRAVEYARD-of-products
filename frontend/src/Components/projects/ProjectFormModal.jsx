@@ -248,10 +248,9 @@ export default function ProjectFormModal({ open, onClose, initialProject, onSave
         </div>
 
         {/* Interactive Skill Picker with Before / After */}
-        <div className="pt-4 border-t border-[#1d1d27]">
+        <div className="pt-4 border-t border-[var(--border-light)]">
           <SkillPicker
             label="Skills Used & Proficiency Growth (Before → After)"
-            accent="sage"
             withProgression
             links={form.skillLinks}
             onChangeLinks={(next) => setForm({ ...form, skillLinks: next })}
@@ -259,18 +258,19 @@ export default function ProjectFormModal({ open, onClose, initialProject, onSave
         </div>
 
         {/* Optional Expandable 9-section documentation */}
-        <div className="pt-4 border-t border-[#1d1d27] space-y-2.5">
+        <div className="pt-4 border-t border-[var(--border-light)] space-y-2.5">
           <div className="archive-label mb-2">Structured Documentation (Optional — fill over time)</div>
           {PROJECT_DOC_SECTIONS.map((sec, idx) => (
             <CollapsibleSection
               key={sec.key}
               number={sec.number}
+              tone="lavender"
               title={sec.label}
               subtitle={form.docs[sec.key] ? `${form.docs[sec.key].slice(0, 70)}...` : sec.hint}
               defaultOpen={idx === 0 && !isEdit}
               badge={
                 form.docs[sec.key]?.trim() ? (
-                  <span className="text-[9px] font-mono uppercase tracking-wider text-[#84b59f]">Filled</span>
+                  <span className="px-2 py-0.5 rounded-full bg-[var(--pastel-sage)] text-[10px] font-semibold text-[var(--pastel-sage-ink)]">Filled</span>
                 ) : null
               }
             >
@@ -288,20 +288,20 @@ export default function ProjectFormModal({ open, onClose, initialProject, onSave
         </div>
 
         {/* Actions */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#1d1d27]">
+        <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[var(--border-light)]">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded border border-[#2a2a38] text-xs font-mono uppercase tracking-wider text-[#a8a8b8] hover:text-white cursor-pointer"
+            className="nb-btn-secondary"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="px-5 py-2 rounded bg-[#84b59f] text-[#07100c] text-xs font-mono uppercase tracking-wider font-semibold hover:bg-[#99c8b3] transition-colors cursor-pointer disabled:opacity-50"
+            className={isEdit ? 'nb-btn-butter' : 'nb-btn-lavender'}
           >
-            {saving ? 'Saving...' : isEdit ? 'Save Changes' : 'Inscribe Project'}
+            {saving ? 'Saving...' : isEdit ? 'Save Changes' : 'Add Project'}
           </button>
         </div>
       </form>

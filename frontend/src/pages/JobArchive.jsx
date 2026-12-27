@@ -25,6 +25,7 @@ import {
   IconSort,
   IconArrowUpRight,
   IconTrash,
+  IconEdit,
 } from '../Components/ui/Icons';
 
 const SAVED_VIEWS = [
@@ -47,15 +48,6 @@ const COLUMNS = [
   { id: 'updated', label: 'Updated' },
 ];
 
-function getJobSurface(status) {
-  if (['Interviewing', 'Interview', 'Rejected'].includes(status)) return 'var(--pastel-rose)';
-  if (status === 'Offer') return 'var(--pastel-sage)';
-  if (status === 'Preparing') return 'var(--pastel-butter)';
-  if (status === 'Assessment') return 'var(--pastel-peach)';
-  if (status === 'Applied') return 'var(--pastel-lavender)';
-  return 'var(--pastel-blue)';
-}
-
 export default function JobArchive() {
   const {
     jobs,
@@ -63,6 +55,7 @@ export default function JobArchive() {
     viewPrefs,
     saveViewPref,
     openQuickAdd,
+    openEdit,
     setPeekRecord,
     updateJob,
     deleteJob,
@@ -124,13 +117,13 @@ export default function JobArchive() {
 
   const handleDelete = async (e, j) => {
     e.stopPropagation();
-    if (await confirm({ title: `Delete "${j.company} — ${j.title}"?`, message: 'Remove this application permanently.', confirmLabel: 'Delete' })) {
+    if (await confirm({ title: `Delete "${j.company} — ${j.title}"?`, message: 'Remove this application permanently.', confirmLabel: 'Delete', tone: 'danger' })) {
       await deleteJob(j._id);
     }
   };
 
   return (
-    <div className="max-w-[1500px] mx-auto px-4 sm:px-6 pt-5 pb-6 sm:py-7 space-y-5">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 space-y-5">
       <PageHeader
         icon={IconVampire}
         title="Job Applications"
@@ -140,6 +133,7 @@ export default function JobArchive() {
         actions={
           <>
             <ViewSwitcher
+              tone="blue"
               views={[
                 { id: 'table', label: 'Table', icon: IconTable },
                 { id: 'kanban', label: 'Pipeline', icon: IconBoard },
@@ -149,17 +143,17 @@ export default function JobArchive() {
               onChange={setView}
             />
             {view === 'table' && (
-              <ColumnToggle columns={COLUMNS} visible={visibleCols} onToggle={(id) => setVisibleCols((p) => ({ ...p, [id]: p[id] === false ? true : false }))} />
+              <ColumnToggle tone="blue" columns={COLUMNS} visible={visibleCols} onToggle={(id) => setVisibleCols((p) => ({ ...p, [id]: p[id] === false ? true : false }))} />
             )}
-            <button type="button" onClick={() => openQuickAdd('job')} className="nb-btn-primary">
-              <IconPlus className="w-3.5 h-3.5" /> New Application
+            <button type="button" onClick={() => openQuickAdd('job')} className="nb-btn-blue">
+              <IconPlus className="w-3.5 h-3.5" /> Add Job
             </button>
           </>
         }
       />
 
-      {/* Saved View Pills */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-nowrap pb-1">
+      {/* Saved View Tabs */}
+      <div className="tone-blue flex items-center gap-1 overflow-x-auto no-scrollbar flex-nowrap border-b border-[var(--border-default)] pb-2">
         {SAVED_VIEWS.map((sv) => {
           const count = jobs.filter((j) => matchSavedView(j, sv.id)).length;
           const active = savedView === sv.id;
@@ -168,29 +162,25 @@ export default function JobArchive() {
               key={sv.id}
               type="button"
               onClick={() => setSavedView(sv.id)}
-              className={`h-9 px-3.5 rounded-full text-[13px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                active
-                  ? 'bg-[var(--pastel-blue)] text-[var(--pastel-blue-ink)]'
-                  : 'bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-              }`}
+              className={`nb-pill ${active ? 'nb-pill-active' : ''}`}
             >
-              {sv.label} <span className="font-mono text-[11px] opacity-70 ml-0.5">{count}</span>
+              {sv.label} <span className="font-mono text-[11px] text-[var(--ink-faint)] ml-0.5 tabular-nums">{count}</span>
             </button>
           );
         })}
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
         <div className="relative flex-1 min-w-[200px] max-w-sm">
-          <IconSearch className="w-4 h-4 text-[var(--ink-faint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search roles, companies, skills..." className="nb-input pl-9" />
+          <IconSearch className="w-3.5 h-3.5 text-[var(--ink-faint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search roles, companies, skills..." className="nb-input pl-8" />
         </div>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="nb-input w-auto text-[13px]">
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="nb-input w-auto">
           <option value="All">Status: All</option>
           {JOB_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
-        <select value={modeFilter} onChange={(e) => setModeFilter(e.target.value)} className="nb-input w-auto text-[13px]">
+        <select value={modeFilter} onChange={(e) => setModeFilter(e.target.value)} className="nb-input w-auto">
           <option value="All">Mode: All</option>
           <option value="Remote">Remote</option>
           <option value="Hybrid">Hybrid</option>
@@ -200,17 +190,17 @@ export default function JobArchive() {
 
       {filtered.length === 0 ? (
         <EmptyState
-          icon={<IconVampire className="w-6 h-6" />}
+          icon={<IconVampire className="w-5 h-5" />}
           tone="blue"
+          actionTone="blue"
           title="No applications in this view"
           message="Track roles linked to companies and prepare in the 14-section workspace."
-          actionLabel="New Application"
+          actionLabel="Add Job"
           onAction={() => openQuickAdd('job')}
         />
       ) : view === 'table' ? (
         <>
-          {/* Mobile Stage-Tinted Application Cards */}
-          <div className="md:hidden space-y-3">
+          <div className="md:hidden ed-card divide-y divide-[var(--border-light)] overflow-hidden">
             {filtered.map((j) => {
               const req = (j.prep?.requiredSkills || []).length;
               const match = (j.prep?.matchingSkills || []).length;
@@ -218,29 +208,29 @@ export default function JobArchive() {
                 <div
                   key={j._id}
                   onClick={() => setPeekRecord({ type: 'job', id: j._id })}
-                  className="p-4 rounded-[20px] space-y-2.5 cursor-pointer transition-transform active:scale-[0.99]"
-                  style={{ backgroundColor: getJobSurface(j.status) }}
+                  className="p-4 space-y-2 hover:bg-[#FAFAF8] cursor-pointer"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h3 className="text-[17px] font-semibold text-[var(--ink-primary)] leading-snug truncate">{j.title}</h3>
-                      <div className="text-[13px] font-medium text-[var(--ink-secondary)] truncate mt-0.5">{j.company || 'Unlinked company'}</div>
+                      <h3 className="text-[15.5px] font-semibold text-[var(--ink-primary)] truncate">{j.title}</h3>
+                      <div className="text-[13px] text-[var(--ink-muted)] truncate">{j.company || 'Unlinked company'}</div>
                     </div>
-                    <StatusBadge status={j.status} className="bg-[var(--bg-surface)]/80" />
+                    <StatusBadge status={j.status} />
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 text-[12px] text-[var(--ink-secondary)]">
-                    <PriorityBadge priority={j.priority || 'Medium'} className="bg-[var(--bg-surface)]/75" />
+                  <div className="flex flex-wrap items-center gap-2 text-[12px] text-[var(--ink-muted)]">
+                    <PriorityBadge priority={j.priority || 'Medium'} />
                     {j.workMode && <span>{j.workMode}</span>}
                     {j.salaryRange && <span className="font-mono">{j.salaryRange}</span>}
                     {req > 0 && <span className="font-mono">{match}/{req} skills</span>}
                   </div>
-                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-black/5">
+                  <div className="flex items-center justify-between gap-2 pt-1">
                     <div>
-                      {j.deadline ? <DeadlineBadge date={j.deadline} compact /> : <span className="text-[12px] text-[var(--ink-secondary)]">{j.dateApplied ? `Applied ${formatDate(j.dateApplied)}` : relativeTime(j.updatedAt || j.createdAt)}</span>}
+                      {j.deadline ? <DeadlineBadge date={j.deadline} compact /> : <span className="text-[12px] text-[var(--ink-faint)]">{j.dateApplied ? `Applied ${formatDate(j.dateApplied)}` : relativeTime(j.updatedAt || j.createdAt)}</span>}
                     </div>
                     <div className="inline-flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
-                      <Link to={`/jobs/${j._id}`} className="w-9 h-9 flex items-center justify-center rounded-xl text-[var(--ink-primary)] hover:bg-white/60" title="Open prep page"><IconArrowUpRight className="w-4 h-4" /></Link>
-                      <button type="button" onClick={(e) => handleDelete(e, j)} className="w-9 h-9 flex items-center justify-center rounded-xl text-[var(--danger-ink)] hover:bg-white/60" aria-label="Delete application"><IconTrash className="w-4 h-4" /></button>
+                      <button type="button" onClick={() => openEdit('job', j)} className="w-8 h-8 flex items-center justify-center rounded-[6px] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-alt)] cursor-pointer" aria-label="Edit application" title="Edit"><IconEdit className="w-3.5 h-3.5" /></button>
+                      <Link to={`/jobs/${j._id}`} className="w-8 h-8 flex items-center justify-center rounded-[6px] text-[var(--ink-secondary)] hover:bg-[var(--bg-surface-alt)]"><IconArrowUpRight className="w-4 h-4" /></Link>
+                      <button type="button" onClick={(e) => handleDelete(e, j)} className="w-8 h-8 flex items-center justify-center rounded-[6px] text-[var(--ink-muted)] hover:text-[var(--danger-ink)] hover:bg-[var(--danger-bg)]" aria-label="Delete application"><IconTrash className="w-3.5 h-3.5" /></button>
                     </div>
                   </div>
                 </div>
@@ -248,7 +238,6 @@ export default function JobArchive() {
             })}
           </div>
 
-          {/* Desktop Editorial Table */}
           <div className="hidden md:block ed-card overflow-x-auto">
             <table className="nb-table">
               <thead>
@@ -273,16 +262,16 @@ export default function JobArchive() {
                   return (
                     <tr key={j._id} onClick={() => setPeekRecord({ type: 'job', id: j._id })} className="cursor-pointer">
                       <td>
-                        <div className="text-[15px] font-semibold text-[var(--ink-primary)]">{j.title}</div>
+                        <div className="text-[14px] font-semibold text-[var(--ink-primary)]">{j.title}</div>
                         {j.companyId ? (
-                          <Link to={`/companies/${j.companyId}`} onClick={(e) => e.stopPropagation()} className="text-[13px] font-medium text-[var(--pastel-blue-ink)] hover:underline">
+                          <Link to={`/companies/${j.companyId}`} onClick={(e) => e.stopPropagation()} className="text-[12.5px] font-medium text-[var(--accent-periwinkle-ink)] hover:underline">
                             {j.company}
                           </Link>
                         ) : (
-                          <div className="text-[13px] text-[var(--ink-secondary)]">{j.company}</div>
+                          <div className="text-[12.5px] text-[var(--ink-muted)]">{j.company}</div>
                         )}
                       </td>
-                      {colVisible('category') && <td className="text-[13px] text-[var(--ink-secondary)] whitespace-nowrap">{j.roleCategory || '—'}</td>}
+                      {colVisible('category') && <td className="text-[13px] text-[var(--ink-muted)] whitespace-nowrap">{j.roleCategory || '—'}</td>}
                       {colVisible('status') && (
                         <td onClick={(e) => e.stopPropagation()}>
                           <select
@@ -320,14 +309,15 @@ export default function JobArchive() {
                       )}
                       {colVisible('skills') && (
                         <td className="font-mono text-[12px] whitespace-nowrap">
-                          {req > 0 ? <span className={match === req ? 'text-[var(--pastel-sage-ink)]' : 'text-[var(--pastel-rose-ink)]'}>{match}/{req}</span> : '—'}
+                          {req > 0 ? <span className={match === req ? 'text-[var(--accent-sage-ink)]' : 'text-[var(--accent-rose-ink)]'}>{match}/{req}</span> : '—'}
                         </td>
                       )}
                       {colVisible('updated') && <td className="font-mono text-[12px] text-[var(--ink-faint)] whitespace-nowrap">{relativeTime(j.updatedAt || j.createdAt)}</td>}
                       <td className="text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                         <div className="inline-flex items-center gap-0.5">
-                          <Link to={`/jobs/${j._id}`} className="nb-btn-ghost w-8 h-8 px-0" title="Open prep page"><IconArrowUpRight className="w-4 h-4" /></Link>
-                          <button type="button" onClick={(e) => handleDelete(e, j)} className="nb-btn-ghost w-8 h-8 px-0 hover:text-[var(--danger-ink)]"><IconTrash className="w-4 h-4" /></button>
+                          <button type="button" onClick={() => openEdit('job', j)} className="nb-btn-ghost w-7 h-7 min-h-[28px] px-0" title="Edit application" aria-label="Edit application"><IconEdit className="w-3.5 h-3.5" /></button>
+                          <Link to={`/jobs/${j._id}`} className="nb-btn-ghost w-7 h-7 min-h-[28px] px-0" title="Open prep page"><IconArrowUpRight className="w-3.5 h-3.5" /></Link>
+                          <button type="button" onClick={(e) => handleDelete(e, j)} className="nb-btn-ghost w-7 h-7 min-h-[28px] px-0 hover:text-[var(--danger-ink)] hover:bg-[var(--danger-bg)]"><IconTrash className="w-3.5 h-3.5" /></button>
                         </div>
                       </td>
                     </tr>
@@ -343,19 +333,22 @@ export default function JobArchive() {
             {JOB_STATUSES.map((st) => {
               const items = filtered.filter((j) => j.status === st);
               return (
-                <div key={st} className="w-64 shrink-0 rounded-[20px] bg-[var(--bg-surface-alt)] p-3 space-y-2.5">
-                  <div className="flex items-center justify-between px-1">
+                <div key={st} className="w-64 shrink-0 rounded-[10px] bg-[var(--bg-surface-alt)] border border-[var(--border-default)] p-2.5 space-y-2">
+                  <div className="flex items-center justify-between px-1 py-0.5">
                     <StatusBadge status={st} />
-                    <span className="font-mono text-[11px] text-[var(--ink-faint)]">{items.length}</span>
+                    <span className="font-mono text-[11px] text-[var(--ink-faint)] tabular-nums">{items.length}</span>
                   </div>
                   {items.map((j) => (
                     <div
                       key={j._id}
                       onClick={() => setPeekRecord({ type: 'job', id: j._id })}
-                      className="ed-card p-3.5 cursor-pointer space-y-2 active:scale-[0.99] transition-transform"
+                      className="ed-card-interactive p-3 cursor-pointer space-y-1.5"
                     >
-                      <div className="text-[12px] font-medium text-[var(--pastel-blue-ink)]">{j.company}</div>
-                      <div className="text-[15px] font-semibold text-[var(--ink-primary)] leading-snug">{j.title}</div>
+                      <div className="flex items-start justify-between gap-1.5">
+                        <div className="text-[12px] font-medium text-[var(--accent-periwinkle-ink)]">{j.company}</div>
+                        <button type="button" onClick={(e) => { e.stopPropagation(); openEdit('job', j); }} className="w-6 h-6 flex items-center justify-center rounded-[4px] text-[var(--ink-faint)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-alt)] shrink-0 cursor-pointer" title="Edit application" aria-label="Edit application"><IconEdit className="w-3 h-3" /></button>
+                      </div>
+                      <div className="text-[14px] font-semibold text-[var(--ink-primary)] leading-snug">{j.title}</div>
                       <div className="flex items-center justify-between gap-1 pt-0.5">
                         <PriorityBadge priority={j.priority || 'Medium'} />
                         {j.deadline && <DeadlineBadge date={j.deadline} compact />}
@@ -371,10 +364,10 @@ export default function JobArchive() {
       ) : (
         <div className="ed-card divide-y divide-[var(--border-light)] overflow-hidden">
           {filtered.map((j) => (
-            <div key={j._id} onClick={() => setPeekRecord({ type: 'job', id: j._id })} className="px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[var(--bg-surface-alt)] cursor-pointer transition-colors">
+            <div key={j._id} onClick={() => setPeekRecord({ type: 'job', id: j._id })} className="px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#FAFAF8] cursor-pointer transition-colors">
               <div className="flex items-center gap-3 min-w-0">
                 <PriorityBadge priority={j.priority || 'Medium'} />
-                <span className="text-[13px] font-medium text-[var(--pastel-blue-ink)] w-24 shrink-0 truncate">{j.company}</span>
+                <span className="text-[13px] font-medium text-[var(--ink-secondary)] w-24 shrink-0 truncate">{j.company}</span>
                 <span className="text-[14px] font-semibold text-[var(--ink-primary)] truncate">{j.title}</span>
               </div>
               <div className="flex items-center gap-2 shrink-0">

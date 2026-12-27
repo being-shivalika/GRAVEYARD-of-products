@@ -5,12 +5,12 @@ import { OPPORTUNITY_STATUSES, PRIORITIES, formatDate, makeClientId, ensureUrlPr
 import DeadlineBadge from '../Components/ui/DeadlineBadge';
 import CollapsibleSection from '../Components/ui/CollapsibleSection';
 import NotebookEditor from '../Components/ui/NotebookEditor';
-import { IconArrowLeft, IconTrash, IconExternal, IconCheck, IconPlus, IconX } from '../Components/ui/Icons';
+import { IconArrowLeft, IconTrash, IconExternal, IconCheck, IconPlus, IconX, IconEdit } from '../Components/ui/Icons';
 
 export default function OpportunityDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { opportunities, updateOpportunity, deleteOpportunity, confirm, pushToast } = useArchive();
+  const { opportunities, updateOpportunity, deleteOpportunity, openEdit, confirm, pushToast } = useArchive();
   const [newCheck, setNewCheck] = useState('');
 
   const opp = useMemo(() => opportunities.find((o) => o._id === id || o.slug === id), [opportunities, id]);
@@ -47,13 +47,14 @@ export default function OpportunityDetail() {
           <span className="text-[#252525] font-medium truncate">{opp.name}</span>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
-          {opp.url && <a href={opp.url} target="_blank" rel="noopener noreferrer" className="nb-btn-secondary">Portal <IconExternal className="w-3 h-3" /></a>}
-          <button type="button" onClick={async () => { if (await confirm({ title: `Delete "${opp.name}"?`, message: 'Remove permanently.', confirmLabel: 'Delete' })) { await deleteOpportunity(opp._id); navigate('/opportunities'); } }} className="nb-btn-danger" aria-label="Delete opportunity"><IconTrash className="w-3.5 h-3.5" /></button>
+          <button type="button" onClick={() => openEdit('opportunity', opp)} className="nb-btn-butter"><IconEdit className="w-3.5 h-3.5" /> Edit</button>
+          {opp.url && <a href={opp.url} target="_blank" rel="noopener noreferrer" className="nb-btn-sage">Portal <IconExternal className="w-3 h-3" /></a>}
+          <button type="button" onClick={async () => { if (await confirm({ title: `Delete "${opp.name}"?`, message: 'Remove permanently.', confirmLabel: 'Delete', tone: 'danger' })) { await deleteOpportunity(opp._id); navigate('/opportunities'); } }} className="nb-btn-danger" aria-label="Delete opportunity"><IconTrash className="w-3.5 h-3.5" /></button>
         </div>
       </div>
 
-      <header className="space-y-4">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e7efe4] text-[12px] font-medium text-[#3d5238]">{opp.category} · {opp.organization}</div>
+      <header key={`${opp._id}-${opp.updatedAt || ''}`} className="space-y-4">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[5px] bg-[var(--accent-sage-tint)] border border-[var(--accent-sage-border)] text-[12px] font-medium text-[var(--accent-sage-ink)]">{opp.category} · {opp.organization}</div>
         <input type="text" defaultValue={opp.name} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== opp.name) save({ name: v }); }} className="w-full bg-transparent text-[26px] sm:text-[32px] font-bold text-[#252525] tracking-[-0.03em] leading-tight focus:outline-none focus:bg-[#f4f2ec] rounded-[10px] px-1.5 -mx-1.5" />
         <textarea rows={2} defaultValue={opp.description} onBlur={(e) => { if (e.target.value !== opp.description) save({ description: e.target.value }); }} className="w-full bg-transparent text-[14.5px] text-[#777570] leading-relaxed resize-none focus:outline-none focus:bg-[#f4f2ec] rounded-[10px] px-1.5 -mx-1.5" />
 
@@ -73,7 +74,7 @@ export default function OpportunityDetail() {
           {checklist.map((item) => (
             <div key={item.id} className="px-4 py-3 flex items-center justify-between gap-2">
               <button type="button" onClick={() => toggleCheck(item.id)} className="flex items-center gap-2.5 text-left flex-1 cursor-pointer">
-                <span className={`w-4 h-4 rounded-[5px] border flex items-center justify-center shrink-0 ${item.met ? 'bg-[#252525] border-[#252525] text-white' : 'border-[#c8c4b9] bg-white'}`}>{item.met && <IconCheck className="w-3 h-3" />}</span>
+                <span className={`w-4 h-4 rounded-[5px] border flex items-center justify-center shrink-0 transition-colors ${item.met ? 'bg-[#D3E5D0] border-[#658E5D] text-[#252525]' : 'border-[var(--border-strong)] bg-white'}`}>{item.met && <IconCheck className="w-3 h-3" />}</span>
                 <span className={`text-[14px] ${item.met ? 'line-through text-[#a09d97]' : 'text-[#252525]'}`}>{item.label}</span>
               </button>
               <button type="button" onClick={() => save({ prep: { ...opp.prep, eligibilityChecklist: checklist.filter((x) => x.id !== item.id) } })} className="text-[#a09d97] hover:text-[#6b3b45] cursor-pointer"><IconX className="w-3.5 h-3.5" /></button>
@@ -81,22 +82,22 @@ export default function OpportunityDetail() {
           ))}
           <form onSubmit={addCheckItem} className="p-2.5 flex gap-2 bg-[#faf9f6]/60">
             <input type="text" value={newCheck} onChange={(e) => setNewCheck(e.target.value)} placeholder="Add requirement..." className="nb-input h-9 text-xs" />
-            <button type="submit" className="nb-btn-secondary h-9"><IconPlus className="w-3.5 h-3.5" /> Add</button>
+            <button type="submit" className="nb-btn-sage h-9"><IconPlus className="w-3.5 h-3.5" /> Add</button>
           </form>
         </div>
       </section>
 
       <section className="space-y-2">
-        <CollapsibleSection title="Why Worth Pursuing" defaultOpen>
+        <CollapsibleSection tone="sage" title="Why Worth Pursuing" defaultOpen>
           <NotebookEditor value={opp.prep?.whyWorthPursuing || ''} onSave={(v) => save({ prep: { ...opp.prep, whyWorthPursuing: v } })} />
         </CollapsibleSection>
-        <CollapsibleSection title="Preparation Roadmap" defaultOpen={Boolean(opp.prep?.roadmap)}>
+        <CollapsibleSection tone="sage" title="Preparation Roadmap" defaultOpen={Boolean(opp.prep?.roadmap)}>
           <NotebookEditor value={opp.prep?.roadmap || ''} onSave={(v) => save({ prep: { ...opp.prep, roadmap: v } })} />
         </CollapsibleSection>
-        <CollapsibleSection title="Required Documents">
+        <CollapsibleSection tone="sage" title="Required Documents">
           <NotebookEditor value={opp.prep?.requiredDocuments || ''} onSave={(v) => save({ prep: { ...opp.prep, requiredDocuments: v } })} />
         </CollapsibleSection>
-        <CollapsibleSection title="Submission Requirements & Notes">
+        <CollapsibleSection tone="sage" title="Submission Requirements & Notes">
           <NotebookEditor value={opp.prep?.notes || ''} onSave={(v) => save({ prep: { ...opp.prep, notes: v } })} />
         </CollapsibleSection>
       </section>

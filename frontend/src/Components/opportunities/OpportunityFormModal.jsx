@@ -251,16 +251,15 @@ export default function OpportunityFormModal({ open, onClose, initialOpp, onSave
           </div>
         </div>
 
-        <div className="pt-4 border-t border-[#1d1d27]">
+        <div className="pt-4 border-t border-[var(--border-light)]">
           <SkillPicker
             label="Required Skills"
-            accent="amber"
             selected={form.requiredSkills}
             onChange={handleRequiredChange}
           />
         </div>
 
-        <CollapsibleSection title="Preparation & Eligibility Checklist" subtitle="Why pursue, checklist items, roadmap, required documents">
+        <CollapsibleSection tone="sage" title="Preparation & Eligibility Checklist" subtitle="Why pursue, checklist items, roadmap, required documents">
           <div className="space-y-4 pt-2">
             <div>
               <label className="archive-label">Why is this worth pursuing?</label>
@@ -283,20 +282,20 @@ export default function OpportunityFormModal({ open, onClose, initialOpp, onSave
                   placeholder="Add checklist item..."
                   className="archive-input text-xs"
                 />
-                <button type="button" onClick={addChecklistItem} className="px-3 py-1.5 rounded border border-[#4a3a1f] bg-[#1f190e] text-[#e0bd7b] text-xs font-mono cursor-pointer">
+                <button type="button" onClick={addChecklistItem} className="nb-btn-secondary h-9 px-3" aria-label="Add checklist item">
                   <IconPlus className="w-3.5 h-3.5" />
                 </button>
               </div>
               <div className="space-y-1.5">
                 {form.eligibilityChecklist.map((item) => (
-                  <div key={item.id} className="flex items-center justify-between gap-2 px-3 py-1.5 rounded border border-[#24201a] bg-[#110f0b] text-xs">
-                    <span className="text-[#dcd4c6]">{item.label}</span>
+                  <div key={item.id} className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-[var(--pastel-sage-border)]/60 bg-[var(--pastel-sage-soft)] text-xs">
+                    <span className="text-[var(--ink-primary)]">{item.label}</span>
                     <button
                       type="button"
                       onClick={() => setForm({ ...form, eligibilityChecklist: form.eligibilityChecklist.filter((x) => x.id !== item.id) })}
-                      className="text-[#7d7262] hover:text-[#e08b97] cursor-pointer"
+                      className="text-[var(--ink-faint)] hover:text-[var(--pastel-rose-ink)] cursor-pointer"
                     >
-                      <IconX className="w-3 h-3" />
+                      <IconX className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 ))}
@@ -322,12 +321,12 @@ export default function OpportunityFormModal({ open, onClose, initialOpp, onSave
           </div>
         </CollapsibleSection>
 
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#1d1d27]">
-          <button type="button" onClick={onClose} className="px-4 py-2 rounded border border-[#2a2a38] text-xs font-mono uppercase text-[#a8a8b8] hover:text-white cursor-pointer">
+        <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[var(--border-light)]">
+          <button type="button" onClick={onClose} className="nb-btn-secondary">
             Cancel
           </button>
-          <button type="submit" className="px-5 py-2 rounded bg-[#c99a4a] text-[#140e04] text-xs font-mono uppercase tracking-wider font-semibold hover:bg-[#dbae60] cursor-pointer">
-            {isEdit ? 'Save Changes' : 'Track Opportunity'}
+          <button type="submit" className={isEdit ? 'nb-btn-butter' : 'nb-btn-sage'}>
+            {isEdit ? 'Save Changes' : 'Add Opportunity'}
           </button>
         </div>
       </form>

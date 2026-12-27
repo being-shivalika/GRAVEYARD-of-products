@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { NavLink, Link, useNavigate, useLocation } from "react-router";
 import { useArchive } from "../../data/archiveStore";
+import { getToneClass } from "../../utils/pastelTokens";
 import {
   IconEye,
   IconGrave,
@@ -23,77 +24,46 @@ import ConfirmModal from "../ui/ConfirmModal";
 import ToastContainer from "../ui/Toast";
 import CommandPalette from "../ui/CommandPalette";
 import QuickAddModal from "../ui/QuickAddModal";
+import EditRecordModal from "../ui/EditRecordModal";
 import RecordPeekDrawer from "../ui/RecordPeekDrawer";
 import InstallPrompt from "../ui/InstallPrompt";
 
 const NAV_GROUPS = [
   {
     label: "Workspace",
+    primary: true,
     items: [
-      { to: "/", label: "Overview", icon: IconEye, end: true },
-      {
-        to: "/projects",
-        label: "Projects",
-        icon: IconGrave,
-        countKey: "projects",
-      },
-      {
-        to: "/companies",
-        label: "Companies",
-        icon: IconBuilding,
-        countKey: "companies",
-      },
-      {
-        to: "/jobs",
-        label: "Job Applications",
-        icon: IconVampire,
-        countKey: "jobs",
-      },
-      {
-        to: "/opportunities",
-        label: "Opportunities",
-        icon: IconLantern,
-        countKey: "opportunities",
-      },
+      { to: "/", label: "Overview", icon: IconEye, tone: "lavender", end: true },
+      { to: "/projects", label: "Projects", icon: IconGrave, tone: "lavender", countKey: "projects" },
+      { to: "/jobs", label: "Jobs", icon: IconVampire, tone: "blue", countKey: "jobs" },
+      { to: "/opportunities", label: "Opportunities", icon: IconLantern, tone: "sage", countKey: "opportunities" },
+      { to: "/companies", label: "Companies", icon: IconBuilding, tone: "blue", countKey: "companies" },
     ],
   },
   {
     label: "Development",
+    primary: false,
     items: [
-      {
-        to: "/toolbox",
-        label: "Skills",
-        icon: IconToolbox,
-        countKey: "skills",
-      },
-      {
-        to: "/learning",
-        label: "Learning Log",
-        icon: IconBook,
-        countKey: "learning",
-      },
+      { to: "/toolbox", label: "Skills", icon: IconToolbox, tone: "butter", countKey: "skills" },
+      { to: "/learning", label: "Learning Log", icon: IconBook, tone: "rose", countKey: "learning" },
     ],
   },
   {
-    label: "Management",
+    label: "System",
+    primary: false,
     items: [
-      { to: "/records", label: "All Records", icon: IconLayers },
-      {
-        to: "/archive",
-        label: "Archive",
-        icon: IconArchiveBox,
-        countKey: "archived",
-      },
-      { to: "/settings", label: "Settings", icon: IconSettings },
+      { to: "/records", label: "All Records", icon: IconLayers, tone: "lavender" },
+      { to: "/archive", label: "Archive", icon: IconArchiveBox, tone: "rose", countKey: "archived" },
+      { to: "/settings", label: "Settings", icon: IconSettings, tone: "butter" },
     ],
   },
 ];
 
 const BOTTOM_NAV = [
-  { to: "/", label: "Home", icon: IconEye, end: true },
-  { to: "/projects", label: "Projects", icon: IconGrave },
-  { to: "/jobs", label: "Jobs", icon: IconVampire },
-  { to: "/opportunities", label: "Opps", icon: IconLantern },
+  { to: "/", label: "Home", icon: IconEye, tone: "lavender", end: true },
+  { to: "/projects", label: "Projects", icon: IconGrave, tone: "lavender" },
+  { to: "/jobs", label: "Jobs", icon: IconVampire, tone: "blue" },
+  { to: "/opportunities", label: "Opps", icon: IconLantern, tone: "sage" },
 ];
 
 export default function AppShell({ children }) {
@@ -141,6 +111,14 @@ export default function AppShell({ children }) {
       ).length,
   };
 
+  const moreTone = location.pathname.startsWith("/companies")
+    ? "blue"
+    : location.pathname.startsWith("/toolbox") || location.pathname.startsWith("/settings")
+    ? "butter"
+    : location.pathname.startsWith("/learning") || location.pathname.startsWith("/archive")
+    ? "rose"
+    : "lavender";
+
   const isMoreActive = [
     "/companies",
     "/toolbox",
@@ -157,35 +135,41 @@ export default function AppShell({ children }) {
   };
 
   const renderSidebar = (isCollapsed, onNavigate) => (
-    <div className="flex flex-col h-full select-none safe-pt safe-pb fixed ">
-      {/* Brand + collapse toggle */}
+    <div
+      className={`flex flex-col h-full select-none safe-pt safe-pb bg-[var(--bg-sidebar)] ${
+        isCollapsed ? "w-[60px]" : "w-full"
+      }`}
+    >
+      {/* Brand header */}
       <div
-        className={`h-14 lg:h-12 px-3 border-b border-[#ecece7] flex items-center ${isCollapsed ? "justify-center gap-1" : "justify-between"}`}
+        className={`h-13 px-3 border-b border-[var(--border-default)] flex items-center ${
+          isCollapsed ? "justify-center" : "justify-between"
+        }`}
       >
         {isCollapsed ? (
           <Link
             to="/"
             onClick={onNavigate}
-            title={settings.archiveTitle || "Graveyard of Ideas"}
+            title={settings.archiveTitle || "Graveyard"}
           >
             <img
               src="/icons/logo.png"
               alt="Graveyard"
-              className="w-7 h-7 rounded-[7px] shrink-0"
+              className="w-6 h-6 rounded-[5px] shrink-0"
             />
           </Link>
         ) : (
           <Link
             to="/"
             onClick={onNavigate}
-            className="flex items-center gap-2.5 min-w-0 pl-0.5"
+            className="flex items-center gap-2 min-w-0 pl-0.5"
           >
             <img
               src="/icons/logo.png"
               alt=""
-              className="w-7 h-7 rounded-[7px] shrink-0"
+              className="w-6 h-6 rounded-[5px] shrink-0"
             />
-            <span className="text-[13px] font-semibold tracking-tight text-[#111110] truncate">
+            <span className="text-[13.5px] font-semibold tracking-[-0.02em] text-[var(--ink-primary)] truncate">
               {settings.archiveTitle || "Graveyard"}
             </span>
           </Link>
@@ -194,27 +178,30 @@ export default function AppShell({ children }) {
           <button
             type="button"
             onClick={() => updateSettings({ sidebarCollapsed: !collapsed })}
-            className="hidden lg:flex w-7 h-7 items-center justify-center rounded text-[#7c7c74] hover:text-[#111110] hover:bg-[#efefec] cursor-pointer"
+            className="hidden lg:flex w-7 h-7 items-center justify-center rounded-[6px] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-hover)] cursor-pointer transition-colors"
             title="Collapse sidebar"
+            aria-label="Collapse sidebar"
           >
             <IconSidebar className="w-4 h-4" />
           </button>
         )}
       </div>
+
       {isCollapsed && (
         <button
           type="button"
           onClick={() => updateSettings({ sidebarCollapsed: false })}
-          className="hidden lg:flex w-9 h-7 mx-auto mt-2 items-center justify-center rounded text-[#7c7c74] hover:text-[#111110] hover:bg-[#efefec] cursor-pointer"
+          className="hidden lg:flex w-9 h-7 mx-auto mt-2 items-center justify-center rounded-[6px] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-hover)] cursor-pointer transition-colors"
           title="Expand sidebar"
+          aria-label="Expand sidebar"
         >
           <IconSidebar className="w-4 h-4" />
         </button>
       )}
 
-      {/* Global Search + Quick Add */}
+      {/* Search & Quick Add */}
       <div
-        className={`px-2.5 pt-3 pb-2 space-y-1.5 ${isCollapsed ? "flex flex-col items-center" : ""}`}
+        className={`px-2.5 pt-3 pb-2 space-y-2 ${isCollapsed ? "flex flex-col items-center px-2" : ""}`}
       >
         <button
           type="button"
@@ -222,15 +209,21 @@ export default function AppShell({ children }) {
             onNavigate?.();
             setCommandOpen(true);
           }}
-          className={`flex items-center ${isCollapsed ? "justify-center w-9 h-8" : "justify-between w-full min-h-[40px] lg:min-h-0 lg:h-8 px-2.5"} rounded-md border border-[#e3e3de] bg-white text-xs text-[#7c7c74] hover:text-[#1c1c1a] hover:border-[#cfcfc8] cursor-pointer`}
+          className={`tone-blue flex items-center ${
+            isCollapsed
+              ? "justify-center w-9 h-9"
+              : "justify-between w-full min-h-[40px] lg:min-h-0 lg:h-[36px] px-2"
+          } rounded-[9px] border border-[#B0CAE2] bg-[#EBF2F9] text-[13px] font-medium text-[#252525] hover:bg-[#D0E2F2] hover:border-[#5C87AF] hover:shadow-[0_4px_10px_-4px_rgba(92,135,175,0.28)] active:scale-[0.985] transition-all duration-200 cursor-pointer`}
           title="Search (Ctrl+K)"
         >
           <span className="flex items-center gap-2">
-            <IconSearch className="w-3.5 h-3.5 shrink-0" />
-            {!isCollapsed && <span>Search</span>}
+            <span className="nb-icon-chip nb-icon-chip-surface w-[22px] h-[22px] rounded-[6px]">
+              <IconSearch className="w-3.5 h-3.5 shrink-0" />
+            </span>
+            {!isCollapsed && <span>Search...</span>}
           </span>
           {!isCollapsed && (
-            <kbd className="hidden lg:inline font-mono text-[10px] px-1 rounded bg-[#f4f4f1] text-[#8c8c84]">
+            <kbd className="hidden lg:inline font-mono text-[10px] px-1.5 py-0.5 rounded-[5px] bg-white/85 text-[#263D52] border border-[#B0CAE2] leading-none">
               ⌘K
             </kbd>
           )}
@@ -242,27 +235,35 @@ export default function AppShell({ children }) {
             onNavigate?.();
             openQuickAdd("project");
           }}
-          className={`nb-btn-primary ${isCollapsed ? "w-9 px-0" : "w-full"}`}
+          className={`nb-btn-lavender ${
+            isCollapsed ? "w-9 h-9 min-h-[36px] px-0" : "w-full justify-start px-2.5"
+          }`}
           title="Quick Add"
         >
-          <IconPlus className="w-3.5 h-3.5 shrink-0" />
+          <IconPlus className="w-4 h-4 shrink-0" />
           {!isCollapsed && <span>Quick Add</span>}
         </button>
       </div>
 
-      {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-2 py-2 space-y-4">
+      {/* Navigation Groups */}
+      <nav
+        aria-label="Sidebar navigation"
+        className={`flex-1 overflow-y-auto py-2 space-y-5 ${
+          isCollapsed ? "px-2" : "px-2.5"
+        }`}
+      >
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
             {!isCollapsed && (
-              <div className="px-2.5 mb-1 text-[10px] font-medium uppercase tracking-[0.08em] text-[#8f8f87]">
+              <div className="px-2.5 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-faint)]">
                 {group.label}
               </div>
             )}
-            <div className="space-y-0.5">
+            <div className="space-y-1">
               {group.items.map((item) => {
                 const Icon = item.icon;
                 const badge = item.countKey ? counts[item.countKey] : undefined;
+                const toneClass = getToneClass(item.tone);
                 return (
                   <NavLink
                     key={item.to}
@@ -271,23 +272,39 @@ export default function AppShell({ children }) {
                     onClick={onNavigate}
                     title={isCollapsed ? item.label : undefined}
                     className={({ isActive }) =>
-                      `flex items-center ${isCollapsed ? "justify-center h-8 w-9 mx-auto" : "justify-between px-2.5 min-h-[42px] lg:min-h-0 lg:h-8"} rounded-md text-[13px] transition-colors ${
-                        isActive
-                          ? "nb-nav-active"
-                          : "text-[#5c5c56] hover:text-[#1c1c1a] hover:bg-[#efefec]"
-                      }`
+                      `nb-nav-item ${toneClass} ${
+                        isCollapsed
+                          ? "nb-nav-item-collapsed justify-center h-9 w-9 mx-auto"
+                          : "justify-between px-2 py-1.5 min-h-[40px] lg:min-h-0 lg:h-[38px]"
+                      } ${isActive ? "nb-nav-active" : ""}`
                     }
                   >
-                    <span className="flex items-center gap-2.5 min-w-0">
-                      <Icon className="w-4 h-4 shrink-0 opacity-80" />
-                      {!isCollapsed && (
-                        <span className="truncate">{item.label}</span>
-                      )}
-                    </span>
-                    {!isCollapsed && badge !== undefined && badge > 0 && (
-                      <span className="font-mono text-[10px] text-[#8a8a82]">
-                        {badge}
-                      </span>
+                    {({ isActive }) => (
+                      <>
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <span
+                            className={`nb-icon-chip w-[26px] h-[26px] rounded-[7px] ${
+                              isActive ? "nb-icon-chip-surface" : ""
+                            }`}
+                          >
+                            <Icon className="w-[14px] h-[14px]" />
+                          </span>
+                          {!isCollapsed && (
+                            <span className="truncate">{item.label}</span>
+                          )}
+                        </span>
+                        {!isCollapsed && badge !== undefined && badge > 0 && (
+                          <span
+                            className={`px-1.5 py-0.5 rounded-[5px] font-mono text-[10.5px] tabular-nums shrink-0 ${
+                              isActive
+                                ? "bg-white/75 text-[#252525] font-semibold"
+                                : "text-[var(--ink-secondary)]"
+                            }`}
+                          >
+                            {badge}
+                          </span>
+                        )}
+                      </>
                     )}
                   </NavLink>
                 );
@@ -297,32 +314,33 @@ export default function AppShell({ children }) {
         ))}
       </nav>
 
-      {/* User profile & Logout */}
-      <div className="p-2.5 border-t border-[#ecece7]">
+      {/* Account Footer */}
+      <div className="p-2.5 border-t border-[var(--border-default)]">
         {isCollapsed ? (
           <button
             type="button"
             onClick={handleLogout}
-            className="w-9 h-8 mx-auto flex items-center justify-center rounded-md text-[#6c6c65] hover:bg-[#efefec] hover:text-[#9f1239] cursor-pointer"
+            className="w-9 h-9 mx-auto flex items-center justify-center rounded-[8px] text-[var(--ink-secondary)] hover:bg-[#EBCFD7] hover:text-[#562C37] transition-colors cursor-pointer"
             title="Sign out"
+            aria-label="Sign out"
           >
             <IconLogOut className="w-4 h-4" />
           </button>
         ) : (
-          <div className="flex items-center justify-between gap-2 px-2 py-2 lg:py-1.5 rounded-md bg-white border border-[#e8e8e3]">
+          <div className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[9px] hover:bg-[#F0EAF9]/70 transition-colors">
             <Link
               to="/settings"
               onClick={onNavigate}
               className="flex items-center gap-2.5 min-w-0"
             >
-              <div className="w-7 h-7 lg:w-6 lg:h-6 rounded-full bg-[#1c1c1a] text-white text-[11px] lg:text-[10px] font-semibold flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-[7px] bg-[#DCCCF2] border border-[#C5AEE5] text-[#252525] text-[11px] font-semibold flex items-center justify-center shrink-0">
                 {(user?.name || "U").slice(0, 1).toUpperCase()}
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-medium text-[#1c1c1a] truncate">
+                <div className="text-[12.5px] font-semibold text-[var(--ink-primary)] truncate leading-tight">
                   {user?.name || "User"}
                 </div>
-                <div className="text-[10px] text-[#84847c] truncate">
+                <div className="text-[11px] text-[var(--ink-secondary)] truncate leading-tight">
                   {user?.email}
                 </div>
               </div>
@@ -330,11 +348,11 @@ export default function AppShell({ children }) {
             <button
               type="button"
               onClick={handleLogout}
-              className="w-9 h-9 lg:w-7 lg:h-7 flex items-center justify-center rounded text-[#7c7c74] hover:text-[#9f1239] hover:bg-[#fff1f2] cursor-pointer shrink-0"
+              className="w-7 h-7 flex items-center justify-center rounded-[7px] text-[var(--ink-secondary)] hover:text-[#562C37] hover:bg-[#EBCFD7] cursor-pointer shrink-0 transition-colors"
               title="Sign out"
               aria-label="Sign out"
             >
-              <IconLogOut className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
+              <IconLogOut className="w-3.5 h-3.5" />
             </button>
           </div>
         )}
@@ -343,28 +361,28 @@ export default function AppShell({ children }) {
   );
 
   return (
-    <div className="min-h-full bg-white text-[#1c1c1a] flex">
+    <div className="min-h-full bg-[var(--bg-page)] text-[var(--ink-primary)] flex">
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden lg:block shrink-0 bg-[#f7f7f5] border-r border-[#e8e8e3] sticky top-0 h-screen transition-[width] duration-200 ${
-          collapsed ? "w-[60px]" : "w-[240px]"
+        className={`hidden lg:block shrink-0 bg-[var(--bg-sidebar)] border-r border-[var(--border-default)] sticky top-0 h-screen transition-[width] duration-180 ${
+          collapsed ? "w-[60px]" : "w-[236px]"
         }`}
       >
         {renderSidebar(collapsed)}
       </aside>
 
-      {/* Mobile Secondary Drawer */}
+      {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/30 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[#252525]/28 backdrop-blur-[1px]"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 w-72 max-w-[85vw] bg-[#f7f7f5] border-r border-[#e5e5e0] h-full shadow-2xl animate-slide-in-right">
+          <aside className="relative z-10 w-[272px] max-w-[85vw] bg-[var(--bg-sidebar)] border-r border-[var(--border-default)] h-full shadow-[var(--shadow-popover)] animate-slide-in-right">
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
-              className="absolute top-2.5 right-2.5 w-10 h-10 flex items-center justify-center rounded-md text-[#7c7c74] hover:text-[#1c1c1a] hover:bg-[#efefec]"
+              className="absolute top-3 right-3 z-20 w-8 h-8 flex items-center justify-center rounded-[6px] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-hover)] cursor-pointer transition-colors"
               aria-label="Close navigation"
             >
               <IconX className="w-4 h-4" />
@@ -376,80 +394,80 @@ export default function AppShell({ children }) {
 
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col min-h-screen bg-[var(--bg-page)]">
-        {/* Compact Mobile Top Header */}
-        <header className="lg:hidden sticky top-0 z-30 safe-pt bg-[var(--bg-page)]/95 backdrop-blur-sm border-b border-[var(--border-light)]/70">
-          <div className="h-14 px-4 flex items-center justify-between gap-2">
-            <Link to="/" className="flex items-center gap-2.5 min-w-0">
+        {/* Compact Mobile Header */}
+        <header className="lg:hidden sticky top-0 z-30 safe-pt bg-[var(--bg-surface)]/95 backdrop-blur-sm border-b border-[var(--border-default)]">
+          <div className="h-13 px-4 flex items-center justify-between gap-2">
+            <Link to="/" className="flex items-center gap-2 min-w-0">
               <img
                 src="/icons/logo.png"
                 alt="Graveyard"
-                className="w-8 h-8 rounded-[9px] shrink-0"
+                className="w-6 h-6 rounded-[5px] shrink-0"
               />
-              <span className="text-[16px] font-semibold tracking-tight text-[var(--ink-primary)] truncate">
+              <span className="text-[15px] font-semibold tracking-[-0.02em] text-[var(--ink-primary)] truncate">
                 {settings.archiveTitle || "Graveyard"}
               </span>
             </Link>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setCommandOpen(true)}
-                className="w-10 h-10 flex items-center justify-center rounded-xl bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] active:scale-95 transition"
+                className="w-9 h-9 flex items-center justify-center rounded-[9px] border border-[#B0CAE2] bg-[#D0E2F2] text-[#252525] hover:bg-[#B8D2EA] active:scale-[0.96] transition-all cursor-pointer"
                 aria-label="Search"
               >
-                <IconSearch className="w-[18px] h-[18px]" />
+                <IconSearch className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => openQuickAdd("project")}
-                className="h-10 px-3.5 flex items-center gap-1.5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-[13px] font-medium hover:bg-[var(--accent-hover)] active:scale-95 transition"
+                className="nb-btn-lavender h-9 min-h-[36px] px-3 text-[13px]"
                 aria-label="Quick add"
               >
                 <IconPlus className="w-3.5 h-3.5" />
-                <span>Add</span>
+                <span>New</span>
               </button>
             </div>
           </div>
         </header>
 
-        {/* Subtle Mobile PWA Install Banner */}
         <InstallPrompt />
 
-        {/* Page Container (extra bottom padding on mobile for bottom navigation bar) */}
-        <main className="flex-1 w-full pb-[calc(82px+var(--safe-bottom))] lg:pb-10">
+        {/* Page Container */}
+        <main className="flex-1 w-full pb-[calc(76px+var(--safe-bottom))] lg:pb-12">
           {children}
         </main>
 
-        {/* Compact Mobile Bottom Navigation Bar */}
+        {/* Mobile Bottom Navigation */}
         <nav
           aria-label="Primary navigation"
-          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--bg-surface)]/95 backdrop-blur-sm border-t border-[var(--border-light)] safe-pb"
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#F5F3ED]/96 backdrop-blur-md border-t border-[var(--border-default)] safe-pb"
         >
-          <div className="grid grid-cols-5 h-[66px] max-w-lg mx-auto px-1">
+          <div className="grid grid-cols-5 h-[62px] max-w-lg mx-auto px-1">
             {BOTTOM_NAV.map((item) => {
               const Icon = item.icon;
+              const toneClass = getToneClass(item.tone);
               return (
                 <NavLink
                   key={item.to}
                   to={item.to}
                   end={item.end}
                   className={({ isActive }) =>
-                    `flex flex-col items-center justify-center gap-1 min-h-[44px] text-[11px] font-medium transition-colors ${
+                    `${toneClass} relative flex flex-col items-center justify-center gap-0.5 min-h-[44px] text-[10.5px] transition-colors ${
                       isActive
-                        ? "text-[var(--ink-primary)]"
-                        : "text-[var(--ink-faint)] active:text-[var(--ink-primary)]"
+                        ? "nb-bottom-nav-active"
+                        : "text-[var(--ink-secondary)] font-medium"
                     }`
                   }
                 >
                   {({ isActive }) => (
                     <>
                       <span
-                        className={`flex items-center justify-center w-12 h-7 rounded-full transition-colors ${
+                        className={`w-10 h-7 rounded-[9px] flex items-center justify-center transition-all duration-200 ${
                           isActive
-                            ? "nb-bottom-nav-pill text-[var(--pastel-lavender-ink)]"
-                            : ""
+                            ? "nb-bottom-nav-pill"
+                            : "bg-transparent hover:bg-[var(--tone-soft)]"
                         }`}
                       >
-                        <Icon className="w-[18px] h-[18px]" />
+                        <Icon className="w-[17px] h-[17px]" />
                       </span>
                       <span className="leading-none">{item.label}</span>
                     </>
@@ -461,21 +479,21 @@ export default function AppShell({ children }) {
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className={`flex flex-col items-center justify-center gap-1 min-h-[44px] text-[11px] font-medium transition-colors cursor-pointer ${
+              className={`${getToneClass(moreTone)} relative flex flex-col items-center justify-center gap-0.5 min-h-[44px] text-[10.5px] transition-colors cursor-pointer ${
                 isMoreActive || mobileOpen
-                  ? "text-[var(--ink-primary)]"
-                  : "text-[var(--ink-faint)] active:text-[var(--ink-primary)]"
+                  ? "nb-bottom-nav-active"
+                  : "text-[var(--ink-secondary)] font-medium"
               }`}
               aria-label="More sections"
             >
               <span
-                className={`flex items-center justify-center w-12 h-7 rounded-full transition-colors ${
+                className={`w-10 h-7 rounded-[9px] flex items-center justify-center transition-all duration-200 ${
                   isMoreActive || mobileOpen
-                    ? "nb-bottom-nav-pill text-[var(--pastel-lavender-ink)]"
-                    : ""
+                    ? "nb-bottom-nav-pill"
+                    : "bg-transparent hover:bg-[var(--tone-soft)]"
                 }`}
               >
-                <IconMenu className="w-[18px] h-[18px]" />
+                <IconMenu className="w-[17px] h-[17px]" />
               </span>
               <span className="leading-none">More</span>
             </button>
@@ -485,6 +503,7 @@ export default function AppShell({ children }) {
 
       <CommandPalette />
       <QuickAddModal />
+      <EditRecordModal />
       <RecordPeekDrawer />
       <ConfirmModal />
       <ToastContainer />

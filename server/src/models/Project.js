@@ -31,7 +31,12 @@ const projectSchema = new mongoose.Schema(
     limboState: { type: String, default: '' },
     year: { type: Number },
     startDate: { type: String, default: '' },
+    deadline: { type: String, default: '' },
     endDate: { type: String, default: '' },
+    progress: { type: Number, min: 0, max: 100, default: 0 },
+    goals: { type: String, default: '' },
+    notes: { type: String, default: '' },
+    abandonmentReason: { type: String, default: '' },
     coverImage: { type: String, default: '' },
     team: [
       {

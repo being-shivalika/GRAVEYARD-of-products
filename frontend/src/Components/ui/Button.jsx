@@ -1,15 +1,21 @@
-export default function Button({ children, onClick, className = "", variant = "primary", href = null }) {
-  const baseStyle = "font-mono text-sm uppercase tracking-wider px-4 py-2 border-2 transition-colors cursor-pointer inline-flex items-center justify-center gap-2";
-  
+export default function Button({ children, onClick, className = '', variant = 'primary', href = null, type = 'button' }) {
   const variants = {
-    primary: "border-slate-500 text-slate-200 hover:bg-slate-800 hover:border-slate-300",
-    success: "border-green-600 text-green-400 hover:bg-green-900/30 hover:border-green-400",
-    warning: "border-yellow-600 text-yellow-400 hover:bg-yellow-900/30 hover:border-yellow-400",
-    info: "border-blue-600 text-blue-400 hover:bg-blue-900/30 hover:border-blue-400",
-    ghost: ""
+    primary: 'nb-btn-lavender',
+    lavender: 'nb-btn-lavender',
+    sage: 'nb-btn-sage',
+    butter: 'nb-btn-butter',
+    save: 'nb-btn-butter',
+    rose: 'nb-btn-rose',
+    blue: 'nb-btn-blue',
+    search: 'nb-btn-blue',
+    secondary: 'nb-btn-secondary',
+    tertiary: 'nb-btn-tertiary',
+    ghost: 'nb-btn-ghost',
+    accent: 'nb-btn-lavender',
+    danger: 'nb-btn-danger',
   };
 
-  const finalClass = `${baseStyle} ${variants[variant] || variants.primary} ${className}`;
+  const finalClass = `${variants[variant] || variants.primary} ${className}`;
 
   if (href) {
     return (
@@ -20,7 +26,7 @@ export default function Button({ children, onClick, className = "", variant = "p
   }
 
   return (
-    <button onClick={onClick} className={finalClass}>
+    <button type={type} onClick={onClick} className={finalClass}>
       {children}
     </button>
   );

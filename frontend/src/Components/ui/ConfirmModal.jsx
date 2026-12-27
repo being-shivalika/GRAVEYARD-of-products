@@ -1,36 +1,41 @@
 import { useArchive } from '../../data/archiveStore';
+import { IconCheck, IconTrash } from './Icons';
 
 export default function ConfirmModal() {
   const { confirmState } = useArchive();
   if (!confirmState) return null;
 
+  const isDanger = confirmState.tone === 'danger';
+
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-[#252525]/25 backdrop-blur-[2px] animate-fade-in"
+      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-[#252525]/28 backdrop-blur-[1px] animate-fade-in"
       onMouseDown={(e) => { if (e.target === e.currentTarget) confirmState.resolve(false); }}
     >
-      <div className="w-full max-w-sm bg-[var(--bg-surface)] rounded-[22px] shadow-[0_18px_48px_rgba(37,37,37,0.16)] p-6 space-y-5">
-        <div className="space-y-1.5">
-          <h3 className="text-[17px] font-semibold text-[var(--ink-primary)] tracking-[-0.015em]">
-            {confirmState.title}
-          </h3>
-          <p className="text-[14px] text-[var(--ink-secondary)] leading-relaxed">
-            {confirmState.message}
-          </p>
+      <div className={`${isDanger ? 'tone-rose' : 'tone-butter'} w-full max-w-sm bg-[var(--bg-surface)] rounded-[14px] border border-[var(--border-default)] shadow-[var(--shadow-popover)] p-5 space-y-4`}>
+        <div className="flex items-start gap-3">
+          <span className="nb-icon-chip w-9 h-9 rounded-[9px] mt-0.5">
+            {isDanger ? <IconTrash className="w-4 h-4" /> : <IconCheck className="w-4 h-4" />}
+          </span>
+          <div className="space-y-1 min-w-0">
+            <h3 className="text-[16px] font-semibold text-[var(--ink-primary)] tracking-[-0.015em]">
+              {confirmState.title}
+            </h3>
+            <p className="text-[13.5px] text-[var(--ink-muted)] leading-relaxed">
+              {confirmState.message}
+            </p>
+          </div>
         </div>
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex items-center justify-end gap-2 pt-1">
           <button type="button" onClick={() => confirmState.resolve(false)} className="nb-btn-secondary">
             Cancel
           </button>
           <button
             type="button"
             onClick={() => confirmState.resolve(true)}
-            className={
-              confirmState.tone === 'danger'
-                ? 'nb-btn-primary bg-[#6b3b45] hover:bg-[#572f37]'
-                : 'nb-btn-primary'
-            }
+            className={isDanger ? 'nb-btn-danger' : 'nb-btn-butter'}
           >
+            {isDanger ? <IconTrash className="w-3.5 h-3.5" /> : <IconCheck className="w-3.5 h-3.5" />}
             {confirmState.confirmLabel}
           </button>
         </div>

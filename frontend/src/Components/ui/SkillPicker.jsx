@@ -72,14 +72,16 @@ export default function SkillPicker({
             <IconSearch className="w-3.5 h-3.5 text-[#9a9a92] absolute left-2.5 top-1/2 -translate-y-1/2" />
             <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Filter skills..." className="nb-input pl-8 py-1 text-xs" />
           </div>
-          <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+          <div className="flex gap-1 overflow-x-auto pb-0.5">
             {['All', ...skillCategories].map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setActiveCat(cat)}
-                className={`px-3 py-1 rounded-full text-[12px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                  activeCat === cat ? 'bg-[#252525] text-white' : 'bg-[#f4f2ec] text-[#777570] hover:text-[#252525]'
+                className={`px-2.5 py-1 rounded-[7px] text-[12px] whitespace-nowrap transition-colors duration-200 cursor-pointer border ${
+                  activeCat === cat
+                    ? 'bg-[#F2E4AE] border-[#DECB86] text-[#252525] font-semibold'
+                    : 'bg-[var(--bg-surface)] border-[var(--border-default)] text-[var(--ink-secondary)] hover:bg-[#F9F3DE] hover:text-[var(--ink-primary)]'
                 }`}
               >
                 {cat}
@@ -97,10 +99,10 @@ export default function SkillPicker({
               key={skill._id}
               type="button"
               onClick={() => toggleSkill(skill)}
-              className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[12.5px] transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[7px] text-[12.5px] transition-colors duration-200 cursor-pointer border ${
                 isSelected
-                  ? 'bg-[#252525] text-white font-medium'
-                  : 'bg-[#f4f2ec] text-[#55534e] hover:bg-[#eee7f7] hover:text-[#4a3f5c]'
+                  ? 'bg-[#DCCCF2] border-[#C5AEE5] text-[#252525] font-medium'
+                  : 'bg-[var(--bg-surface)] border-[var(--border-default)] text-[var(--ink-secondary)] hover:bg-[#F0EAF9] hover:border-[#C5AEE5] hover:text-[var(--ink-primary)]'
               }`}
             >
               {isSelected && <IconCheck className="w-3 h-3" />}
@@ -109,17 +111,17 @@ export default function SkillPicker({
           );
         })}
 
-        <button
-          type="button"
-          onClick={() => setAdding((v) => !v)}
-          className="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-dashed border-[#c8c4b9] text-[12.5px] text-[#777570] hover:text-[#252525] hover:border-[#252525] cursor-pointer"
-        >
-          <IconPlus className="w-3 h-3" /> Add Skill
-        </button>
+          <button
+            type="button"
+            onClick={() => setAdding((v) => !v)}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[7px] border border-dashed border-[#DECB86] bg-[#F9F3DE]/60 text-[12.5px] font-medium text-[#4D401E] hover:bg-[#F2E4AE] hover:text-[#252525] cursor-pointer transition-colors"
+          >
+            <IconPlus className="w-3 h-3" /> Add Skill
+          </button>
       </div>
 
       {adding && (
-        <div className="p-3.5 rounded-[16px] bg-[#f4f2ec] flex flex-wrap gap-2 items-end animate-fade-in">
+        <div className="p-3 rounded-[8px] bg-[var(--bg-surface-alt)] border border-[var(--border-default)] flex flex-wrap gap-2 items-end animate-fade-in">
           <div className="flex-1 min-w-[140px]">
             <label className="nb-label">Skill Name</label>
             <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') handleCreateSkill(e); }} placeholder="e.g., Rust" className="nb-input py-1 text-xs" autoFocus />
@@ -137,7 +139,7 @@ export default function SkillPicker({
               {PROFICIENCY_LEVELS.map((p) => <option key={p} value={p}>{p}</option>)}
             </select>
           </div>
-          <button type="button" onClick={handleCreateSkill} className="nb-btn-primary h-9">Add</button>
+          <button type="button" onClick={handleCreateSkill} className="nb-btn-butter h-9">Add</button>
           <button type="button" onClick={() => setAdding(false)} className="nb-btn-ghost h-9 px-2"><IconX className="w-3.5 h-3.5" /></button>
         </div>
       )}

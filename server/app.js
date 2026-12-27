@@ -935,6 +935,7 @@ function createApp(options = {}) {
         }
 
         const prevStatus = existing.status;
+        const prevName = existing[nameField];
         const patch = stripOwnershipAndMeta(req.body);
 
         if (entityType === 'job') {
@@ -954,9 +955,38 @@ function createApp(options = {}) {
           patch.nameLower = patch.name.trim().toLowerCase();
         }
 
-        Object.assign(existing, patch);
+        // Safely merge nested objects so partial edits preserve unchanged fields
+        const NESTED_MERGE_KEYS = ['docs', 'prep', 'prepSections'];
+        for (const [key, val] of Object.entries(patch)) {
+          if (
+            NESTED_MERGE_KEYS.includes(key) &&
+            val &&
+            typeof val === 'object' &&
+            !Array.isArray(val)
+          ) {
+            const currentVal = existing.get(key);
+            const baseObj =
+              currentVal && typeof currentVal.toObject === 'function'
+                ? currentVal.toObject({ flattenMaps: true })
+                : currentVal && typeof currentVal === 'object'
+                ? { ...currentVal }
+                : {};
+            existing.set(key, { ...baseObj, ...val });
+            if (key === 'prepSections') existing.markModified('prepSections');
+          } else {
+            existing.set(key, val);
+          }
+        }
         existing.userId = req.user._id; // enforce ownership immutability
         await existing.save();
+
+        // Propagate renamed company name to linked job applications owned by the same user
+        if (entityType === 'company' && existing.name && existing.name !== prevName) {
+          await Job.updateMany(
+            { userId: req.user._id, companyId: existing._id },
+            { $set: { company: existing.name } }
+          );
+        }
 
         const displayName = existing[nameField] || existing.name || existing.title || label;
         const statusChanged = patch.status && patch.status !== prevStatus;

@@ -70,6 +70,7 @@ export function ArchiveProvider({ children }) {
   const [confirmState, setConfirmState] = useState(null);
   const [commandOpen, setCommandOpen] = useState(false);
   const [quickAddState, setQuickAddState] = useState({ open: false, type: 'project' });
+  const [editRecordState, setEditRecordState] = useState({ open: false, type: null, id: null, record: null });
   const [peekRecord, setPeekRecord] = useState(null);
 
   // Short-lived access token strictly in memory (HttpOnly cookie handles persistence)
@@ -106,6 +107,19 @@ export function ArchiveProvider({ children }) {
 
   const openQuickAdd = useCallback((type = 'project') => setQuickAddState({ open: true, type }), []);
   const closeQuickAdd = useCallback(() => setQuickAddState((p) => ({ ...p, open: false })), []);
+
+  const openEdit = useCallback((type, recordOrId) => {
+    const isObj = recordOrId && typeof recordOrId === 'object';
+    setEditRecordState({
+      open: true,
+      type,
+      id: isObj ? recordOrId._id : recordOrId,
+      record: isObj ? recordOrId : null,
+    });
+  }, []);
+  const closeEdit = useCallback(() => {
+    setEditRecordState({ open: false, type: null, id: null, record: null });
+  }, []);
 
   const saveViewPref = useCallback(
     (section, view) => {
@@ -187,6 +201,7 @@ export function ArchiveProvider({ children }) {
     setSettings(DEFAULT_SETTINGS);
     setViewPrefs(DEFAULT_VIEW_PREFS);
     setPeekRecord(null);
+    setEditRecordState({ open: false, type: null, id: null, record: null });
     setCommandOpen(false);
     clearServiceWorkerCaches();
   }, [setAccessToken]);
@@ -532,10 +547,17 @@ export function ArchiveProvider({ children }) {
     async (collection, id, patch, label) => {
       try {
         const updated = await apiRequest(`/api/${collection}/${encodeURIComponent(id)}`, 'PATCH', patch);
-        setData((prev) => ({
-          ...prev,
-          [collection]: prev[collection].map((item) => (item._id === id ? updated : item)),
-        }));
+        setData((prev) => {
+          const nextCollection = prev[collection].map((item) => (item._id === id ? updated : item));
+          const next = { ...prev, [collection]: nextCollection };
+          // Keep linked job company names in sync immediately in the UI
+          if (collection === 'companies' && updated?.name) {
+            next.jobs = prev.jobs.map((j) =>
+              j.companyId === id ? { ...j, company: updated.name } : j
+            );
+          }
+          return next;
+        });
         apiRequest('/api/activities', 'GET')
           .then((acts) => setData((prev) => ({ ...prev, activities: acts })))
           .catch(() => {});
@@ -733,6 +755,9 @@ export function ArchiveProvider({ children }) {
     quickAddState,
     openQuickAdd,
     closeQuickAdd,
+    editRecordState,
+    openEdit,
+    closeEdit,
     peekRecord,
     setPeekRecord,
     pushToast,

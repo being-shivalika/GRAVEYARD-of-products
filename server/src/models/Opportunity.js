@@ -23,6 +23,8 @@ const opportunitySchema = new mongoose.Schema(
     workMode: { type: String, enum: ['Remote', 'In-person', 'Hybrid'], default: 'Remote' },
     openingDate: { type: String, default: '' },
     deadline: { type: String, default: '' },
+    importantDates: { type: String, default: '' },
+    notes: { type: String, default: '' },
     commitment: { type: String, default: '' },
     reward: { type: String, default: '' },
     status: { type: String, default: 'Discovered' },

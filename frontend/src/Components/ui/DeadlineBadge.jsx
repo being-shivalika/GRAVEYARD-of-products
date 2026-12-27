@@ -5,29 +5,26 @@ export default function DeadlineBadge({ date, compact = false }) {
   const days = daysUntil(date);
   if (days === null) return null;
 
-  let tone = 'text-[#5a5853] bg-[#f4f2ec]';
+  let tone = 'text-[#4D401E] bg-[#F9F3DE] border-[#DECB86]';
   let text = `${days}d left`;
 
   if (days < 0) {
-    tone = 'text-[#6b3b45] bg-[#f2e4e7]';
+    tone = 'text-[#562C37] bg-[#EBCFD7] border-[#DAB4C0]';
     text = `${Math.abs(days)}d overdue`;
   } else if (days === 0) {
-    tone = 'text-[#664830] bg-[#f5e8dd]';
+    tone = 'text-[#562C37] bg-[#EBCFD7] border-[#DAB4C0]';
     text = 'Due today';
-  } else if (days <= 5) {
-    tone = 'text-[#5f5230] bg-[#f6efd9]';
-    text = `${days}d left`;
   } else if (days <= 14) {
-    tone = 'text-[#5f5230] bg-[#f6efd9]/80';
+    tone = 'text-[#252525] bg-[#F2E4AE] border-[#DECB86]';
     text = `${days}d left`;
   }
 
   return (
     <span
       title={formatDate(date)}
-      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap ${tone}`}
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] border text-[11.5px] font-medium whitespace-nowrap tabular-nums ${tone}`}
     >
-      <IconClock className="w-3 h-3 opacity-80" />
+      <IconClock className="w-3 h-3 opacity-85" />
       {compact ? text : `${text} · ${formatDate(date)}`}
     </span>
   );

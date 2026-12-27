@@ -16,12 +16,12 @@ import NotebookEditor from '../Components/ui/NotebookEditor';
 import CollapsibleSection from '../Components/ui/CollapsibleSection';
 import SkillPicker from '../Components/ui/SkillPicker';
 import DeadlineBadge from '../Components/ui/DeadlineBadge';
-import { IconArrowLeft, IconExternal, IconPlus, IconTrash } from '../Components/ui/Icons';
+import { IconArrowLeft, IconExternal, IconPlus, IconTrash, IconEdit } from '../Components/ui/Icons';
 
 export default function JobDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { jobs, companies, projects, skills, updateJob, deleteJob, confirm, pushToast } = useArchive();
+  const { jobs, companies, projects, skills, updateJob, deleteJob, openEdit, confirm, pushToast } = useArchive();
 
   const [actDate, setActDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [actType, setActType] = useState('Interview');
@@ -126,8 +126,11 @@ export default function JobDetail() {
           <span className="text-[#252525] font-medium truncate max-w-[200px]">{job.company}</span>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
+          <button type="button" onClick={() => openEdit('job', job)} className="nb-btn-butter">
+            <IconEdit className="w-3.5 h-3.5" /> Edit
+          </button>
           {job.postingUrl && (
-            <a href={job.postingUrl} target="_blank" rel="noopener noreferrer" className="nb-btn-secondary">
+            <a href={job.postingUrl} target="_blank" rel="noopener noreferrer" className="nb-btn-blue">
               Posting <IconExternal className="w-3 h-3" />
             </a>
           )}
@@ -138,7 +141,7 @@ export default function JobDetail() {
       </div>
 
       {/* Notion-style Header & Complete Properties */}
-      <header className="space-y-4">
+      <header key={`${job._id}-${job.updatedAt || ''}`} className="space-y-4">
         <div className="flex flex-wrap items-center gap-2 text-[13px]">
           {linkedCompany ? (
             <Link to={`/companies/${linkedCompany._id}`} className="font-semibold text-[#354c61] bg-[#e6eff7] px-2.5 py-0.5 rounded-full hover:underline">
@@ -221,13 +224,13 @@ export default function JobDetail() {
         <SkillPicker label="Required Skills (auto-classified against your Skill Toolbox)" selected={requiredSkills} onChange={handleRequiredSkills} />
         {requiredSkills.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px]">
-            <div className="p-4 rounded-[16px] bg-[#e7efe4]">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#3d5238] mb-1">Matching Skills ({matchingSkills.length})</div>
-              <div className="text-[#252525]">{matchingSkills.length ? matchingSkills.join(', ') : 'None yet'}</div>
+            <div className="p-4 rounded-[8px] bg-[var(--accent-sage-tint)] border border-[var(--accent-sage-border)]">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-sage-ink)] mb-1">Matching Skills ({matchingSkills.length})</div>
+              <div className="text-[var(--ink-primary)]">{matchingSkills.length ? matchingSkills.join(', ') : 'None yet'}</div>
             </div>
-            <div className="p-4 rounded-[16px] bg-[#f2e4e7]">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6b3b45] mb-1">Missing Skills ({missingSkills.length})</div>
-              <div className="text-[#252525]">{missingSkills.length ? missingSkills.join(', ') : 'Zero gaps!'}</div>
+            <div className="p-4 rounded-[8px] bg-[var(--accent-rose-tint)] border border-[var(--accent-rose-border)]">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-rose-ink)] mb-1">Missing Skills ({missingSkills.length})</div>
+              <div className="text-[var(--ink-primary)]">{missingSkills.length ? missingSkills.join(', ') : 'Zero gaps!'}</div>
             </div>
           </div>
         )}
@@ -245,7 +248,7 @@ export default function JobDetail() {
                   key={p._id}
                   type="button"
                   onClick={() => toggleProject(p._id)}
-                  className={`px-3 py-1.5 rounded-full text-[12.5px] font-medium transition-colors cursor-pointer ${active ? 'bg-[#252525] text-white' : 'bg-[#f4f2ec] text-[#55534e] hover:bg-[#eee7f7] hover:text-[#4a3f5c]'}`}
+                  className={`px-2.5 py-1 rounded-[6px] border text-[12.5px] font-medium transition-colors cursor-pointer ${active ? 'bg-[var(--accent-periwinkle-tint)] border-[var(--accent-periwinkle-border)] text-[var(--accent-periwinkle-ink)]' : 'bg-[var(--bg-surface)] border-[var(--border-default)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'}`}
                 >
                   {p.name}
                 </button>
@@ -270,9 +273,10 @@ export default function JobDetail() {
                 key={sec.key}
                 number={sec.number}
                 title={sec.label}
+                tone="blue"
                 subtitle={val ? val.slice(0, 75) + (val.length > 75 ? '…' : '') : sec.hint}
                 defaultOpen={Boolean(val) && Number(sec.number) <= 3}
-                badge={val ? <span className="w-2 h-2 rounded-full bg-[#73996b]" title="Filled" /> : null}
+                badge={val ? <span className="w-2 h-2 rounded-full bg-[var(--pastel-sage-dot)]" title="Filled" /> : null}
               >
                 <NotebookEditor
                   value={val}
@@ -295,7 +299,7 @@ export default function JobDetail() {
           </select>
           <input type="text" value={actTitle} onChange={(e) => setActTitle(e.target.value)} placeholder="Round or update..." className="nb-input sm:col-span-3 h-9 text-xs" />
           <input type="text" value={actNotes} onChange={(e) => setActNotes(e.target.value)} placeholder="Notes / feedback..." className="nb-input sm:col-span-3 h-9 text-xs" />
-          <button type="submit" className="nb-btn-primary sm:col-span-2 h-9"><IconPlus className="w-3.5 h-3.5" /> Log</button>
+          <button type="submit" className="nb-btn-blue sm:col-span-2 h-9"><IconPlus className="w-3.5 h-3.5" /> Log</button>
         </form>
         {(job.activities || []).length > 0 && (
           <div className="border-l-2 border-[#e6eff7] pl-4 space-y-3.5">

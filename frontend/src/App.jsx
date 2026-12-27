@@ -37,7 +37,7 @@ function NetworkErrorState({ message, onRetry }) {
         <p className="text-[13.5px] text-[#777570] leading-relaxed">
           {message || 'Cannot reach the server right now. Your session is safe — please retry.'}
         </p>
-        <button type="button" onClick={onRetry} className="nb-btn-primary w-full min-h-[44px]">
+        <button type="button" onClick={onRetry} className="nb-btn-butter w-full min-h-[44px]">
           Retry connection
         </button>
       </div>

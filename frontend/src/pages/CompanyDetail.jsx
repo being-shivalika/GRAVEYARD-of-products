@@ -6,12 +6,12 @@ import NotebookEditor from '../Components/ui/NotebookEditor';
 import CollapsibleSection from '../Components/ui/CollapsibleSection';
 import StatusBadge from '../Components/ui/StatusBadge';
 import DeadlineBadge from '../Components/ui/DeadlineBadge';
-import { IconArrowLeft, IconExternal, IconPlus, IconTrash, IconStar } from '../Components/ui/Icons';
+import { IconArrowLeft, IconExternal, IconPlus, IconTrash, IconStar, IconEdit } from '../Components/ui/Icons';
 
 export default function CompanyDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { companies, jobs, updateCompany, deleteCompany, openQuickAdd, confirm, pushToast } = useArchive();
+  const { companies, jobs, updateCompany, deleteCompany, openQuickAdd, openEdit, confirm, pushToast } = useArchive();
   const [roleDraft, setRoleDraft] = useState('');
 
   const company = useMemo(
@@ -65,10 +65,13 @@ export default function CompanyDetail() {
           <span className="text-[#252525] font-medium truncate">{company.name}</span>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
+          <button type="button" onClick={() => openEdit('company', company)} className="nb-btn-butter">
+            <IconEdit className="w-3.5 h-3.5" /> Edit
+          </button>
           <button
             type="button"
             onClick={() => openQuickAdd('job')}
-            className="nb-btn-primary"
+            className="nb-btn-blue"
           >
             <IconPlus className="w-3.5 h-3.5" /> Add Application
           </button>
@@ -79,13 +82,13 @@ export default function CompanyDetail() {
       </div>
 
       {/* Header + Inline Editable Title & Description */}
-      <header className="space-y-4">
+      <header key={`${company._id}-${company.updatedAt || ''}`} className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => { saveField('dreamCompany', !company.dreamCompany); pushToast(company.dreamCompany ? 'Removed from Dream Companies' : 'Marked as Dream Company', 'info'); }}
-            className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[12px] font-medium transition-colors cursor-pointer ${
-              company.dreamCompany ? 'bg-[#f6efd9] text-[#5f5230]' : 'bg-[#f4f2ec] text-[#777570] hover:text-[#252525]'
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] border text-[12px] font-medium transition-colors cursor-pointer ${
+              company.dreamCompany ? 'bg-[var(--accent-orange-tint)] border-[var(--accent-orange-border)] text-[var(--accent-orange-ink)]' : 'bg-[var(--bg-surface)] border-[var(--border-default)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
             }`}
           >
             <IconStar className="w-3 h-3" /> Dream Company
@@ -93,21 +96,21 @@ export default function CompanyDetail() {
           <button
             type="button"
             onClick={() => saveField('eligibleNow', !company.eligibleNow)}
-            className={`px-3 py-1 rounded-full text-[12px] font-medium transition-colors cursor-pointer ${company.eligibleNow ? 'bg-[#e6eff7] text-[#354c61]' : 'bg-[#f4f2ec] text-[#777570] hover:text-[#252525]'}`}
+            className={`px-2.5 py-1 rounded-[6px] border text-[12px] font-medium transition-colors cursor-pointer ${company.eligibleNow ? 'bg-[var(--accent-periwinkle-tint)] border-[var(--accent-periwinkle-border)] text-[var(--accent-periwinkle-ink)]' : 'bg-[var(--bg-surface)] border-[var(--border-default)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'}`}
           >
             Eligible Now
           </button>
           <button
             type="button"
             onClick={() => saveField('watchlist2027', !company.watchlist2027)}
-            className={`px-3 py-1 rounded-full text-[12px] font-medium transition-colors cursor-pointer ${company.watchlist2027 ? 'bg-[#f5e8dd] text-[#664830]' : 'bg-[#f4f2ec] text-[#777570] hover:text-[#252525]'}`}
+            className={`px-2.5 py-1 rounded-[6px] border text-[12px] font-medium transition-colors cursor-pointer ${company.watchlist2027 ? 'bg-[var(--accent-orange-tint)] border-[var(--accent-orange-border)] text-[var(--accent-orange-ink)]' : 'bg-[var(--bg-surface)] border-[var(--border-default)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'}`}
           >
             2027 Watchlist
           </button>
           <button
             type="button"
             onClick={() => saveField('remoteIndia', !company.remoteIndia)}
-            className={`px-3 py-1 rounded-full text-[12px] font-medium transition-colors cursor-pointer ${company.remoteIndia ? 'bg-[#e7efe4] text-[#3d5238]' : 'bg-[#f4f2ec] text-[#777570] hover:text-[#252525]'}`}
+            className={`px-2.5 py-1 rounded-[6px] border text-[12px] font-medium transition-colors cursor-pointer ${company.remoteIndia ? 'bg-[var(--accent-sage-tint)] border-[var(--accent-sage-border)] text-[var(--accent-sage-ink)]' : 'bg-[var(--bg-surface)] border-[var(--border-default)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'}`}
           >
             Remote India
           </button>

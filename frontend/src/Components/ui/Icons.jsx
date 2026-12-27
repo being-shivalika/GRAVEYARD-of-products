@@ -1,11 +1,11 @@
-// Minimal, cohesive monochrome SVG icon set with subtle gothic character
+// Crisp, minimal icon set with consistent stroke weight
 
 const iconProps = (className = 'w-4 h-4') => ({
   className,
   viewBox: '0 0 24 24',
   fill: 'none',
   stroke: 'currentColor',
-  strokeWidth: 1.7,
+  strokeWidth: 1.8,
   strokeLinecap: 'round',
   strokeLinejoin: 'round',
 });

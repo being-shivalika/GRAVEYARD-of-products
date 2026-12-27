@@ -116,7 +116,9 @@ export default function NotebookEditor({
 
         <div className="flex items-center justify-end gap-2">
           <button type="button" onClick={() => setMode('preview')} className="nb-btn-ghost">Cancel</button>
-          <button type="button" onClick={commitSave} className="nb-btn-primary">Save</button>
+          <button type="button" onClick={commitSave} className="nb-btn-butter">
+            <IconCheck className="w-3.5 h-3.5" /> Save
+          </button>
         </div>
       </div>
     );
@@ -196,8 +198,8 @@ export default function NotebookEditor({
                 onClick={() => toggleChecklistLine(b.idx)}
                 className="flex items-start gap-2 w-full text-left py-0.5 cursor-pointer hover:bg-[#f4f2ec]/70 rounded-[8px] px-1.5 -mx-1.5"
               >
-                <span className={`mt-0.5 w-4 h-4 rounded-[5px] border flex items-center justify-center shrink-0 ${
-                  done ? 'bg-[#252525] border-[#252525] text-white' : 'border-[#c8c4b9] bg-white'
+                <span className={`mt-0.5 w-4 h-4 rounded-[5px] border flex items-center justify-center shrink-0 transition-colors ${
+                  done ? 'bg-[#D3E5D0] border-[#658E5D] text-[#252525]' : 'border-[var(--border-strong)] bg-white'
                 }`}>
                   {done && <IconCheck className="w-2.5 h-2.5" />}
                 </span>

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import { useArchive } from '../data/archiveStore';
 import { relativeTime } from '../types/constants';
 import PageHeader from '../Components/ui/PageHeader';
-import { IconDownload, IconUpload, IconPlus, IconLogOut, IconTrash, IconSettings } from '../Components/ui/Icons';
+import { IconDownload, IconUpload, IconPlus, IconLogOut, IconTrash, IconSettings, IconCheck } from '../Components/ui/Icons';
 
 function formatDeviceLabel(ua = '') {
   const s = String(ua);
@@ -91,6 +91,7 @@ export default function Settings() {
         ? 'This will end your current session and return you to the sign-in screen.'
         : `Signs out ${formatDeviceLabel(s.userAgent)}. Other devices stay signed in.`,
       confirmLabel: s.current ? 'Sign out' : 'Revoke',
+      tone: 'danger',
     });
     if (!ok) return;
     await revokeSession(s._id, s.current);
@@ -161,20 +162,25 @@ export default function Settings() {
     : 0;
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-5 pb-6 sm:py-7 space-y-5">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 space-y-6">
       <PageHeader
         icon={IconSettings}
         title="Settings"
-        countTone="lavender"
+        countTone="butter"
         subtitle="Account, active devices, workspace preferences, and backups"
       />
 
       {/* Account Profile */}
       <section className="ed-card p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-[#1c1c1a]">Account</h2>
-            <p className="text-xs text-[#787870] truncate">{user?.email}</p>
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border-light)]">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="tone-lavender nb-icon-chip w-9 h-9 rounded-[9px]">
+              <IconCheck className="w-4 h-4" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">Account</h2>
+              <p className="text-[12.5px] text-[var(--ink-muted)] truncate">{user?.email}</p>
+            </div>
           </div>
           <button
             type="button"
@@ -182,7 +188,7 @@ export default function Settings() {
               await logout();
               navigate('/login');
             }}
-            className="nb-btn-secondary"
+            className="nb-btn-rose"
           >
             <IconLogOut className="w-3.5 h-3.5" /> Sign out
           </button>
@@ -200,19 +206,19 @@ export default function Settings() {
           <button
             type="button"
             onClick={() => updateProfile({ name: displayName }).catch((err) => pushToast(err.message, 'error'))}
-            className="nb-btn-primary sm:h-9"
+            className="nb-btn-butter sm:h-[36px]"
           >
-            Save
+            <IconCheck className="w-3.5 h-3.5" /> Save Changes
           </button>
         </div>
       </section>
 
-      {/* Active Device Sessions (Real MongoDB-backed session management) */}
+      {/* Active Sessions */}
       <section className="ed-card p-5 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-[#1c1c1a]">Active Sessions</h2>
-            <p className="text-xs text-[#787870]">
+            <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">Active Sessions</h2>
+            <p className="text-[12.5px] text-[var(--ink-muted)]">
               Secured with rotating HttpOnly cookies · {isStandalone ? 'Running as installed app' : 'Running in browser'}
             </p>
           </div>
@@ -222,35 +228,35 @@ export default function Settings() {
         </div>
 
         {sessionsLoading ? (
-          <p className="text-xs text-[#84847c] py-2">Loading sessions...</p>
+          <p className="text-[12.5px] text-[var(--ink-muted)] py-2">Loading sessions...</p>
         ) : sessions.length === 0 ? (
-          <p className="text-xs text-[#84847c] py-2">No active sessions found.</p>
+          <p className="text-[12.5px] text-[var(--ink-muted)] py-2">No active sessions found.</p>
         ) : (
-          <div className="divide-y divide-[#f0f0ec] border-t border-[#f0f0ec]">
+          <div className="divide-y divide-[var(--border-light)] border-t border-[var(--border-light)]">
             {sessions.map((s) => (
               <div key={s._id} className="py-3 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-[#1c1c1a]">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[13px] font-medium text-[var(--ink-primary)]">
                     <span>{formatDeviceLabel(s.userAgent)}</span>
                     {s.current && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-[#f0fdf4] border border-[#bbf7d0] text-[10px] text-[#166534]">
+                      <span className="px-1.5 py-0.5 rounded-[4px] bg-[var(--accent-sage-tint)] border border-[var(--accent-sage-border)] text-[10.5px] font-medium text-[var(--accent-sage-ink)]">
                         This device
                       </span>
                     )}
                     {s.rememberMe && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-[#f4f4f1] border border-[#e3e3de] text-[10px] text-[#52524c]">
+                      <span className="px-1.5 py-0.5 rounded-[4px] bg-[var(--bg-surface-alt)] border border-[var(--border-default)] text-[10.5px] text-[var(--ink-secondary)]">
                         Persistent
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] text-[#84847c] mt-0.5">
+                  <div className="text-[11.5px] text-[var(--ink-muted)] mt-0.5">
                     Last active {relativeTime(s.lastActiveAt)}
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleRevokeSession(s)}
-                  className="nb-btn-ghost text-[#9f2d3f] hover:bg-[#fff1f2] shrink-0"
+                  className="nb-btn-danger h-8 min-h-[30px] px-2.5 text-[12px] shrink-0"
                 >
                   <IconTrash className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">{s.current ? 'Sign out' : 'Revoke'}</span>
@@ -263,7 +269,7 @@ export default function Settings() {
 
       {/* Workspace Preferences */}
       <section className="ed-card p-5 space-y-4">
-        <h2 className="text-sm font-semibold text-[#1c1c1a]">Workspace</h2>
+        <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">Workspace</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="nb-label">Workspace Title</label>
@@ -290,50 +296,50 @@ export default function Settings() {
       <section className="ed-card p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-[#1c1c1a]">Personal Data Backup &amp; Restore</h2>
-            <p className="text-xs text-[#787870] mt-0.5">
+            <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">Personal Data Backup &amp; Restore</h2>
+            <p className="text-[12.5px] text-[var(--ink-muted)] mt-0.5">
               {companies.length} companies · {projects.length} projects · {jobs.length} applications · {opportunities.length} opportunities · {skills.length} skills · {learningLogs.length} logs
             </p>
           </div>
           <span
-            className={`px-2.5 py-0.5 rounded-full border font-mono text-[10px] ${
+            className={`px-2 py-0.5 rounded-[5px] border font-mono text-[11px] font-medium ${
               storageMode === 'mongodb'
-                ? 'border-[#bbf7d0] bg-[#f0fdf4] text-[#166534]'
-                : 'border-[#fde68a] bg-[#fffbeb] text-[#92400e]'
+                ? 'border-[var(--accent-sage-border)] bg-[var(--accent-sage-tint)] text-[var(--accent-sage-ink)]'
+                : 'border-[var(--accent-orange-border)] bg-[var(--accent-orange-tint)] text-[var(--accent-orange-ink)]'
             }`}
           >
             {storageMode === 'mongodb' ? 'MongoDB Synced' : 'Offline'}
           </span>
         </div>
 
-        <p className="text-[11px] text-[#787870] leading-relaxed">
-          Exports include only your own private records and preserve internal links. Imports validate schemas, skip duplicates, and reassign ownership strictly to your account.
+        <p className="text-[12.5px] text-[var(--ink-muted)] leading-relaxed">
+          Exports include only your private records and preserve internal links. Imports validate schemas, skip duplicates, and assign ownership strictly to your account.
         </p>
 
         <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 pt-1">
-          <button type="button" onClick={exportArchive} className="nb-btn-secondary">
+          <button type="button" onClick={exportArchive} className="nb-btn-blue">
             <IconDownload className="w-3.5 h-3.5" /> Export Backup JSON
           </button>
           <button
             type="button"
             disabled={importing}
             onClick={() => fileRef.current?.click()}
-            className="nb-btn-secondary"
+            className="nb-btn-lavender"
           >
             <IconUpload className="w-3.5 h-3.5" /> {importing ? 'Importing...' : 'Import Backup JSON'}
           </button>
           <input ref={fileRef} type="file" accept="application/json,.json" onChange={handleImport} className="hidden" />
-          <button type="button" onClick={handleLoadSample} className="nb-btn-secondary sm:ml-auto">
+          <button type="button" onClick={handleLoadSample} className="nb-btn-sage sm:ml-auto">
             <IconPlus className="w-3.5 h-3.5" /> Load Sample Template
           </button>
         </div>
 
         {importReport && (
           <div
-            className={`p-3 rounded-lg border text-xs space-y-1.5 ${
+            className={`p-3 rounded-[7px] border text-xs space-y-1.5 ${
               importReport.ok
-                ? 'border-[#bbf7d0] bg-[#f0fdf4] text-[#166534]'
-                : 'border-[#f2cfd4] bg-[#fff5f6] text-[#9f2d3f]'
+                ? 'border-[var(--accent-sage-border)] bg-[var(--accent-sage-tint)] text-[var(--accent-sage-ink)]'
+                : 'border-[var(--danger-border)] bg-[var(--danger-bg)] text-[var(--danger-ink)]'
             }`}
           >
             <div className="font-medium">{importReport.message}</div>

@@ -1,19 +1,20 @@
-export default function Badge({ children, status }) {
+import { getStatusStyle } from '../../types/constants';
+
+export default function Badge({ children, status, className = '' }) {
   const styles = {
-    heaven: "bg-yellow-900/40 text-yellow-400 border border-yellow-700",
-    limbo: "bg-blue-900/40 text-blue-400 border border-blue-700",
-    building: "bg-green-900/40 text-green-400 border border-green-700",
-    archived: "bg-slate-800 text-slate-400 border border-slate-600",
-    product: "bg-purple-900/40 text-purple-400 border border-purple-700",
-    experiment: "bg-pink-900/40 text-pink-400 border border-pink-700",
-    hackathon: "bg-orange-900/40 text-orange-400 border border-orange-700",
-    default: "bg-slate-800 text-slate-300 border border-slate-600"
+    heaven: 'bg-[#D3E5D0] text-[#2E442A] border-[#B4CFB0]',
+    limbo: 'bg-[#F2E4AE] text-[#4D401E] border-[#DECB86]',
+    building: 'bg-[#D0E2F2] text-[#263D52] border-[#B0CAE2]',
+    archived: 'bg-[#EBCFD7] text-[#562C37] border-[#DAB4C0]',
+    product: 'bg-[#DCCCF2] text-[#3A2E4D] border-[#C5AEE5]',
+    experiment: 'bg-[#EBCFD7] text-[#562C37] border-[#DAB4C0]',
+    hackathon: 'bg-[#F2E4AE] text-[#4D401E] border-[#DECB86]',
   };
 
-  const style = styles[status?.toLowerCase()] || styles.default;
+  const style = styles[status?.toLowerCase()] || getStatusStyle(status);
 
   return (
-    <span className={`px-2 py-1 text-xs font-mono uppercase tracking-wider ${style}`}>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-[6px] text-[11.5px] font-medium border whitespace-nowrap ${style} ${className}`}>
       {children}
     </span>
   );

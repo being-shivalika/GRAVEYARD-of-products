@@ -1,33 +1,37 @@
-export default function PageHeader({ icon: Icon, title, count, subtitle, actions, countTone = 'lavender' }) {
-  const toneMap = {
-    lavender: 'bg-[var(--pastel-lavender)] text-[var(--pastel-lavender-ink)]',
-    blue: 'bg-[var(--pastel-blue)] text-[var(--pastel-blue-ink)]',
-    butter: 'bg-[var(--pastel-butter)] text-[var(--pastel-butter-ink)]',
-    sage: 'bg-[var(--pastel-sage)] text-[var(--pastel-sage-ink)]',
-    rose: 'bg-[var(--pastel-rose)] text-[var(--pastel-rose-ink)]',
-    peach: 'bg-[var(--pastel-peach)] text-[var(--pastel-peach-ink)]',
-  };
+import { getToneClass, TONE_BADGE_CLASSES, normalizeTone } from '../../utils/pastelTokens';
+
+export default function PageHeader({
+  icon: Icon,
+  title,
+  count,
+  subtitle,
+  actions,
+  countTone = 'lavender',
+}) {
+  const normalized = normalizeTone(countTone);
+  const toneClass = getToneClass(normalized);
+  const badgeStyle = TONE_BADGE_CLASSES[normalized] || TONE_BADGE_CLASSES.lavender;
 
   return (
-    <header className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
-      <div className="min-w-0 space-y-1">
-        <div className="flex items-center gap-2.5">
+    <header className="flex flex-wrap items-end justify-between gap-4 pb-5 border-b border-[var(--border-default)]">
+      <div className="min-w-0 space-y-1.5">
+        <div className="flex items-center gap-3">
           {Icon && (
-            <span className={`w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 ${toneMap[countTone] || toneMap.lavender}`}>
-              <Icon className="w-4 h-4" />
+            <span className={`${toneClass} nb-icon-chip w-9 h-9 rounded-[10px]`}>
+              <Icon className="w-[18px] h-[18px]" />
             </span>
           )}
-          <h1 className="text-[24px] sm:text-[28px] font-bold text-[var(--ink-primary)] tracking-[-0.025em] leading-tight truncate">
+          <h1 className="text-[26px] sm:text-[28px] font-semibold text-[var(--ink-primary)] tracking-[-0.025em] leading-[1.15] truncate">
             {title}
           </h1>
           {count !== undefined && (
-            <span className={`px-2 py-0.5 rounded-full font-mono text-[12px] font-medium shrink-0 ${toneMap[countTone] || toneMap.lavender}`}>
+            <span className={`px-2 py-0.5 rounded-[6px] font-mono text-[11.5px] font-semibold tabular-nums shrink-0 ${badgeStyle}`}>
               {count}
             </span>
           )}
         </div>
         {subtitle && (
-          <p className="text-[14px] sm:text-[15px] text-[var(--ink-secondary)] leading-snug">
+          <p className="text-[14px] sm:text-[14.5px] text-[var(--ink-muted)] leading-normal">
             {subtitle}
           </p>
         )}

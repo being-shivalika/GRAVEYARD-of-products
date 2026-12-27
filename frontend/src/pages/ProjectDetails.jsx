@@ -15,12 +15,12 @@ import {
 import CollapsibleSection from '../Components/ui/CollapsibleSection';
 import NotebookEditor from '../Components/ui/NotebookEditor';
 import SkillPicker from '../Components/ui/SkillPicker';
-import { IconArrowLeft, IconTrash, IconExternal, IconPlus } from '../Components/ui/Icons';
+import { IconArrowLeft, IconTrash, IconExternal, IconPlus, IconEdit } from '../Components/ui/Icons';
 
 export default function ProjectDetails() {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { projects, updateProject, deleteProject, confirm, pushToast } = useArchive();
+  const { projects, updateProject, deleteProject, openEdit, confirm, pushToast } = useArchive();
 
   const [showSkillEditor, setShowSkillEditor] = useState(false);
   const [timelineTitle, setTimelineTitle] = useState('');
@@ -66,10 +66,15 @@ export default function ProjectDetails() {
           <span className="text-[#a09d97]">/</span>
           <span className="text-[#252525] font-medium truncate">{project.name}</span>
         </div>
-        <button type="button" onClick={handleDelete} className="nb-btn-danger" aria-label="Delete project"><IconTrash className="w-3.5 h-3.5" /></button>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button type="button" onClick={() => openEdit('project', project)} className="nb-btn-butter">
+            <IconEdit className="w-3.5 h-3.5" /> Edit Project
+          </button>
+          <button type="button" onClick={handleDelete} className="nb-btn-danger" aria-label="Delete project"><IconTrash className="w-3.5 h-3.5" /></button>
+        </div>
       </div>
 
-      <header className="space-y-4">
+      <header key={`${project._id}-${project.updatedAt || ''}`} className="space-y-4">
         <input
           type="text"
           defaultValue={project.name}
@@ -125,13 +130,13 @@ export default function ProjectDetails() {
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-[16px] font-semibold text-[#252525] tracking-[-0.015em]">Skills &amp; Growth <span className="text-[#a09d97] font-normal text-[14px]">({(project.skillLinks || []).length})</span></h2>
-          <button type="button" onClick={() => setShowSkillEditor((v) => !v)} className="nb-btn-ghost text-[12.5px]">
-            {showSkillEditor ? 'Done' : '+ Edit skills'}
+          <button type="button" onClick={() => setShowSkillEditor((v) => !v)} className={showSkillEditor ? 'nb-btn-butter' : 'nb-btn-lavender'}>
+            {showSkillEditor ? 'Done' : 'Edit skills'}
           </button>
         </div>
 
         {showSkillEditor && (
-          <div className="p-4 rounded-[18px] bg-[#eee7f7]/45 border border-[#dcd1eb]">
+          <div className="ed-card p-4 bg-[#FAFAF8]">
             <SkillPicker
               withProgression
               links={project.skillLinks || []}
@@ -147,10 +152,10 @@ export default function ProjectDetails() {
               return (
                 <div key={sl.name} className="ed-card p-3.5">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-[13.5px] font-semibold text-[#252525]">{sl.name}</span>
-                    {delta > 0 && <span className="font-mono text-[10.5px] font-medium text-[#3d5238] bg-[#e7efe4] px-2 py-0.5 rounded-full">+{delta} lvl</span>}
+                    <span className="text-[13.5px] font-semibold text-[var(--ink-primary)]">{sl.name}</span>
+                    {delta > 0 && <span className="font-mono text-[10.5px] font-medium text-[var(--accent-sage-ink)] bg-[var(--accent-sage-tint)] border border-[var(--accent-sage-border)] px-1.5 py-0.5 rounded-[5px]">+{delta} lvl</span>}
                   </div>
-                  <div className="text-[11.5px] font-mono text-[#777570]">{sl.beforeLevel} → <span className="text-[#252525] font-medium">{sl.afterLevel}</span></div>
+                  <div className="text-[11.5px] font-mono text-[var(--ink-muted)]">{sl.beforeLevel} → <span className="text-[var(--ink-primary)] font-medium">{sl.afterLevel}</span></div>
                 </div>
               );
             })}
@@ -191,13 +196,13 @@ export default function ProjectDetails() {
           <input type="date" value={timelineDate} onChange={(e) => setTimelineDate(e.target.value)} className="nb-input w-auto h-9 text-xs" />
           <input type="text" value={timelineTitle} onChange={(e) => setTimelineTitle(e.target.value)} placeholder="Milestone title..." className="nb-input flex-1 min-w-[160px] h-9 text-xs" />
           <input type="text" value={timelineDesc} onChange={(e) => setTimelineDesc(e.target.value)} placeholder="Optional note..." className="nb-input flex-1 min-w-[160px] h-9 text-xs" />
-          <button type="submit" className="nb-btn-secondary h-9"><IconPlus className="w-3.5 h-3.5" /> Add</button>
+          <button type="submit" className="nb-btn-lavender h-9"><IconPlus className="w-3.5 h-3.5" /> Add</button>
         </form>
         {(project.timeline || []).length > 0 && (
-          <div className="border-l-2 border-[#eee7f7] pl-4 space-y-3.5">
+          <div className="border-l border-[var(--border-strong)] pl-4 space-y-3.5">
             {project.timeline.map((item, idx) => (
               <div key={item.id || idx} className="relative">
-                <span className="absolute -left-[22px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#8f74b8]" />
+                <span className="absolute -left-[21px] top-1.5 w-2 h-2 rounded-full bg-[var(--accent-periwinkle)]" />
                 <div className="font-mono text-[11px] text-[#a09d97]">{formatDate(item.date)}</div>
                 <div className="text-[14px] font-semibold text-[#252525]">{item.title}</div>
                 {item.description && <p className="text-[13px] text-[#777570]">{item.description}</p>}

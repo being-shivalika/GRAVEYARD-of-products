@@ -4,6 +4,16 @@ import { useArchive } from '../../data/archiveStore';
 import Modal from './Modal';
 import SkillPicker from './SkillPicker';
 import {
+  IconBuilding,
+  IconVampire,
+  IconGrave,
+  IconLantern,
+  IconToolbox,
+  IconBook,
+  IconPlus,
+} from './Icons';
+import { getButtonClass, getToneClass } from '../../utils/pastelTokens';
+import {
   PROJECT_STATUSES,
   PROJECT_CATEGORIES,
   JOB_STATUSES,
@@ -19,12 +29,12 @@ import {
 } from '../../types/constants';
 
 const TYPES = [
-  { id: 'company', label: 'Company' },
-  { id: 'job', label: 'Job Application' },
-  { id: 'project', label: 'Project' },
-  { id: 'opportunity', label: 'Opportunity' },
-  { id: 'skill', label: 'Skill' },
-  { id: 'learning', label: 'Learning' },
+  { id: 'project', label: 'Project', tone: 'lavender', icon: IconGrave },
+  { id: 'job', label: 'Job Application', tone: 'blue', icon: IconVampire },
+  { id: 'company', label: 'Company', tone: 'blue', icon: IconBuilding },
+  { id: 'opportunity', label: 'Opportunity', tone: 'sage', icon: IconLantern },
+  { id: 'skill', label: 'Skill', tone: 'butter', icon: IconToolbox },
+  { id: 'learning', label: 'Learning', tone: 'rose', icon: IconBook },
 ];
 
 export default function QuickAddModal() {
@@ -211,45 +221,55 @@ export default function QuickAddModal() {
     }
   };
 
+  const activeTypeMeta = TYPES.find((t) => t.id === type) || TYPES[0];
+
   return (
-    <Modal open={quickAddState.open} onClose={closeQuickAdd} title="Quick Add" subtitle="Capture essentials now — refine documentation anytime." size="lg">
+    <Modal
+      open={quickAddState.open}
+      onClose={closeQuickAdd}
+      title="Quick Add"
+      subtitle="Capture essentials now — refine documentation anytime."
+      icon={activeTypeMeta.icon}
+      tone={activeTypeMeta.tone}
+      size="lg"
+    >
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="flex flex-wrap gap-1.5 border-b border-[var(--border-light)] pb-3.5">
+        <div className="flex flex-wrap gap-1.5 p-1 rounded-[10px] bg-[var(--bg-surface-alt)] border border-[var(--border-default)]">
           {TYPES.map((t) => {
-            const toneMap = {
-              company: 'bg-[var(--pastel-peach)] text-[var(--pastel-peach-ink)]',
-              job: 'bg-[var(--pastel-blue)] text-[var(--pastel-blue-ink)]',
-              project: 'bg-[var(--pastel-lavender)] text-[var(--pastel-lavender-ink)]',
-              opportunity: 'bg-[var(--pastel-sage)] text-[var(--pastel-sage-ink)]',
-              skill: 'bg-[var(--pastel-butter)] text-[var(--pastel-butter-ink)]',
-              learning: 'bg-[var(--pastel-rose)] text-[var(--pastel-rose-ink)]',
-            };
+            const Icon = t.icon;
+            const active = type === t.id;
             return (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => switchType(t.id)}
-                className={`h-8 px-3 rounded-full text-[12px] font-medium cursor-pointer transition-all ${
-                  type === t.id
-                    ? `${toneMap[t.id] || 'bg-[#252525] text-white'} ring-1 ring-[#252525]/15`
-                    : 'bg-[var(--bg-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-hover)]'
-                }`}
+                className={`${getToneClass(t.tone)} nb-pill h-8 px-2.5 text-[12.5px] ${active ? 'nb-pill-active' : ''}`}
               >
+                <Icon className="w-3.5 h-3.5" />
                 {t.label}
               </button>
             );
           })}
         </div>
 
-        <div className="flex items-center gap-1.5 text-[11px] font-mono">
+        <div className={`${getToneClass(activeTypeMeta.tone)} flex items-center gap-1.5 text-[12px] border-b border-[var(--border-light)] pb-2.5`}>
           {[{ id: 1, label: '1. Basic info' }, { id: 2, label: '2. Details' }, { id: 3, label: '3. Skills & Notes' }].map((s) => (
-            <button key={s.id} type="button" onClick={() => setStep(s.id)} className={`px-2 py-0.5 rounded cursor-pointer ${step === s.id ? 'bg-[#efefec] text-[#1c1c1a] font-medium' : 'text-[#8c8c84] hover:text-[#1c1c1a]'}`}>
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => setStep(s.id)}
+              className={`px-2.5 py-1 rounded-[6px] cursor-pointer transition-colors ${
+                step === s.id
+                  ? 'bg-[var(--tone-soft)] border border-[var(--tone-border)] text-[var(--ink-primary)] font-semibold'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface-alt)]'
+              }`}
+            >
               {s.label}
             </button>
           ))}
         </div>
 
-        {error && <div className="px-3 py-2 rounded border border-[#f2cfd4] bg-[#fff5f6] text-xs text-[#9f2d3f]">{error}</div>}
+        {error && <div className="px-3 py-2 rounded-[7px] border border-[var(--danger-border)] bg-[var(--danger-bg)] text-xs font-medium text-[var(--danger-ink)]">{error}</div>}
 
         {step === 1 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 animate-fade-in">
@@ -285,10 +305,10 @@ export default function QuickAddModal() {
 
             {type === 'company' && (
               <div className="sm:col-span-2 flex flex-wrap gap-4 text-xs text-[#44443f] pt-1">
-                <label className="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={dreamCompany} onChange={(e) => setDreamCompany(e.target.checked)} className="accent-[#1c1c1a]" /> Dream Company</label>
-                <label className="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={eligibleNow} onChange={(e) => setEligibleNow(e.target.checked)} className="accent-[#1c1c1a]" /> Eligible Now</label>
-                <label className="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={watchlist2027} onChange={(e) => setWatchlist2027(e.target.checked)} className="accent-[#1c1c1a]" /> 2027 Watchlist</label>
-                <label className="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={remoteIndia} onChange={(e) => setRemoteIndia(e.target.checked)} className="accent-[#1c1c1a]" /> Remote India</label>
+                <label className="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={dreamCompany} onChange={(e) => setDreamCompany(e.target.checked)} className="accent-[#B9973B]" /> Dream Company</label>
+                <label className="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={eligibleNow} onChange={(e) => setEligibleNow(e.target.checked)} className="accent-[#5C87AF]" /> Eligible Now</label>
+                <label className="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={watchlist2027} onChange={(e) => setWatchlist2027(e.target.checked)} className="accent-[#8668B3]" /> 2027 Watchlist</label>
+                <label className="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={remoteIndia} onChange={(e) => setRemoteIndia(e.target.checked)} className="accent-[#658E5D]" /> Remote India</label>
               </div>
             )}
 
@@ -379,14 +399,17 @@ export default function QuickAddModal() {
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#ecece7]">
+        <div className="flex items-center justify-between gap-2 pt-3 border-t border-[var(--border-light)]">
           <div className="flex gap-1.5">
             {step > 1 && <button type="button" onClick={() => setStep(step - 1)} className="nb-btn-secondary">Back</button>}
             {step < 3 && <button type="button" onClick={() => setStep(step + 1)} className="nb-btn-secondary">More details →</button>}
           </div>
           <div className="flex gap-1.5">
             <button type="button" onClick={closeQuickAdd} className="nb-btn-ghost">Cancel</button>
-            <button type="submit" className="nb-btn-primary">Create {TYPES.find((t) => t.id === type)?.label}</button>
+            <button type="submit" className={getButtonClass(activeTypeMeta.tone)}>
+              <IconPlus className="w-3.5 h-3.5" />
+              Create {activeTypeMeta.label}
+            </button>
           </div>
         </div>
       </form>

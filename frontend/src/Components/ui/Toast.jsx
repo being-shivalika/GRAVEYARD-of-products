@@ -9,12 +9,12 @@ export default function ToastContainer() {
       {toasts.map((t) => {
         const tone =
           t.tone === 'success'
-            ? 'bg-[#e7efe4] text-[#3d5238] border-[#d3e0ce]'
+            ? 'bg-[#EDF4EB] text-[#252525] border-[#B4CFB0]'
             : t.tone === 'error'
-            ? 'bg-[#f2e4e7] text-[#6b3b45] border-[#e2c9cf]'
-            : 'bg-white text-[#252525] border-[#e0dcd3]';
+            ? 'bg-[#F6EBEE] text-[#562C37] border-[#DAB4C0]'
+            : 'bg-[#F0EAF9] text-[#252525] border-[#C5AEE5]';
         return (
-          <div key={t.id} className={`px-4 py-2.5 rounded-[14px] border shadow-[0_4px_14px_rgba(37,37,37,0.08)] text-[13px] font-medium animate-fade-in ${tone}`}>
+          <div key={t.id} className={`px-3.5 py-2 rounded-[9px] border shadow-[var(--shadow-popover)] text-[13px] font-medium animate-fade-in ${tone}`}>
             {t.message}
           </div>
         );
