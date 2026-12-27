@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'graveyard-static-v3';
+const CACHE_VERSION = 'graveyard-static-v5';
 const STATIC_SHELL = [
   '/offline.html',
   '/manifest.webmanifest',

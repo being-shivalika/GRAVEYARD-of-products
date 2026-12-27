@@ -100,36 +100,51 @@ export default function CommandPalette() {
     g.items.push({ ...item, flatIndex: idx });
   });
 
+  const groupTone = {
+    Companies: 'bg-[var(--pastel-peach)] text-[var(--pastel-peach-ink)]',
+    Applications: 'bg-[var(--pastel-blue)] text-[var(--pastel-blue-ink)]',
+    Projects: 'bg-[var(--pastel-lavender)] text-[var(--pastel-lavender-ink)]',
+    Opportunities: 'bg-[var(--pastel-sage)] text-[var(--pastel-sage-ink)]',
+    Skills: 'bg-[var(--pastel-butter)] text-[var(--pastel-butter-ink)]',
+    'Learning Log': 'bg-[var(--pastel-rose)] text-[var(--pastel-rose-ink)]',
+  };
+
   return (
-    <div className="fixed inset-0 z-[80] flex items-start justify-center pt-[12vh] px-4 bg-black/25 backdrop-blur-[1px] animate-fade-in" onMouseDown={(e) => { if (e.target === e.currentTarget) setCommandOpen(false); }}>
-      <div className="w-full max-w-lg rounded-lg border border-[#e0e0da] bg-white shadow-2xl overflow-hidden">
-        <div className="flex items-center gap-2.5 px-3.5 h-11 border-b border-[#ecece7]">
-          <IconSearch className="w-4 h-4 text-[#8c8c84]" />
-          <input ref={inputRef} type="text" value={query} onChange={(e) => { setQuery(e.target.value); setSelectedIndex(0); }} placeholder="Search companies, roles, projects, skills..." className="flex-1 bg-transparent text-sm text-[#1c1c1a] placeholder-[#9c9c94] focus:outline-none" />
-          <kbd className="px-1.5 py-0.5 rounded border border-[#e4e4de] bg-[#f7f7f4] font-mono text-[10px] text-[#7c7c74]">ESC</kbd>
+    <div className="fixed inset-0 z-[80] flex items-start justify-center pt-[10vh] px-4 bg-[#252525]/25 backdrop-blur-[2px] animate-fade-in" onMouseDown={(e) => { if (e.target === e.currentTarget) setCommandOpen(false); }}>
+      <div className="w-full max-w-lg rounded-[22px] bg-[var(--bg-surface)] shadow-[0_20px_50px_rgba(37,37,37,0.16)] overflow-hidden">
+        <div className="flex items-center gap-3 px-4 h-14 border-b border-[var(--border-light)]">
+          <IconSearch className="w-4 h-4 text-[var(--ink-secondary)] shrink-0" />
+          <input ref={inputRef} type="text" value={query} onChange={(e) => { setQuery(e.target.value); setSelectedIndex(0); }} placeholder="Search projects, jobs, opportunities, skills..." className="flex-1 bg-transparent text-[15px] text-[var(--ink-primary)] placeholder-[var(--ink-faint)] focus:outline-none" />
+          <kbd className="px-2 py-0.5 rounded-lg bg-[var(--bg-subtle)] font-mono text-[10px] text-[var(--ink-secondary)] shrink-0">ESC</kbd>
         </div>
-        <div className="max-h-[55vh] overflow-y-auto py-1.5">
+        <div className="max-h-[58vh] overflow-y-auto p-2 space-y-2">
           {groups.length === 0 ? (
-            <div className="py-8 text-center text-xs text-[#8a8a82]">No matching records.</div>
+            <div className="py-10 text-center space-y-1">
+              <div className="text-[14px] font-medium text-[var(--ink-primary)]">No matching records</div>
+              <div className="text-[12px] text-[var(--ink-faint)]">Try another keyword or clear your search.</div>
+            </div>
           ) : groups.map((g) => (
-            <div key={g.name} className="mb-1.5 last:mb-0">
-              <div className="px-3.5 py-1 text-[10px] font-medium uppercase tracking-wider text-[#919189]">{g.name}</div>
+            <div key={g.name} className="space-y-0.5">
+              <div className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-faint)]">{g.name}</div>
               {g.items.map((item) => {
                 const Icon = item.icon;
                 const active = item.flatIndex === selectedIndex;
+                const iconTone = groupTone[item.group] || 'bg-[var(--bg-subtle)] text-[var(--ink-secondary)]';
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onMouseEnter={() => setSelectedIndex(item.flatIndex)}
                     onClick={() => execute(item)}
-                    className={`w-full px-3.5 py-1.5 flex items-center justify-between gap-3 text-left text-[13px] cursor-pointer ${active ? 'bg-[#f4f4f1] text-[#1c1c1a]' : 'text-[#44443f]'}`}
+                    className={`w-full px-3 py-2 rounded-xl flex items-center justify-between gap-3 text-left text-[14px] cursor-pointer transition-colors ${active ? 'bg-[var(--pastel-lavender)] text-[var(--ink-primary)]' : 'text-[var(--ink-primary)] hover:bg-[var(--bg-surface-alt)]'}`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
-                      <Icon className="w-3.5 h-3.5 text-[#787870] shrink-0" />
-                      <span className="truncate">{item.label}</span>
+                      <span className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${active ? 'bg-[var(--bg-surface)]/80 text-[var(--pastel-lavender-ink)]' : iconTone}`}>
+                        <Icon className="w-3.5 h-3.5" />
+                      </span>
+                      <span className="truncate font-medium">{item.label}</span>
                     </span>
-                    <span className="font-mono text-[10px] text-[#8c8c84] shrink-0">{item.hint}</span>
+                    <span className="text-[11px] font-medium text-[var(--ink-secondary)] shrink-0">{item.hint}</span>
                   </button>
                 );
               })}

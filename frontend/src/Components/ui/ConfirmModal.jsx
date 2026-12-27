@@ -6,20 +6,30 @@ export default function ConfirmModal() {
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/25 backdrop-blur-[1px] animate-fade-in"
+      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-[#252525]/25 backdrop-blur-[2px] animate-fade-in"
       onMouseDown={(e) => { if (e.target === e.currentTarget) confirmState.resolve(false); }}
     >
-      <div className="w-full max-w-sm bg-white border border-[#e3e3de] rounded-lg shadow-xl p-5 space-y-4">
-        <div>
-          <h3 className="text-sm font-semibold text-[#1c1c1a] mb-1">{confirmState.title}</h3>
-          <p className="text-xs text-[#66665f] leading-relaxed">{confirmState.message}</p>
+      <div className="w-full max-w-sm bg-[var(--bg-surface)] rounded-[22px] shadow-[0_18px_48px_rgba(37,37,37,0.16)] p-6 space-y-5">
+        <div className="space-y-1.5">
+          <h3 className="text-[17px] font-semibold text-[var(--ink-primary)] tracking-[-0.015em]">
+            {confirmState.title}
+          </h3>
+          <p className="text-[14px] text-[var(--ink-secondary)] leading-relaxed">
+            {confirmState.message}
+          </p>
         </div>
         <div className="flex items-center justify-end gap-2">
-          <button type="button" onClick={() => confirmState.resolve(false)} className="nb-btn-secondary">Cancel</button>
+          <button type="button" onClick={() => confirmState.resolve(false)} className="nb-btn-secondary">
+            Cancel
+          </button>
           <button
             type="button"
             onClick={() => confirmState.resolve(true)}
-            className={confirmState.tone === 'danger' ? 'nb-btn-danger bg-[#9f2d3f] text-white border-[#9f2d3f] hover:bg-[#842433]' : 'nb-btn-primary'}
+            className={
+              confirmState.tone === 'danger'
+                ? 'nb-btn-primary bg-[#6b3b45] hover:bg-[#572f37]'
+                : 'nb-btn-primary'
+            }
           >
             {confirmState.confirmLabel}
           </button>

@@ -84,16 +84,16 @@ export default function InstallPrompt() {
   if (!visible || isStandaloneMode()) return null;
 
   return (
-    <div className="px-3 py-2 bg-[#fafaf8] border-b border-[#e8e8e3] flex items-center justify-between gap-2.5 text-xs lg:hidden">
+    <div className="px-3.5 py-2.5 bg-[#eee7f7]/75 border-b border-[#dcd1eb]/70 flex items-center justify-between gap-2.5 text-xs lg:hidden">
       <div className="flex items-center gap-2.5 min-w-0">
         <img
           src="/icons/logo.png"
           alt=""
-          className="w-7 h-7 rounded-[7px] shrink-0"
+          className="w-8 h-8 rounded-[9px] shrink-0"
         />
         <div className="min-w-0">
-          <div className="font-medium text-[#1c1c1a] truncate">Install Graveyard</div>
-          <div className="text-[11px] text-[#66665f] truncate">
+          <div className="font-semibold text-[13px] text-[#252525] truncate">Install Graveyard</div>
+          <div className="text-[11.5px] text-[#4a3f5c] truncate">
             {showIosHint && !deferredEvent
               ? 'Tap Share, then Add to Home Screen'
               : 'Launch fullscreen from your home screen'}
@@ -106,7 +106,7 @@ export default function InstallPrompt() {
           <button
             type="button"
             onClick={handleInstall}
-            className="nb-btn-primary h-8 px-3 text-[11px]"
+            className="nb-btn-primary h-8 px-3 text-[12px]"
           >
             <IconDownload className="w-3 h-3" /> Install
           </button>
@@ -114,7 +114,7 @@ export default function InstallPrompt() {
         <button
           type="button"
           onClick={handleDismiss}
-          className="w-8 h-8 flex items-center justify-center rounded-md text-[#787870] hover:bg-[#efefec] hover:text-[#1c1c1a] cursor-pointer"
+          className="w-8 h-8 flex items-center justify-center rounded-full text-[#4a3f5c] hover:bg-white/60 hover:text-[#252525] cursor-pointer"
           aria-label="Dismiss install prompt"
         >
           <IconX className="w-3.5 h-3.5" />

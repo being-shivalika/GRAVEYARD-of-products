@@ -117,21 +117,21 @@ export default function JobDetail() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-8 py-6 space-y-8">
       {/* Slim Breadcrumb */}
-      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#ecece7]">
-        <div className="flex items-center gap-2 text-xs text-[#787870]">
-          <Link to="/jobs" className="hover:text-[#1c1c1a] inline-flex items-center gap-1">
-            <IconArrowLeft className="w-3.5 h-3.5" /> Job Applications
+      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#ece9e1]">
+        <div className="flex items-center gap-2 text-[13px] text-[#777570] min-w-0">
+          <Link to="/jobs" className="hover:text-[#252525] inline-flex items-center gap-1 shrink-0">
+            <IconArrowLeft className="w-3.5 h-3.5" /> Applications
           </Link>
-          <span>/</span>
-          <span className="text-[#1c1c1a] font-medium truncate max-w-[200px]">{job.company}</span>
+          <span className="text-[#a09d97]">/</span>
+          <span className="text-[#252525] font-medium truncate max-w-[200px]">{job.company}</span>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           {job.postingUrl && (
             <a href={job.postingUrl} target="_blank" rel="noopener noreferrer" className="nb-btn-secondary">
               Posting <IconExternal className="w-3 h-3" />
             </a>
           )}
-          <button type="button" onClick={handleDelete} className="nb-btn-danger">
+          <button type="button" onClick={handleDelete} className="nb-btn-danger" aria-label="Delete application">
             <IconTrash className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -139,13 +139,13 @@ export default function JobDetail() {
 
       {/* Notion-style Header & Complete Properties */}
       <header className="space-y-4">
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2 text-[13px]">
           {linkedCompany ? (
-            <Link to={`/companies/${linkedCompany._id}`} className="font-medium text-[#2563eb] hover:underline">
+            <Link to={`/companies/${linkedCompany._id}`} className="font-semibold text-[#354c61] bg-[#e6eff7] px-2.5 py-0.5 rounded-full hover:underline">
               {linkedCompany.name}
             </Link>
           ) : (
-            <span className="font-medium text-[#66665f]">{job.company}</span>
+            <span className="font-medium text-[#777570]">{job.company}</span>
           )}
           {job.deadline && <DeadlineBadge date={job.deadline} compact />}
         </div>
@@ -154,10 +154,10 @@ export default function JobDetail() {
           type="text"
           defaultValue={job.title}
           onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== job.title) saveField({ title: v }); }}
-          className="w-full bg-transparent text-3xl font-semibold text-[#1c1c1a] tracking-tight focus:outline-none focus:bg-[#f7f7f4] rounded px-1 -mx-1"
+          className="w-full bg-transparent text-[26px] sm:text-[32px] font-bold text-[#252525] tracking-[-0.03em] leading-tight focus:outline-none focus:bg-[#f4f2ec] rounded-[10px] px-1.5 -mx-1.5"
         />
 
-        <div className="rounded-lg border border-[#e8e8e3] bg-[#fafaf8] divide-y divide-[#ecece7] text-xs">
+        <div className="ed-card divide-y divide-[var(--border-light)] text-[13px] overflow-hidden">
           <Prop label="Related Company">
             <select
               value={job.companyId || ''}
@@ -220,14 +220,14 @@ export default function JobDetail() {
       <section className="space-y-3">
         <SkillPicker label="Required Skills (auto-classified against your Skill Toolbox)" selected={requiredSkills} onChange={handleRequiredSkills} />
         {requiredSkills.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="p-3 rounded-md border border-[#bbf7d0] bg-[#f0fdf4]">
-              <div className="font-mono text-[10px] uppercase text-[#166534] mb-1">Matching Skills ({matchingSkills.length})</div>
-              <div className="text-[#14532d]">{matchingSkills.length ? matchingSkills.join(', ') : 'None yet'}</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px]">
+            <div className="p-4 rounded-[16px] bg-[#e7efe4]">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#3d5238] mb-1">Matching Skills ({matchingSkills.length})</div>
+              <div className="text-[#252525]">{matchingSkills.length ? matchingSkills.join(', ') : 'None yet'}</div>
             </div>
-            <div className="p-3 rounded-md border border-[#fecdd3] bg-[#fff1f2]">
-              <div className="font-mono text-[10px] uppercase text-[#9f1239] mb-1">Missing Skills ({missingSkills.length})</div>
-              <div className="text-[#881337]">{missingSkills.length ? missingSkills.join(', ') : 'Zero gaps!'}</div>
+            <div className="p-4 rounded-[16px] bg-[#f2e4e7]">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6b3b45] mb-1">Missing Skills ({missingSkills.length})</div>
+              <div className="text-[#252525]">{missingSkills.length ? missingSkills.join(', ') : 'Zero gaps!'}</div>
             </div>
           </div>
         )}
@@ -235,7 +235,7 @@ export default function JobDetail() {
 
       {/* Relevant Projects Relationship */}
       {projects.length > 0 && (
-        <section className="space-y-2">
+        <section className="space-y-2.5">
           <div className="nb-label">Relevant Projects</div>
           <div className="flex flex-wrap gap-1.5">
             {projects.map((p) => {
@@ -245,7 +245,7 @@ export default function JobDetail() {
                   key={p._id}
                   type="button"
                   onClick={() => toggleProject(p._id)}
-                  className={`px-2.5 py-1 rounded-full border text-xs cursor-pointer ${active ? 'bg-[#1c1c1a] border-[#1c1c1a] text-white' : 'bg-white border-[#deded8] text-[#40403b] hover:bg-[#f7f7f4]'}`}
+                  className={`px-3 py-1.5 rounded-full text-[12.5px] font-medium transition-colors cursor-pointer ${active ? 'bg-[#252525] text-white' : 'bg-[#f4f2ec] text-[#55534e] hover:bg-[#eee7f7] hover:text-[#4a3f5c]'}`}
                 >
                   {p.name}
                 </button>
@@ -258,8 +258,8 @@ export default function JobDetail() {
       {/* Exact 14-Section Application Preparation Page */}
       <section className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#5c5c56]">
-            Application Preparation ({filledSections}/14 filled)
+          <h2 className="text-[16px] font-semibold text-[#252525] tracking-[-0.015em]">
+            Application Preparation <span className="text-[#a09d97] font-normal text-[14px]">({filledSections}/14 filled)</span>
           </h2>
         </div>
         <div className="space-y-2">
@@ -272,7 +272,7 @@ export default function JobDetail() {
                 title={sec.label}
                 subtitle={val ? val.slice(0, 75) + (val.length > 75 ? '…' : '') : sec.hint}
                 defaultOpen={Boolean(val) && Number(sec.number) <= 3}
-                badge={val ? <span className="w-1.5 h-1.5 rounded-full bg-[#2f6f55]" title="Filled" /> : null}
+                badge={val ? <span className="w-2 h-2 rounded-full bg-[#73996b]" title="Filled" /> : null}
               >
                 <NotebookEditor
                   value={val}
@@ -286,29 +286,29 @@ export default function JobDetail() {
       </section>
 
       {/* Activity Timeline */}
-      <section className="space-y-4 pt-4 border-t border-[#ecece7]">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-[#5c5c56]">Application Activity</h2>
+      <section className="space-y-4 pt-5 border-t border-[#ece9e1]">
+        <h2 className="text-[16px] font-semibold text-[#252525] tracking-[-0.015em]">Application Activity</h2>
         <form onSubmit={handleAddActivity} className="grid grid-cols-1 sm:grid-cols-12 gap-2">
-          <input type="date" value={actDate} onChange={(e) => setActDate(e.target.value)} className="nb-input sm:col-span-2 h-8 text-xs" />
-          <select value={actType} onChange={(e) => setActType(e.target.value)} className="nb-input sm:col-span-2 h-8 text-xs">
+          <input type="date" value={actDate} onChange={(e) => setActDate(e.target.value)} className="nb-input sm:col-span-2 h-9 text-xs" />
+          <select value={actType} onChange={(e) => setActType(e.target.value)} className="nb-input sm:col-span-2 h-9 text-xs">
             {JOB_ACTIVITY_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
-          <input type="text" value={actTitle} onChange={(e) => setActTitle(e.target.value)} placeholder="Round or update..." className="nb-input sm:col-span-3 h-8 text-xs" />
-          <input type="text" value={actNotes} onChange={(e) => setActNotes(e.target.value)} placeholder="Notes / feedback..." className="nb-input sm:col-span-3 h-8 text-xs" />
-          <button type="submit" className="nb-btn-primary sm:col-span-2 h-8"><IconPlus className="w-3.5 h-3.5" /> Log</button>
+          <input type="text" value={actTitle} onChange={(e) => setActTitle(e.target.value)} placeholder="Round or update..." className="nb-input sm:col-span-3 h-9 text-xs" />
+          <input type="text" value={actNotes} onChange={(e) => setActNotes(e.target.value)} placeholder="Notes / feedback..." className="nb-input sm:col-span-3 h-9 text-xs" />
+          <button type="submit" className="nb-btn-primary sm:col-span-2 h-9"><IconPlus className="w-3.5 h-3.5" /> Log</button>
         </form>
         {(job.activities || []).length > 0 && (
-          <div className="border-l border-[#deded8] pl-4 space-y-3">
+          <div className="border-l-2 border-[#e6eff7] pl-4 space-y-3.5">
             {job.activities.map((a, idx) => (
               <div key={a.id || idx} className="relative">
-                <span className="absolute -left-[21px] top-1.5 w-2 h-2 rounded-full bg-[#1c1c1a]" />
-                <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] text-[#7c7c74]">
-                  <span>{formatDate(a.date)}</span>
-                  <span className="px-1.5 py-0.5 rounded bg-[#f4f4f1] border border-[#e5e5e0] text-[#40403b]">{a.type}</span>
-                  {a.followUpDate && <span className="text-[#92400e]">Follow-up {formatDate(a.followUpDate)}</span>}
+                <span className="absolute -left-[22px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#6b93b8]" />
+                <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#a09d97]">
+                  <span className="font-mono">{formatDate(a.date)}</span>
+                  <span className="px-2 py-0.5 rounded-full bg-[#e6eff7] text-[#354c61] font-medium">{a.type}</span>
+                  {a.followUpDate && <span className="px-2 py-0.5 rounded-full bg-[#f6efd9] text-[#5f5230] font-medium">Follow-up {formatDate(a.followUpDate)}</span>}
                 </div>
-                <div className="text-xs font-medium text-[#1c1c1a] mt-0.5">{a.title}</div>
-                {a.notes && <p className="text-xs text-[#66665f]">{a.notes}</p>}
+                <div className="text-[14px] font-semibold text-[#252525] mt-0.5">{a.title}</div>
+                {a.notes && <p className="text-[13px] text-[#777570]">{a.notes}</p>}
               </div>
             ))}
           </div>
@@ -320,8 +320,8 @@ export default function JobDetail() {
 
 function Prop({ label, children }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-12 sm:items-center px-3.5 py-2.5 sm:py-2 gap-1 sm:gap-3">
-      <span className="sm:col-span-3 text-[11px] sm:text-xs font-medium sm:font-normal text-[#787870]">{label}</span>
+    <div className="grid grid-cols-1 sm:grid-cols-12 sm:items-center px-4 py-3 sm:py-2.5 gap-1 sm:gap-3">
+      <span className="sm:col-span-3 text-[12px] font-medium text-[#777570]">{label}</span>
       <div className="sm:col-span-9 min-w-0">{children}</div>
     </div>
   );

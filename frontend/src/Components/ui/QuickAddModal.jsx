@@ -214,19 +214,31 @@ export default function QuickAddModal() {
   return (
     <Modal open={quickAddState.open} onClose={closeQuickAdd} title="Quick Add" subtitle="Capture essentials now — refine documentation anytime." size="lg">
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="flex flex-wrap gap-1 border-b border-[#ecece7] pb-3">
-          {TYPES.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => switchType(t.id)}
-              className={`h-7 px-2.5 rounded-md text-xs font-medium cursor-pointer ${
-                type === t.id ? 'bg-[#1c1c1a] text-white' : 'text-[#66665f] hover:bg-[#f4f4f1] hover:text-[#1c1c1a]'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap gap-1.5 border-b border-[var(--border-light)] pb-3.5">
+          {TYPES.map((t) => {
+            const toneMap = {
+              company: 'bg-[var(--pastel-peach)] text-[var(--pastel-peach-ink)]',
+              job: 'bg-[var(--pastel-blue)] text-[var(--pastel-blue-ink)]',
+              project: 'bg-[var(--pastel-lavender)] text-[var(--pastel-lavender-ink)]',
+              opportunity: 'bg-[var(--pastel-sage)] text-[var(--pastel-sage-ink)]',
+              skill: 'bg-[var(--pastel-butter)] text-[var(--pastel-butter-ink)]',
+              learning: 'bg-[var(--pastel-rose)] text-[var(--pastel-rose-ink)]',
+            };
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => switchType(t.id)}
+                className={`h-8 px-3 rounded-full text-[12px] font-medium cursor-pointer transition-all ${
+                  type === t.id
+                    ? `${toneMap[t.id] || 'bg-[#252525] text-white'} ring-1 ring-[#252525]/15`
+                    : 'bg-[var(--bg-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-hover)]'
+                }`}
+              >
+                {t.label}
+              </button>
+            );
+          })}
         </div>
 
         <div className="flex items-center gap-1.5 text-[11px] font-mono">

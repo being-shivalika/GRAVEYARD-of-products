@@ -40,24 +40,24 @@ export default function OpportunityDetail() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-8 py-6 space-y-8">
-      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#ecece7]">
-        <div className="flex items-center gap-2 text-xs text-[#787870]">
-          <Link to="/opportunities" className="hover:text-[#1c1c1a] inline-flex items-center gap-1"><IconArrowLeft className="w-3.5 h-3.5" /> Opportunities</Link>
-          <span>/</span>
-          <span className="text-[#1c1c1a] font-medium truncate">{opp.name}</span>
+      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#ece9e1]">
+        <div className="flex items-center gap-2 text-[13px] text-[#777570] min-w-0">
+          <Link to="/opportunities" className="hover:text-[#252525] inline-flex items-center gap-1 shrink-0"><IconArrowLeft className="w-3.5 h-3.5" /> Opportunities</Link>
+          <span className="text-[#a09d97]">/</span>
+          <span className="text-[#252525] font-medium truncate">{opp.name}</span>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           {opp.url && <a href={opp.url} target="_blank" rel="noopener noreferrer" className="nb-btn-secondary">Portal <IconExternal className="w-3 h-3" /></a>}
-          <button type="button" onClick={async () => { if (await confirm({ title: `Delete "${opp.name}"?`, message: 'Remove permanently.', confirmLabel: 'Delete' })) { await deleteOpportunity(opp._id); navigate('/opportunities'); } }} className="nb-btn-danger"><IconTrash className="w-3.5 h-3.5" /></button>
+          <button type="button" onClick={async () => { if (await confirm({ title: `Delete "${opp.name}"?`, message: 'Remove permanently.', confirmLabel: 'Delete' })) { await deleteOpportunity(opp._id); navigate('/opportunities'); } }} className="nb-btn-danger" aria-label="Delete opportunity"><IconTrash className="w-3.5 h-3.5" /></button>
         </div>
       </div>
 
       <header className="space-y-4">
-        <div className="text-xs font-medium text-[#8a5c16]">{opp.category} · {opp.organization}</div>
-        <input type="text" defaultValue={opp.name} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== opp.name) save({ name: v }); }} className="w-full bg-transparent text-3xl font-semibold text-[#1c1c1a] tracking-tight focus:outline-none focus:bg-[#f7f7f4] rounded px-1 -mx-1" />
-        <textarea rows={2} defaultValue={opp.description} onBlur={(e) => { if (e.target.value !== opp.description) save({ description: e.target.value }); }} className="w-full bg-transparent text-sm text-[#52524c] resize-none focus:outline-none focus:bg-[#f7f7f4] rounded px-1 -mx-1" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e7efe4] text-[12px] font-medium text-[#3d5238]">{opp.category} · {opp.organization}</div>
+        <input type="text" defaultValue={opp.name} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== opp.name) save({ name: v }); }} className="w-full bg-transparent text-[26px] sm:text-[32px] font-bold text-[#252525] tracking-[-0.03em] leading-tight focus:outline-none focus:bg-[#f4f2ec] rounded-[10px] px-1.5 -mx-1.5" />
+        <textarea rows={2} defaultValue={opp.description} onBlur={(e) => { if (e.target.value !== opp.description) save({ description: e.target.value }); }} className="w-full bg-transparent text-[14.5px] text-[#777570] leading-relaxed resize-none focus:outline-none focus:bg-[#f4f2ec] rounded-[10px] px-1.5 -mx-1.5" />
 
-        <div className="rounded-lg border border-[#e8e8e3] bg-[#fafaf8] divide-y divide-[#ecece7] text-xs">
+        <div className="ed-card divide-y divide-[var(--border-light)] text-[13px] overflow-hidden">
           <Prop label="Status"><select value={opp.status} onChange={(e) => { save({ status: e.target.value }); pushToast(`Status → ${e.target.value}`, 'success'); }} className="nb-select-inline">{OPPORTUNITY_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}</select></Prop>
           <Prop label="Priority"><select value={opp.priority || 'Medium'} onChange={(e) => save({ priority: e.target.value })} className="nb-select-inline">{PRIORITIES.map((p) => <option key={p} value={p}>{p}</option>)}</select></Prop>
           <Prop label="Deadline"><div className="flex flex-wrap items-center gap-3">{opp.deadline ? <DeadlineBadge date={opp.deadline} /> : '—'}<input type="date" value={opp.deadline || ''} onChange={(e) => save({ deadline: e.target.value })} className="nb-select-inline" /></div></Prop>
@@ -68,20 +68,20 @@ export default function OpportunityDetail() {
       </header>
 
       <section className="space-y-3">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-[#5c5c56]">Eligibility Checklist ({metCount}/{checklist.length})</h2>
-        <div className="rounded-lg border border-[#e8e8e3] bg-white divide-y divide-[#f0f0ec]">
+        <h2 className="text-[16px] font-semibold text-[#252525] tracking-[-0.015em]">Eligibility Checklist <span className="text-[#a09d97] font-normal text-[14px]">({metCount}/{checklist.length})</span></h2>
+        <div className="ed-card divide-y divide-[#ece9e1] overflow-hidden">
           {checklist.map((item) => (
-            <div key={item.id} className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div key={item.id} className="px-4 py-3 flex items-center justify-between gap-2">
               <button type="button" onClick={() => toggleCheck(item.id)} className="flex items-center gap-2.5 text-left flex-1 cursor-pointer">
-                <span className={`w-4 h-4 rounded-[3px] border flex items-center justify-center shrink-0 ${item.met ? 'bg-[#1c1c1a] border-[#1c1c1a] text-white' : 'border-[#c8c8c0]'}`}>{item.met && <IconCheck className="w-3 h-3" />}</span>
-                <span className={`text-sm ${item.met ? 'line-through text-[#8c8c84]' : 'text-[#1c1c1a]'}`}>{item.label}</span>
+                <span className={`w-4 h-4 rounded-[5px] border flex items-center justify-center shrink-0 ${item.met ? 'bg-[#252525] border-[#252525] text-white' : 'border-[#c8c4b9] bg-white'}`}>{item.met && <IconCheck className="w-3 h-3" />}</span>
+                <span className={`text-[14px] ${item.met ? 'line-through text-[#a09d97]' : 'text-[#252525]'}`}>{item.label}</span>
               </button>
-              <button type="button" onClick={() => save({ prep: { ...opp.prep, eligibilityChecklist: checklist.filter((x) => x.id !== item.id) } })} className="text-[#96968e] hover:text-[#9f2d3f] cursor-pointer"><IconX className="w-3.5 h-3.5" /></button>
+              <button type="button" onClick={() => save({ prep: { ...opp.prep, eligibilityChecklist: checklist.filter((x) => x.id !== item.id) } })} className="text-[#a09d97] hover:text-[#6b3b45] cursor-pointer"><IconX className="w-3.5 h-3.5" /></button>
             </div>
           ))}
-          <form onSubmit={addCheckItem} className="p-2 flex gap-2">
-            <input type="text" value={newCheck} onChange={(e) => setNewCheck(e.target.value)} placeholder="Add requirement..." className="nb-input h-8 text-xs" />
-            <button type="submit" className="nb-btn-secondary h-8"><IconPlus className="w-3.5 h-3.5" /> Add</button>
+          <form onSubmit={addCheckItem} className="p-2.5 flex gap-2 bg-[#faf9f6]/60">
+            <input type="text" value={newCheck} onChange={(e) => setNewCheck(e.target.value)} placeholder="Add requirement..." className="nb-input h-9 text-xs" />
+            <button type="submit" className="nb-btn-secondary h-9"><IconPlus className="w-3.5 h-3.5" /> Add</button>
           </form>
         </div>
       </section>
@@ -106,8 +106,8 @@ export default function OpportunityDetail() {
 
 function Prop({ label, children }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-12 sm:items-center px-3.5 py-2.5 sm:py-2 gap-1 sm:gap-3">
-      <span className="sm:col-span-3 text-[11px] sm:text-xs font-medium sm:font-normal text-[#787870]">{label}</span>
+    <div className="grid grid-cols-1 sm:grid-cols-12 sm:items-center px-4 py-3 sm:py-2.5 gap-1 sm:gap-3">
+      <span className="sm:col-span-3 text-[12px] font-medium text-[#777570]">{label}</span>
       <div className="sm:col-span-9 min-w-0">{children}</div>
     </div>
   );

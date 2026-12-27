@@ -9,11 +9,11 @@ function renderInline(text) {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g);
   return parts.map((part, i) => {
     if (part.startsWith('**') && part.endsWith('**')) {
-      return <strong key={i} className="font-semibold text-[#1c1c1a]">{part.slice(2, -2)}</strong>;
+      return <strong key={i} className="font-semibold text-[#252525]">{part.slice(2, -2)}</strong>;
     }
     if (part.startsWith('`') && part.endsWith('`')) {
       return (
-        <code key={i} className="px-1 py-0.5 rounded bg-[#f2f2ee] font-mono text-[12px] text-[#33332f]">
+        <code key={i} className="px-1.5 py-0.5 rounded-[6px] bg-[#f1efe9] font-mono text-[12px] text-[#3a3834]">
           {part.slice(1, -1)}
         </code>
       );
@@ -26,7 +26,7 @@ function renderInline(text) {
           href={linkMatch[2]}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[#2563eb] underline decoration-[#bfdbfe] hover:decoration-[#2563eb]"
+          className="text-[#354c61] underline decoration-[#6b93b8]/50 hover:decoration-[#354c61]"
         >
           {linkMatch[1]}
         </a>
@@ -88,20 +88,20 @@ export default function NotebookEditor({
     return (
       <div className="space-y-2 pt-2">
         {/* Clean Formatting Toolbar */}
-        <div className="flex flex-wrap items-center gap-1 pb-1.5 border-b border-[#efefef]">
-          <button type="button" onClick={() => insertSnippet('### ')} className="px-2 py-1 rounded text-[11px] font-medium text-[#52524c] hover:bg-[#f4f4f1] cursor-pointer" title="Heading">H</button>
-          <button type="button" onClick={() => insertSnippet('**', '**')} className="px-2 py-1 rounded text-[11px] font-bold text-[#52524c] hover:bg-[#f4f4f1] cursor-pointer" title="Bold">B</button>
-          <button type="button" onClick={() => insertSnippet('- ')} className="px-2 py-1 rounded text-[11px] text-[#52524c] hover:bg-[#f4f4f1] cursor-pointer" title="Bullet list">• List</button>
-          <button type="button" onClick={() => insertSnippet('- [ ] ')} className="px-2 py-1 rounded text-[11px] text-[#52524c] hover:bg-[#f4f4f1] cursor-pointer inline-flex items-center gap-1" title="Checklist">
+        <div className="flex flex-wrap items-center gap-1 pb-2 border-b border-[#ece9e1]">
+          <button type="button" onClick={() => insertSnippet('### ')} className="px-2.5 py-1 rounded-[8px] text-[11.5px] font-semibold text-[#55534e] hover:bg-[#f1efe9] cursor-pointer" title="Heading">H</button>
+          <button type="button" onClick={() => insertSnippet('**', '**')} className="px-2.5 py-1 rounded-[8px] text-[11.5px] font-bold text-[#55534e] hover:bg-[#f1efe9] cursor-pointer" title="Bold">B</button>
+          <button type="button" onClick={() => insertSnippet('- ')} className="px-2.5 py-1 rounded-[8px] text-[11.5px] text-[#55534e] hover:bg-[#f1efe9] cursor-pointer" title="Bullet list">• List</button>
+          <button type="button" onClick={() => insertSnippet('- [ ] ')} className="px-2.5 py-1 rounded-[8px] text-[11.5px] text-[#55534e] hover:bg-[#f1efe9] cursor-pointer inline-flex items-center gap-1" title="Checklist">
             <IconCheckSquare className="w-3 h-3" /> Task
           </button>
-          <button type="button" onClick={() => insertSnippet('[label](', ')')} className="px-2 py-1 rounded text-[11px] text-[#52524c] hover:bg-[#f4f4f1] cursor-pointer inline-flex items-center gap-1" title="Link">
+          <button type="button" onClick={() => insertSnippet('[label](', ')')} className="px-2.5 py-1 rounded-[8px] text-[11.5px] text-[#55534e] hover:bg-[#f1efe9] cursor-pointer inline-flex items-center gap-1" title="Link">
             <IconLink className="w-3 h-3" /> Link
           </button>
-          <button type="button" onClick={() => insertSnippet('```\n', '\n```')} className="px-2 py-1 rounded text-[11px] text-[#52524c] hover:bg-[#f4f4f1] cursor-pointer inline-flex items-center gap-1" title="Code snippet">
+          <button type="button" onClick={() => insertSnippet('```\n', '\n```')} className="px-2.5 py-1 rounded-[8px] text-[11.5px] text-[#55534e] hover:bg-[#f1efe9] cursor-pointer inline-flex items-center gap-1" title="Code snippet">
             <IconCode className="w-3 h-3" /> Code
           </button>
-          <span className="ml-auto text-[10px] font-mono text-[#96968e]">Markdown supported</span>
+          <span className="ml-auto text-[10.5px] font-mono text-[#a09d97]">Markdown supported</span>
         </div>
 
         <textarea
@@ -173,7 +173,7 @@ export default function NotebookEditor({
             return (
               <pre
                 key={b.idx}
-                className="my-2 p-3 rounded-md bg-[#f5f5f2] border border-[#e7e7e2] font-mono text-[12px] text-[#262623] overflow-x-auto"
+                className="my-2 p-3.5 rounded-[12px] bg-[#f4f2ec] border border-[#ece9e1] font-mono text-[12px] text-[#252525] overflow-x-auto"
               >
                 <code>{b.text}</code>
               </pre>
@@ -182,10 +182,10 @@ export default function NotebookEditor({
           const line = b.text;
           if (!line.trim()) return <div key={b.idx} className="h-1.5" />;
           if (line.startsWith('### ')) {
-            return <h4 key={b.idx} className="text-sm font-semibold text-[#1c1c1a] pt-1">{renderInline(line.slice(4))}</h4>;
+            return <h4 key={b.idx} className="text-[14px] font-semibold text-[#252525] pt-1">{renderInline(line.slice(4))}</h4>;
           }
           if (line.startsWith('## ')) {
-            return <h3 key={b.idx} className="text-base font-semibold text-[#1c1c1a] pt-1.5">{renderInline(line.slice(3))}</h3>;
+            return <h3 key={b.idx} className="text-[16px] font-semibold text-[#252525] pt-1.5">{renderInline(line.slice(3))}</h3>;
           }
           if (line.startsWith('- [ ] ') || line.startsWith('- [x] ')) {
             const done = line.startsWith('- [x] ');
@@ -194,14 +194,14 @@ export default function NotebookEditor({
                 key={b.idx}
                 type="button"
                 onClick={() => toggleChecklistLine(b.idx)}
-                className="flex items-start gap-2 w-full text-left py-0.5 cursor-pointer hover:bg-[#fafaf8] rounded px-1 -mx-1"
+                className="flex items-start gap-2 w-full text-left py-0.5 cursor-pointer hover:bg-[#f4f2ec]/70 rounded-[8px] px-1.5 -mx-1.5"
               >
-                <span className={`mt-0.5 w-3.5 h-3.5 rounded-[3px] border flex items-center justify-center shrink-0 ${
-                  done ? 'bg-[#1c1c1a] border-[#1c1c1a] text-white' : 'border-[#c8c8c0] bg-white'
+                <span className={`mt-0.5 w-4 h-4 rounded-[5px] border flex items-center justify-center shrink-0 ${
+                  done ? 'bg-[#252525] border-[#252525] text-white' : 'border-[#c8c4b9] bg-white'
                 }`}>
                   {done && <IconCheck className="w-2.5 h-2.5" />}
                 </span>
-                <span className={done ? 'line-through text-[#8a8a82]' : ''}>{renderInline(line.slice(6))}</span>
+                <span className={done ? 'line-through text-[#a09d97]' : ''}>{renderInline(line.slice(6))}</span>
               </button>
             );
           }

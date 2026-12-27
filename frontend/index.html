@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#FAF9F6" />
     <meta name="description" content="Personal engineering archive for ideas, experiments, unfinished builds, and career progress." />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -21,25 +21,6 @@
       rel="stylesheet"
     />
     <title>Graveyard of Ideas</title>
-    <script>
-      (function () {
-        try {
-          var raw = localStorage.getItem('graveyard_appearance_hint_v1');
-          var prefs = raw ? JSON.parse(raw) : null;
-          var pref = prefs && prefs.theme ? prefs.theme : 'light';
-          var contrast = prefs && prefs.contrast === 'high' ? 'high' : 'standard';
-          var resolved =
-            pref === 'dark' || (pref === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
-              ? 'dark'
-              : 'light';
-          var root = document.documentElement;
-          root.setAttribute('data-theme', resolved);
-          root.setAttribute('data-theme-pref', pref);
-          root.setAttribute('data-contrast', contrast);
-          root.style.colorScheme = resolved;
-        } catch (e) {}
-      })();
-    </script>
   </head>
   <body>
     <div id="root"></div>

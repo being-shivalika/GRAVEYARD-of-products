@@ -2,8 +2,8 @@ import { useRef, useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import { useArchive } from '../data/archiveStore';
 import { relativeTime } from '../types/constants';
-import AppearanceSection from '../Components/settings/AppearanceSection';
-import { IconDownload, IconUpload, IconPlus, IconLogOut, IconTrash } from '../Components/ui/Icons';
+import PageHeader from '../Components/ui/PageHeader';
+import { IconDownload, IconUpload, IconPlus, IconLogOut, IconTrash, IconSettings } from '../Components/ui/Icons';
 
 function formatDeviceLabel(ua = '') {
   const s = String(ua);
@@ -161,14 +161,16 @@ export default function Settings() {
     : 0;
 
   return (
-    <div className="max-w-3xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-6">
-      <header className="border-b border-[#ecece7] pb-4">
-        <h1 className="text-lg sm:text-xl font-semibold text-[#1c1c1a] tracking-tight">Settings</h1>
-        <p className="text-xs text-[#787870]">Account, active devices, workspace preferences, and backups</p>
-      </header>
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-5 pb-6 sm:py-7 space-y-5">
+      <PageHeader
+        icon={IconSettings}
+        title="Settings"
+        countTone="lavender"
+        subtitle="Account, active devices, workspace preferences, and backups"
+      />
 
       {/* Account Profile */}
-      <section className="p-4 sm:p-5 rounded-xl sm:rounded-lg border border-[#e8e8e3] bg-white space-y-4">
+      <section className="ed-card p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
             <h2 className="text-sm font-semibold text-[#1c1c1a]">Account</h2>
@@ -206,7 +208,7 @@ export default function Settings() {
       </section>
 
       {/* Active Device Sessions (Real MongoDB-backed session management) */}
-      <section className="p-4 sm:p-5 rounded-xl sm:rounded-lg border border-[#e8e8e3] bg-white space-y-3">
+      <section className="ed-card p-5 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-semibold text-[#1c1c1a]">Active Sessions</h2>
@@ -259,11 +261,8 @@ export default function Settings() {
         )}
       </section>
 
-      {/* Appearance & Accessibility */}
-      <AppearanceSection />
-
       {/* Workspace Preferences */}
-      <section className="p-4 sm:p-5 rounded-xl sm:rounded-lg border border-[#e8e8e3] bg-white space-y-4">
+      <section className="ed-card p-5 space-y-4">
         <h2 className="text-sm font-semibold text-[#1c1c1a]">Workspace</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -288,7 +287,7 @@ export default function Settings() {
       </section>
 
       {/* Personal Data Backup & Restore */}
-      <section className="p-4 sm:p-5 rounded-xl sm:rounded-lg border border-[#e8e8e3] bg-white space-y-4">
+      <section className="ed-card p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-semibold text-[#1c1c1a]">Personal Data Backup &amp; Restore</h2>

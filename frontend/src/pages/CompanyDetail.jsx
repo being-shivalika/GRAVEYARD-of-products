@@ -56,15 +56,15 @@ export default function CompanyDetail() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-8 py-6 space-y-8">
       {/* Slim Breadcrumb */}
-      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#ecece7]">
-        <div className="flex items-center gap-2 text-xs text-[#787870]">
-          <Link to="/companies" className="hover:text-[#1c1c1a] inline-flex items-center gap-1">
+      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#ece9e1]">
+        <div className="flex items-center gap-2 text-[13px] text-[#777570] min-w-0">
+          <Link to="/companies" className="hover:text-[#252525] inline-flex items-center gap-1 shrink-0">
             <IconArrowLeft className="w-3.5 h-3.5" /> Companies
           </Link>
-          <span>/</span>
-          <span className="text-[#1c1c1a] font-medium truncate">{company.name}</span>
+          <span className="text-[#a09d97]">/</span>
+          <span className="text-[#252525] font-medium truncate">{company.name}</span>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => openQuickAdd('job')}
@@ -72,7 +72,7 @@ export default function CompanyDetail() {
           >
             <IconPlus className="w-3.5 h-3.5" /> Add Application
           </button>
-          <button type="button" onClick={handleDelete} className="nb-btn-danger">
+          <button type="button" onClick={handleDelete} className="nb-btn-danger" aria-label="Delete company">
             <IconTrash className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -80,12 +80,12 @@ export default function CompanyDetail() {
 
       {/* Header + Inline Editable Title & Description */}
       <header className="space-y-4">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => { saveField('dreamCompany', !company.dreamCompany); pushToast(company.dreamCompany ? 'Removed from Dream Companies' : 'Marked as Dream Company', 'info'); }}
-            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] cursor-pointer ${
-              company.dreamCompany ? 'border-[#fde047] bg-[#fefce8] text-[#854d0e]' : 'border-[#e4e4de] bg-white text-[#787870]'
+            className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[12px] font-medium transition-colors cursor-pointer ${
+              company.dreamCompany ? 'bg-[#f6efd9] text-[#5f5230]' : 'bg-[#f4f2ec] text-[#777570] hover:text-[#252525]'
             }`}
           >
             <IconStar className="w-3 h-3" /> Dream Company
@@ -93,21 +93,21 @@ export default function CompanyDetail() {
           <button
             type="button"
             onClick={() => saveField('eligibleNow', !company.eligibleNow)}
-            className={`px-2 py-0.5 rounded-full border text-[11px] cursor-pointer ${company.eligibleNow ? 'border-[#bfdbfe] bg-[#eff6ff] text-[#1e40af]' : 'border-[#e4e4de] bg-white text-[#787870]'}`}
+            className={`px-3 py-1 rounded-full text-[12px] font-medium transition-colors cursor-pointer ${company.eligibleNow ? 'bg-[#e6eff7] text-[#354c61]' : 'bg-[#f4f2ec] text-[#777570] hover:text-[#252525]'}`}
           >
             Eligible Now
           </button>
           <button
             type="button"
             onClick={() => saveField('watchlist2027', !company.watchlist2027)}
-            className={`px-2 py-0.5 rounded-full border text-[11px] cursor-pointer ${company.watchlist2027 ? 'border-[#fde68a] bg-[#fffbeb] text-[#92400e]' : 'border-[#e4e4de] bg-white text-[#787870]'}`}
+            className={`px-3 py-1 rounded-full text-[12px] font-medium transition-colors cursor-pointer ${company.watchlist2027 ? 'bg-[#f5e8dd] text-[#664830]' : 'bg-[#f4f2ec] text-[#777570] hover:text-[#252525]'}`}
           >
             2027 Watchlist
           </button>
           <button
             type="button"
             onClick={() => saveField('remoteIndia', !company.remoteIndia)}
-            className={`px-2 py-0.5 rounded-full border text-[11px] cursor-pointer ${company.remoteIndia ? 'border-[#bbf7d0] bg-[#f0fdf4] text-[#166534]' : 'border-[#e4e4de] bg-white text-[#787870]'}`}
+            className={`px-3 py-1 rounded-full text-[12px] font-medium transition-colors cursor-pointer ${company.remoteIndia ? 'bg-[#e7efe4] text-[#3d5238]' : 'bg-[#f4f2ec] text-[#777570] hover:text-[#252525]'}`}
           >
             Remote India
           </button>
@@ -117,18 +117,18 @@ export default function CompanyDetail() {
           type="text"
           defaultValue={company.name}
           onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== company.name) saveField('name', v); }}
-          className="w-full bg-transparent text-3xl font-semibold text-[#1c1c1a] tracking-tight focus:outline-none focus:bg-[#f7f7f4] rounded px-1 -mx-1"
+          className="w-full bg-transparent text-[26px] sm:text-[32px] font-bold text-[#252525] tracking-[-0.03em] leading-tight focus:outline-none focus:bg-[#f4f2ec] rounded-[10px] px-1.5 -mx-1.5"
         />
         <textarea
           rows={2}
           defaultValue={company.description}
           onBlur={(e) => { if (e.target.value !== company.description) saveField('description', e.target.value); }}
           placeholder="Brief company overview..."
-          className="w-full bg-transparent text-sm text-[#52524c] leading-relaxed resize-none focus:outline-none focus:bg-[#f7f7f4] rounded px-1 -mx-1"
+          className="w-full bg-transparent text-[14.5px] text-[#777570] leading-relaxed resize-none focus:outline-none focus:bg-[#f4f2ec] rounded-[10px] px-1.5 -mx-1.5"
         />
 
         {/* Complete 16-field Notion-style Properties Grid */}
-        <div className="rounded-lg border border-[#e8e8e3] bg-[#fafaf8] divide-y divide-[#ecece7] text-xs">
+        <div className="ed-card divide-y divide-[var(--border-light)] text-[13px] overflow-hidden">
           <Prop label="Industry">
             <input type="text" defaultValue={company.industry || ''} onBlur={(e) => saveField('industry', e.target.value)} placeholder="Add industry..." className="w-full bg-transparent text-[#1c1c1a] focus:outline-none" />
           </Prop>
@@ -199,22 +199,22 @@ export default function CompanyDetail() {
       {/* Linked Job Applications (1 Company -> Many Roles) */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#5c5c56]">
-            Associated Applications &amp; Roles ({linkedJobs.length})
+          <h2 className="text-[16px] font-semibold text-[#252525] tracking-[-0.015em]">
+            Associated Applications &amp; Roles <span className="text-[#a09d97] font-normal text-[14px]">({linkedJobs.length})</span>
           </h2>
-          <Link to="/jobs" className="text-xs text-[#2563eb] hover:underline">Open Tracker →</Link>
+          <Link to="/jobs" className="text-[12.5px] font-medium text-[#354c61] hover:underline">Open Tracker →</Link>
         </div>
         {linkedJobs.length === 0 ? (
-          <div className="p-4 rounded-lg border border-dashed border-[#deded8] bg-[#fafaf8] text-xs text-[#7c7c74]">
+          <div className="p-5 rounded-[18px] bg-[#f5e8dd]/45 text-[13px] text-[#664830]">
             No roles tracked for {company.name} yet. Click &ldquo;Add Application&rdquo; above to link a position.
           </div>
         ) : (
-          <div className="rounded-lg border border-[#e8e8e3] bg-white divide-y divide-[#f0f0ec]">
+          <div className="ed-card divide-y divide-[#ece9e1] overflow-hidden">
             {linkedJobs.map((j) => (
-              <Link key={j._id} to={`/jobs/${j._id}`} className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 hover:bg-[#fafaf8]">
+              <Link key={j._id} to={`/jobs/${j._id}`} className="px-4 py-3.5 flex flex-wrap items-center justify-between gap-2 hover:bg-[#faf9f6] transition-colors">
                 <div>
-                  <div className="text-sm font-medium text-[#1c1c1a]">{j.title}</div>
-                  <div className="text-[11px] text-[#7c7c74]">{j.roleCategory || j.workMode}{j.dateApplied ? ` · Applied ${formatDate(j.dateApplied)}` : ''}</div>
+                  <div className="text-[14.5px] font-semibold text-[#252525]">{j.title}</div>
+                  <div className="text-[12px] text-[#777570]">{j.roleCategory || j.workMode}{j.dateApplied ? ` · Applied ${formatDate(j.dateApplied)}` : ''}</div>
                 </div>
                 <div className="flex items-center gap-2">
                   {j.deadline && <DeadlineBadge date={j.deadline} compact />}
@@ -228,7 +228,7 @@ export default function CompanyDetail() {
 
       {/* Permanent Company Research Notebook Sections */}
       <section className="space-y-2.5">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-[#5c5c56]">Permanent Research Notes</h2>
+        <h2 className="text-[16px] font-semibold text-[#252525] tracking-[-0.015em]">Permanent Research Notes</h2>
         <CollapsibleSection title="Research Notes" defaultOpen>
           <NotebookEditor value={company.researchNotes || ''} onSave={(v) => saveField('researchNotes', v)} placeholder="Product thesis, recent engineering posts, business model..." />
         </CollapsibleSection>
@@ -245,8 +245,8 @@ export default function CompanyDetail() {
 
 function Prop({ label, children }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-12 sm:items-center px-3.5 py-2.5 sm:py-2 gap-1 sm:gap-3">
-      <span className="sm:col-span-3 text-[11px] sm:text-xs font-medium sm:font-normal text-[#787870]">{label}</span>
+    <div className="grid grid-cols-1 sm:grid-cols-12 sm:items-center px-4 py-3 sm:py-2.5 gap-1 sm:gap-3">
+      <span className="sm:col-span-3 text-[12px] font-medium text-[#777570]">{label}</span>
       <div className="sm:col-span-9 min-w-0">{children}</div>
     </div>
   );

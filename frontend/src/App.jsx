@@ -21,23 +21,23 @@ import NotFound from './pages/NotFound';
 
 function SessionSplash({ message }) {
   return (
-    <div className="min-h-[100dvh] bg-[var(--bg-surface-alt)] flex flex-col items-center justify-center gap-3 px-4 text-center">
-      <img src="/icons/logo.png" alt="Graveyard of Ideas" className="w-11 h-11 rounded-xl" />
-      <span className="text-xs font-mono text-[var(--ink-muted)]">{message}</span>
+    <div className="min-h-[100dvh] bg-[var(--bg-page)] flex flex-col items-center justify-center gap-3.5 px-4 text-center">
+      <img src="/icons/logo.png" alt="Graveyard of Ideas" className="w-12 h-12 rounded-[14px] shadow-[0_2px_10px_rgba(37,37,37,0.08)]" />
+      <span className="text-[13px] font-medium text-[#777570]">{message}</span>
     </div>
   );
 }
 
 function NetworkErrorState({ message, onRetry }) {
   return (
-    <div className="min-h-[100dvh] bg-[var(--bg-surface-alt)] flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-sm rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 text-center space-y-3">
-        <img src="/icons/logo.png" alt="Graveyard of Ideas" className="w-11 h-11 rounded-xl mx-auto" />
-        <h1 className="text-base font-semibold text-[var(--ink-primary)]">Connection interrupted</h1>
-        <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+    <div className="min-h-[100dvh] bg-[var(--bg-page)] flex flex-col items-center justify-center p-4">
+      <div className="w-full max-w-sm ed-card p-6 text-center space-y-3.5">
+        <img src="/icons/logo.png" alt="Graveyard of Ideas" className="w-12 h-12 rounded-[14px] mx-auto" />
+        <h1 className="text-[18px] font-semibold text-[#252525]">Connection interrupted</h1>
+        <p className="text-[13.5px] text-[#777570] leading-relaxed">
           {message || 'Cannot reach the server right now. Your session is safe — please retry.'}
         </p>
-        <button type="button" onClick={onRetry} className="nb-btn-primary w-full min-h-[42px]">
+        <button type="button" onClick={onRetry} className="nb-btn-primary w-full min-h-[44px]">
           Retry connection
         </button>
       </div>

@@ -2,9 +2,21 @@ import { useState, useMemo } from 'react';
 import { Link } from 'react-router';
 import { useArchive } from '../data/archiveStore';
 import { formatDate, relativeTime } from '../types/constants';
+import PageHeader from '../Components/ui/PageHeader';
+import CategoryBadge from '../Components/ui/CategoryBadge';
 import StatusBadge from '../Components/ui/StatusBadge';
 import PriorityBadge from '../Components/ui/PriorityBadge';
+import EmptyState from '../Components/ui/EmptyState';
 import { IconLayers, IconSearch, IconArrowUpRight, IconPlus } from '../Components/ui/Icons';
+
+const TYPE_TONE = {
+  company: 'peach',
+  project: 'lavender',
+  job: 'blue',
+  opportunity: 'sage',
+  learning: 'rose',
+  skill: 'butter',
+};
 
 export default function AllRecords() {
   const { companies, projects, jobs, opportunities, skills, learningLogs, setPeekRecord, openQuickAdd } = useArchive();
@@ -20,47 +32,100 @@ export default function AllRecords() {
       ...learningLogs.map((l) => ({ id: l._id, type: 'learning', label: 'Learning', name: l.title, cat: l.type, status: l.status, priority: l.priority || 'Medium', date: l.date, updatedAt: l.updatedAt || l.createdAt, to: '/learning' })),
       ...skills.map((s) => ({ id: s._id, type: 'skill', label: 'Skill', name: s.name, cat: s.category, status: s.proficiency, priority: '—', date: '', updatedAt: s.updatedAt || s.createdAt, to: `/toolbox?skill=${encodeURIComponent(s._id)}` })),
     ];
-    return all.filter((r) => (typeFilter === 'All' || r.type === typeFilter) && (!search || `${r.name} ${r.cat || ''} ${r.status || ''}`.toLowerCase().includes(search.toLowerCase()))).sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+    return all
+      .filter((r) => (typeFilter === 'All' || r.type === typeFilter) && (!search || `${r.name} ${r.cat || ''} ${r.status || ''}`.toLowerCase().includes(search.toLowerCase())))
+      .sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
   }, [companies, projects, jobs, opportunities, skills, learningLogs, typeFilter, search]);
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold text-[#1c1c1a] tracking-tight flex items-center gap-2"><IconLayers className="w-4 h-4 text-[#52524c]" /> All Records <span className="font-mono text-xs font-normal text-[#84847c]">{records.length}</span></h1>
-        <button type="button" onClick={() => openQuickAdd('job')} className="nb-btn-primary"><IconPlus className="w-3.5 h-3.5" /> Quick Add</button>
-      </header>
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 pt-5 pb-6 sm:py-7 space-y-5">
+      <PageHeader
+        icon={IconLayers}
+        title="All Records"
+        count={records.length}
+        countTone="lavender"
+        subtitle="Unified index across your entire engineering archive"
+        actions={<button type="button" onClick={() => openQuickAdd('project')} className="nb-btn-primary"><IconPlus className="w-3.5 h-3.5" /> Quick Add</button>}
+      />
 
-      <div className="flex flex-wrap gap-2 items-center">
-        <div className="relative flex-1 min-w-[200px] max-w-sm">
-          <IconSearch className="w-3.5 h-3.5 text-[#9a9a92] absolute left-2.5 top-1/2 -translate-y-1/2" />
-          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search all records..." className="nb-input pl-8 h-8" />
+      <div className="space-y-3">
+        <div className="relative max-w-md">
+          <IconSearch className="w-4 h-4 text-[var(--ink-faint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search all records..." className="nb-input pl-9" />
         </div>
-        <div className="flex flex-wrap gap-1">
-          {['All', 'company', 'job', 'project', 'opportunity', 'learning', 'skill'].map((t) => (
-            <button key={t} type="button" onClick={() => setTypeFilter(t)} className={`h-8 px-2.5 rounded-md border text-xs capitalize cursor-pointer ${typeFilter === t ? 'bg-[#1c1c1a] text-white border-[#1c1c1a]' : 'bg-white text-[#66665f] border-[#e4e4de] hover:bg-[#f7f7f4]'}`}>{t}</button>
-          ))}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-nowrap pb-1">
+          {['All', 'company', 'job', 'project', 'opportunity', 'learning', 'skill'].map((t) => {
+            const active = typeFilter === t;
+            return (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTypeFilter(t)}
+                className={`h-9 px-3.5 rounded-full text-[13px] font-medium capitalize whitespace-nowrap cursor-pointer transition-colors ${
+                  active
+                    ? 'bg-[var(--ink-primary)] text-white'
+                    : 'bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                }`}
+              >
+                {t}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="rounded-lg border border-[#e8e8e3] bg-white overflow-x-auto">
-        <table className="nb-table">
-          <thead><tr><th>Type</th><th>Name</th><th>Category</th><th>Status</th><th>Priority</th><th>Date</th><th>Updated</th><th className="text-right">Open</th></tr></thead>
-          <tbody>
+      {records.length === 0 ? (
+        <EmptyState icon={<IconLayers className="w-6 h-6" />} title="No matching records" message="Try another search term or add your first entry." />
+      ) : (
+        <>
+          <div className="md:hidden space-y-2.5">
             {records.map((r) => (
-              <tr key={`${r.type}-${r.id}`} onClick={() => r.type !== 'skill' && setPeekRecord({ type: r.type, id: r.id })} className="cursor-pointer">
-                <td className="font-mono text-[10px] uppercase text-[#787870]">{r.label}</td>
-                <td className="font-medium text-[#1c1c1a]">{r.name}</td>
-                <td className="text-xs text-[#66665f]">{r.cat || '—'}</td>
-                <td><StatusBadge status={r.status} /></td>
-                <td>{r.priority === '—' ? <span className="text-[#9b9b93]">—</span> : <PriorityBadge priority={r.priority} />}</td>
-                <td className="font-mono text-[11px] text-[#7c7c74] whitespace-nowrap">{r.date ? formatDate(r.date) : '—'}</td>
-                <td className="font-mono text-[11px] text-[#84847c] whitespace-nowrap">{relativeTime(r.updatedAt)}</td>
-                <td className="text-right" onClick={(e) => e.stopPropagation()}><Link to={r.to} className="nb-btn-ghost h-7 px-1.5"><IconArrowUpRight className="w-3.5 h-3.5" /></Link></td>
-              </tr>
+              <div
+                key={`${r.type}-${r.id}`}
+                onClick={() => r.type !== 'skill' && setPeekRecord({ type: r.type, id: r.id })}
+                className="ed-card p-4 space-y-2 cursor-pointer active:scale-[0.99] transition-transform"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 space-y-1">
+                    <CategoryBadge tone={TYPE_TONE[r.type] || 'neutral'}>{r.label}</CategoryBadge>
+                    <h3 className="text-[16px] font-semibold text-[var(--ink-primary)] leading-snug truncate">{r.name}</h3>
+                  </div>
+                  <Link to={r.to} onClick={(e) => e.stopPropagation()} className="w-9 h-9 rounded-xl flex items-center justify-center text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] shrink-0">
+                    <IconArrowUpRight className="w-4 h-4" />
+                  </Link>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <StatusBadge status={r.status} />
+                    {r.priority !== '—' && <PriorityBadge priority={r.priority} />}
+                  </div>
+                  <span className="font-mono text-[11px] text-[var(--ink-faint)]">{relativeTime(r.updatedAt)}</span>
+                </div>
+              </div>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </div>
+
+          <div className="hidden md:block ed-card overflow-x-auto">
+            <table className="nb-table">
+              <thead><tr><th>Type</th><th>Name</th><th>Category</th><th>Status</th><th>Priority</th><th>Date</th><th>Updated</th><th className="text-right">Open</th></tr></thead>
+              <tbody>
+                {records.map((r) => (
+                  <tr key={`${r.type}-${r.id}`} onClick={() => r.type !== 'skill' && setPeekRecord({ type: r.type, id: r.id })} className="cursor-pointer">
+                    <td><CategoryBadge tone={TYPE_TONE[r.type] || 'neutral'}>{r.label}</CategoryBadge></td>
+                    <td className="text-[15px] font-semibold text-[var(--ink-primary)]">{r.name}</td>
+                    <td className="text-[13px] text-[var(--ink-secondary)]">{r.cat || '—'}</td>
+                    <td><StatusBadge status={r.status} /></td>
+                    <td>{r.priority === '—' ? <span className="text-[var(--ink-faint)]">—</span> : <PriorityBadge priority={r.priority} />}</td>
+                    <td className="font-mono text-[12px] text-[var(--ink-secondary)] whitespace-nowrap">{r.date ? formatDate(r.date) : '—'}</td>
+                    <td className="font-mono text-[12px] text-[var(--ink-faint)] whitespace-nowrap">{relativeTime(r.updatedAt)}</td>
+                    <td className="text-right" onClick={(e) => e.stopPropagation()}><Link to={r.to} className="nb-btn-ghost w-8 h-8 px-0"><IconArrowUpRight className="w-4 h-4" /></Link></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { createContext, useContext, useState, useEffect, useCallback, useRef } f
 import { makeClientId, normalizeProjectStatus } from '../types/constants';
 import { clearServiceWorkerCaches } from '../utils/registerSW';
 import { setAuthToken as setApiMemoryToken, removeAuthToken as clearApiMemoryToken } from '../utils/api';
-import { DEFAULT_APPEARANCE, applyAppearance, clearThemeHint } from '../utils/theme';
+import { DEFAULT_APPEARANCE } from '../utils/theme';
 
 // Relative /api uses the same-origin proxy (Vercel rewrite in prod, Vite proxy in dev)
 // so HttpOnly refresh cookies are first-party and never blocked as third-party cookies.
@@ -160,23 +160,19 @@ export function ArchiveProvider({ children }) {
     });
   }, []);
 
-  // Apply appearance instantly whenever settings change & track OS theme changes when set to 'system'
+  // Single fixed Soft Pastel Editorial light theme (no theme-switcher flicker)
   useEffect(() => {
-    if (!user) return;
-    applyAppearance(settings, { persistHint: true });
-    if (settings.theme !== 'system' || !window.matchMedia) return;
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const onChange = () => applyAppearance(settings, { persistHint: true });
-    mq.addEventListener?.('change', onChange);
-    return () => mq.removeEventListener?.('change', onChange);
-  }, [settings, user]);
+    try { localStorage.removeItem('graveyard_appearance_hint_v1'); } catch {}
+    document.documentElement.removeAttribute('data-theme');
+    document.documentElement.removeAttribute('data-theme-pref');
+    document.documentElement.removeAttribute('data-contrast');
+  }, []);
 
   const applyUserSession = useCallback(
     (nextUser, workspacePayload) => {
       const mergedSettings = { ...DEFAULT_SETTINGS, ...(nextUser?.settings || {}) };
       setUser(nextUser);
       setSettings(mergedSettings);
-      applyAppearance(mergedSettings, { persistHint: true });
       setViewPrefs(loadUserViewPrefs(nextUser?._id));
       applyWorkspace(workspacePayload || emptyWorkspace());
     },
@@ -189,7 +185,6 @@ export function ArchiveProvider({ children }) {
     setUser(null);
     setData(emptyWorkspace());
     setSettings(DEFAULT_SETTINGS);
-    clearThemeHint();
     setViewPrefs(DEFAULT_VIEW_PREFS);
     setPeekRecord(null);
     setCommandOpen(false);

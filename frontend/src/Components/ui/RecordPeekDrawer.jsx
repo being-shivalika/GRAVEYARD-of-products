@@ -81,70 +81,70 @@ export default function RecordPeekDrawer() {
   return (
     <div className="fixed inset-0 z-50 flex justify-end pointer-events-none">
       <div className="fixed inset-0 bg-black/20 pointer-events-auto" onClick={() => setPeekRecord(null)} />
-      <aside className="relative z-10 w-full max-w-md h-full bg-white border-l border-[#e4e4de] shadow-2xl flex flex-col pointer-events-auto animate-slide-in-right">
-        <div className="h-12 px-4 border-b border-[#ecece7] flex items-center justify-between gap-2 shrink-0">
-          <div className="flex items-center gap-1.5">
+      <aside className="relative z-10 w-full max-w-md h-full bg-[var(--bg-page)] shadow-[0_0_50px_rgba(37,37,37,0.14)] flex flex-col pointer-events-auto animate-slide-in-right">
+        <div className="h-14 px-5 border-b border-[var(--border-light)] flex items-center justify-between gap-2 shrink-0 bg-[var(--bg-page)]">
+          <div className="flex items-center gap-2">
             {type !== 'learning' && (
-              <Link to={fullUrl} onClick={() => setPeekRecord(null)} className="nb-btn-secondary h-7 px-2.5 text-[11px]">
-                Open page <IconArrowUpRight className="w-3 h-3" />
+              <Link to={fullUrl} onClick={() => setPeekRecord(null)} className="nb-btn-secondary h-9 px-3 text-[12px]">
+                Open page <IconArrowUpRight className="w-3.5 h-3.5" />
               </Link>
             )}
             {extUrl && (
-              <a href={extUrl} target="_blank" rel="noopener noreferrer" className="nb-btn-ghost h-7 px-2"><IconExternal className="w-3.5 h-3.5" /></a>
+              <a href={extUrl} target="_blank" rel="noopener noreferrer" className="nb-btn-ghost w-9 h-9 px-0"><IconExternal className="w-4 h-4" /></a>
             )}
           </div>
           <div className="flex items-center gap-1">
-            <button type="button" onClick={onDelete} className="nb-btn-ghost h-7 px-2 text-[#9f2d3f] hover:bg-[#fff1f2]"><IconTrash className="w-3.5 h-3.5" /></button>
-            <button type="button" onClick={() => setPeekRecord(null)} className="nb-btn-ghost h-7 px-2"><IconX className="w-4 h-4" /></button>
+            <button type="button" onClick={onDelete} className="w-9 h-9 flex items-center justify-center rounded-xl text-[var(--danger-ink)] hover:bg-[var(--danger-bg)] cursor-pointer"><IconTrash className="w-4 h-4" /></button>
+            <button type="button" onClick={() => setPeekRecord(null)} className="w-9 h-9 flex items-center justify-center rounded-xl text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)] cursor-pointer"><IconX className="w-4 h-4" /></button>
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 space-y-5">
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
           <div>
-            <div className="font-mono text-[10px] uppercase tracking-wider text-[#84847c] mb-1">{type} · {sub}</div>
-            <h2 className="text-xl font-semibold text-[#1c1c1a] leading-snug">{title}</h2>
-            <div className="flex flex-wrap gap-1.5 mt-3">
+            <div className="text-[12px] font-medium uppercase tracking-wider text-[var(--ink-faint)] mb-1.5">{type}{sub ? ` · ${sub}` : ''}</div>
+            <h2 className="text-[22px] font-bold text-[var(--ink-primary)] leading-snug tracking-[-0.02em]">{title}</h2>
+            <div className="flex flex-wrap gap-2 mt-3">
               {item.status && <StatusBadge status={item.status} />}
               <PriorityBadge priority={item.priority || 'Medium'} />
               {item.deadline && <DeadlineBadge date={item.deadline} compact />}
-              {item.remoteIndia && <span className="px-2 py-0.5 rounded-full border border-[#bbf7d0] bg-[#f0fdf4] text-[10px] font-mono text-[#166534]">Remote India</span>}
+              {item.remoteIndia && <span className="px-2.5 py-0.5 rounded-full bg-[var(--pastel-sage)] text-[11px] font-medium text-[var(--pastel-sage-ink)]">Remote India</span>}
             </div>
           </div>
 
-          <div className="rounded-md border border-[#e8e8e3] bg-[#fafaf8] divide-y divide-[#ecece7] text-xs">
+          <div className="ed-card divide-y divide-[var(--border-light)] text-[13px] overflow-hidden">
             {onStatus && (
-              <div className="px-3 py-2 flex items-center justify-between">
-                <span className="text-[#787870]">Status</span>
+              <div className="px-4 py-3 flex items-center justify-between gap-2">
+                <span className="text-[var(--ink-secondary)]">Status</span>
                 <select value={item.status} onChange={(e) => onStatus(e.target.value)} className="nb-select-inline">
                   {statuses.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
               </div>
             )}
             {onPriority && (
-              <div className="px-3 py-2 flex items-center justify-between">
-                <span className="text-[#787870]">Priority</span>
+              <div className="px-4 py-3 flex items-center justify-between gap-2">
+                <span className="text-[var(--ink-secondary)]">Priority</span>
                 <select value={item.priority || 'Medium'} onChange={(e) => onPriority(e.target.value)} className="nb-select-inline">
                   {PRIORITIES.map((p) => <option key={p} value={p}>{p}</option>)}
                 </select>
               </div>
             )}
-            <div className="px-3 py-2 flex items-center justify-between">
-              <span className="text-[#787870]">Updated</span>
-              <span className="font-mono text-[#44443f]">{formatDate(item.updatedAt || item.createdAt)}</span>
+            <div className="px-4 py-3 flex items-center justify-between gap-2">
+              <span className="text-[var(--ink-secondary)]">Updated</span>
+              <span className="font-mono text-[12px] text-[var(--ink-primary)]">{formatDate(item.updatedAt || item.createdAt)}</span>
             </div>
           </div>
 
           {summary && (
-            <div className="space-y-1">
-              <div className="nb-label">Summary</div>
-              <p className="text-sm text-[#40403b] leading-relaxed whitespace-pre-wrap">{summary}</p>
+            <div className="ed-card p-4 space-y-1.5">
+              <div className="nb-label mb-0">Summary</div>
+              <p className="text-[14px] text-[var(--ink-primary)] leading-relaxed whitespace-pre-wrap">{summary}</p>
             </div>
           )}
 
           {item.takeaways && (
-            <div className="space-y-1">
-              <div className="nb-label">Key Takeaways</div>
-              <p className="text-sm text-[#40403b] leading-relaxed whitespace-pre-wrap">{item.takeaways}</p>
+            <div className="p-4 rounded-[18px] bg-[var(--pastel-butter)]/70 space-y-1.5">
+              <div className="text-[12px] font-semibold text-[var(--pastel-butter-ink)]">Key Takeaways</div>
+              <p className="text-[14px] text-[var(--ink-primary)] leading-relaxed whitespace-pre-wrap">{item.takeaways}</p>
             </div>
           )}
         </div>

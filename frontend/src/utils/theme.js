@@ -124,8 +124,16 @@ export function computeAccentTokens(rawHex, resolvedMode = 'light') {
     : mixHex(accent, contrastRatio(accent, '#ffffff') > 3 ? '#ffffff' : '#000000', 0.14);
 
   const { r, g, b } = hexToRgb(accentText);
-  const accentSoft = isDark ? `rgba(${r}, ${g}, ${b}, 0.16)` : `rgba(${r}, ${g}, ${b}, 0.09)`;
-  const accentBorder = isDark ? `rgba(${r}, ${g}, ${b}, 0.42)` : `rgba(${r}, ${g}, ${b}, 0.30)`;
+  const accentSoft = isDefaultCharcoal
+    ? (isDark ? '#25202e' : '#eee7f7')
+    : isDark
+    ? `rgba(${r}, ${g}, ${b}, 0.16)`
+    : `rgba(${r}, ${g}, ${b}, 0.09)`;
+  const accentBorder = isDefaultCharcoal
+    ? (isDark ? '#3c344a' : '#dcd1eb')
+    : isDark
+    ? `rgba(${r}, ${g}, ${b}, 0.42)`
+    : `rgba(${r}, ${g}, ${b}, 0.30)`;
   const accentRing = isDark ? `rgba(${r}, ${g}, ${b}, 0.40)` : `rgba(${r}, ${g}, ${b}, 0.22)`;
 
   return {

@@ -5,16 +5,16 @@ export default function ToastContainer() {
   if (!toasts.length) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-[80] flex flex-col gap-2 pointer-events-none">
+    <div className="fixed bottom-20 lg:bottom-5 right-4 left-4 sm:left-auto z-[80] flex flex-col items-stretch sm:items-end gap-2 pointer-events-none">
       {toasts.map((t) => {
         const tone =
           t.tone === 'success'
-            ? 'border-[#bbf7d0] bg-[#f0fdf4] text-[#166534]'
+            ? 'bg-[#e7efe4] text-[#3d5238] border-[#d3e0ce]'
             : t.tone === 'error'
-            ? 'border-[#fecdd3] bg-[#fff1f2] text-[#9f1239]'
-            : 'border-[#e4e4de] bg-white text-[#1c1c1a]';
+            ? 'bg-[#f2e4e7] text-[#6b3b45] border-[#e2c9cf]'
+            : 'bg-white text-[#252525] border-[#e0dcd3]';
         return (
-          <div key={t.id} className={`px-3.5 py-2 rounded-md border shadow-md text-xs font-medium animate-fade-in ${tone}`}>
+          <div key={t.id} className={`px-4 py-2.5 rounded-[14px] border shadow-[0_4px_14px_rgba(37,37,37,0.08)] text-[13px] font-medium animate-fade-in ${tone}`}>
             {t.message}
           </div>
         );

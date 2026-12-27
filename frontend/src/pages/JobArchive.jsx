@@ -9,6 +9,7 @@ import {
   formatDate,
   relativeTime,
 } from '../types/constants';
+import PageHeader from '../Components/ui/PageHeader';
 import StatusBadge from '../Components/ui/StatusBadge';
 import PriorityBadge from '../Components/ui/PriorityBadge';
 import DeadlineBadge from '../Components/ui/DeadlineBadge';
@@ -27,12 +28,12 @@ import {
 } from '../Components/ui/Icons';
 
 const SAVED_VIEWS = [
-  { id: 'all', label: 'All Applications' },
-  { id: 'active', label: 'Active Applications' },
-  { id: 'inProgress', label: 'Applications in Progress' },
-  { id: 'deadlines', label: 'Upcoming Deadlines' },
-  { id: 'interviews', label: 'Interview Pipeline' },
-  { id: 'results', label: 'Offers and Results' },
+  { id: 'all', label: 'All' },
+  { id: 'active', label: 'Active' },
+  { id: 'inProgress', label: 'In Progress' },
+  { id: 'deadlines', label: 'Deadlines' },
+  { id: 'interviews', label: 'Interviews' },
+  { id: 'results', label: 'Results' },
 ];
 
 const COLUMNS = [
@@ -40,11 +41,20 @@ const COLUMNS = [
   { id: 'category', label: 'Role Category' },
   { id: 'status', label: 'Status' },
   { id: 'priority', label: 'Priority' },
-  { id: 'mode', label: 'Mode / Stipend' },
+  { id: 'mode', label: 'Mode / Comp' },
   { id: 'deadline', label: 'Deadline' },
   { id: 'skills', label: 'Skill Match' },
   { id: 'updated', label: 'Updated' },
 ];
+
+function getJobSurface(status) {
+  if (['Interviewing', 'Interview', 'Rejected'].includes(status)) return 'var(--pastel-rose)';
+  if (status === 'Offer') return 'var(--pastel-sage)';
+  if (status === 'Preparing') return 'var(--pastel-butter)';
+  if (status === 'Assessment') return 'var(--pastel-peach)';
+  if (status === 'Applied') return 'var(--pastel-lavender)';
+  return 'var(--pastel-blue)';
+}
 
 export default function JobArchive() {
   const {
@@ -120,65 +130,67 @@ export default function JobArchive() {
   };
 
   return (
-    <div className="max-w-[1500px] mx-auto px-4 sm:px-6 py-5 space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-semibold text-[#1c1c1a] tracking-tight flex items-center gap-2">
-            <IconVampire className="w-4 h-4 text-[#52524c]" />
-            Job Applications
-            <span className="font-mono text-xs font-normal text-[#84847c]">{filtered.length}</span>
-          </h1>
-          <p className="text-xs text-[#787870]">Opportunity Tracker · 11-stage pipeline linked to {companies.length} companies</p>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <ViewSwitcher
-            views={[
-              { id: 'table', label: 'Table', icon: IconTable },
-              { id: 'kanban', label: 'Pipeline', icon: IconBoard },
-              { id: 'compact', label: 'Compact', icon: IconList },
-            ]}
-            active={view}
-            onChange={setView}
-          />
-          {view === 'table' && (
-            <ColumnToggle columns={COLUMNS} visible={visibleCols} onToggle={(id) => setVisibleCols((p) => ({ ...p, [id]: p[id] === false ? true : false }))} />
-          )}
-          <button type="button" onClick={() => openQuickAdd('job')} className="nb-btn-primary">
-            <IconPlus className="w-3.5 h-3.5" /> New Application
-          </button>
-        </div>
-      </header>
+    <div className="max-w-[1500px] mx-auto px-4 sm:px-6 pt-5 pb-6 sm:py-7 space-y-5">
+      <PageHeader
+        icon={IconVampire}
+        title="Job Applications"
+        count={filtered.length}
+        countTone="blue"
+        subtitle={`11-stage pipeline linked to ${companies.length} companies`}
+        actions={
+          <>
+            <ViewSwitcher
+              views={[
+                { id: 'table', label: 'Table', icon: IconTable },
+                { id: 'kanban', label: 'Pipeline', icon: IconBoard },
+                { id: 'compact', label: 'List', icon: IconList },
+              ]}
+              active={view}
+              onChange={setView}
+            />
+            {view === 'table' && (
+              <ColumnToggle columns={COLUMNS} visible={visibleCols} onToggle={(id) => setVisibleCols((p) => ({ ...p, [id]: p[id] === false ? true : false }))} />
+            )}
+            <button type="button" onClick={() => openQuickAdd('job')} className="nb-btn-primary">
+              <IconPlus className="w-3.5 h-3.5" /> New Application
+            </button>
+          </>
+        }
+      />
 
-      {/* Saved Database Views */}
-      <div className="flex items-center gap-1 border-b border-[#ecece7] pb-2 overflow-x-auto no-scrollbar flex-nowrap">
+      {/* Saved View Pills */}
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-nowrap pb-1">
         {SAVED_VIEWS.map((sv) => {
           const count = jobs.filter((j) => matchSavedView(j, sv.id)).length;
+          const active = savedView === sv.id;
           return (
             <button
               key={sv.id}
               type="button"
               onClick={() => setSavedView(sv.id)}
-              className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                savedView === sv.id ? 'bg-[#efefec] text-[#1c1c1a]' : 'text-[#73736b] hover:text-[#1c1c1a] hover:bg-[#f7f7f4]'
+              className={`h-9 px-3.5 rounded-full text-[13px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                active
+                  ? 'bg-[var(--pastel-blue)] text-[var(--pastel-blue-ink)]'
+                  : 'bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
               }`}
             >
-              {sv.label} <span className="font-mono text-[10px] text-[#96968e] ml-0.5">{count}</span>
+              {sv.label} <span className="font-mono text-[11px] opacity-70 ml-0.5">{count}</span>
             </button>
           );
         })}
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2.5">
         <div className="relative flex-1 min-w-[200px] max-w-sm">
-          <IconSearch className="w-3.5 h-3.5 text-[#9a9a92] absolute left-2.5 top-1/2 -translate-y-1/2" />
-          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search roles, companies, skills..." className="nb-input pl-8 h-8" />
+          <IconSearch className="w-4 h-4 text-[var(--ink-faint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search roles, companies, skills..." className="nb-input pl-9" />
         </div>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="nb-input w-auto h-8 text-xs">
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="nb-input w-auto text-[13px]">
           <option value="All">Status: All</option>
           {JOB_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
-        <select value={modeFilter} onChange={(e) => setModeFilter(e.target.value)} className="nb-input w-auto h-8 text-xs">
+        <select value={modeFilter} onChange={(e) => setModeFilter(e.target.value)} className="nb-input w-auto text-[13px]">
           <option value="All">Mode: All</option>
           <option value="Remote">Remote</option>
           <option value="Hybrid">Hybrid</option>
@@ -188,7 +200,8 @@ export default function JobArchive() {
 
       {filtered.length === 0 ? (
         <EmptyState
-          icon={<IconVampire className="w-8 h-8" />}
+          icon={<IconVampire className="w-6 h-6" />}
+          tone="blue"
           title="No applications in this view"
           message="Track roles linked to companies and prepare in the 14-section workspace."
           actionLabel="New Application"
@@ -196,8 +209,8 @@ export default function JobArchive() {
         />
       ) : view === 'table' ? (
         <>
-          {/* Mobile Application Cards */}
-          <div className="md:hidden space-y-2.5">
+          {/* Mobile Stage-Tinted Application Cards */}
+          <div className="md:hidden space-y-3">
             {filtered.map((j) => {
               const req = (j.prep?.requiredSkills || []).length;
               const match = (j.prep?.matchingSkills || []).length;
@@ -205,28 +218,29 @@ export default function JobArchive() {
                 <div
                   key={j._id}
                   onClick={() => setPeekRecord({ type: 'job', id: j._id })}
-                  className="p-3.5 rounded-xl border border-[#e8e8e3] bg-white active:bg-[#fafaf8] space-y-2.5 cursor-pointer"
+                  className="p-4 rounded-[20px] space-y-2.5 cursor-pointer transition-transform active:scale-[0.99]"
+                  style={{ backgroundColor: getJobSurface(j.status) }}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold text-[#1c1c1a] truncate">{j.title}</div>
-                      <div className="text-xs text-[#2563eb] truncate">{j.company || 'Unlinked company'}</div>
+                      <h3 className="text-[17px] font-semibold text-[var(--ink-primary)] leading-snug truncate">{j.title}</h3>
+                      <div className="text-[13px] font-medium text-[var(--ink-secondary)] truncate mt-0.5">{j.company || 'Unlinked company'}</div>
                     </div>
-                    <StatusBadge status={j.status} />
+                    <StatusBadge status={j.status} className="bg-[var(--bg-surface)]/80" />
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#66665f]">
-                    <PriorityBadge priority={j.priority || 'Medium'} />
+                  <div className="flex flex-wrap items-center gap-2 text-[12px] text-[var(--ink-secondary)]">
+                    <PriorityBadge priority={j.priority || 'Medium'} className="bg-[var(--bg-surface)]/75" />
                     {j.workMode && <span>{j.workMode}</span>}
                     {j.salaryRange && <span className="font-mono">{j.salaryRange}</span>}
-                    {req > 0 && <span className={`font-mono ${match === req ? 'text-[#166534]' : 'text-[#9f1239]'}`}>{match}/{req} skills</span>}
+                    {req > 0 && <span className="font-mono">{match}/{req} skills</span>}
                   </div>
-                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#f2f2ee]">
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-black/5">
                     <div>
-                      {j.deadline ? <DeadlineBadge date={j.deadline} compact /> : <span className="text-[11px] text-[#8a8a82]">{j.dateApplied ? `Applied ${formatDate(j.dateApplied)}` : relativeTime(j.updatedAt || j.createdAt)}</span>}
+                      {j.deadline ? <DeadlineBadge date={j.deadline} compact /> : <span className="text-[12px] text-[var(--ink-secondary)]">{j.dateApplied ? `Applied ${formatDate(j.dateApplied)}` : relativeTime(j.updatedAt || j.createdAt)}</span>}
                     </div>
-                    <div className="inline-flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                      <Link to={`/jobs/${j._id}`} className="w-9 h-9 flex items-center justify-center rounded-md text-[#52524c] hover:bg-[#f2f2ee]" title="Open prep page"><IconArrowUpRight className="w-4 h-4" /></Link>
-                      <button type="button" onClick={(e) => handleDelete(e, j)} className="w-9 h-9 flex items-center justify-center rounded-md text-[#787870] hover:text-[#9f2d3f] hover:bg-[#fff1f2]" aria-label="Delete application"><IconTrash className="w-4 h-4" /></button>
+                    <div className="inline-flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
+                      <Link to={`/jobs/${j._id}`} className="w-9 h-9 flex items-center justify-center rounded-xl text-[var(--ink-primary)] hover:bg-white/60" title="Open prep page"><IconArrowUpRight className="w-4 h-4" /></Link>
+                      <button type="button" onClick={(e) => handleDelete(e, j)} className="w-9 h-9 flex items-center justify-center rounded-xl text-[var(--danger-ink)] hover:bg-white/60" aria-label="Delete application"><IconTrash className="w-4 h-4" /></button>
                     </div>
                   </div>
                 </div>
@@ -234,139 +248,139 @@ export default function JobArchive() {
             })}
           </div>
 
-          {/* Desktop Table */}
-          <div className="hidden md:block rounded-lg border border-[#e8e8e3] bg-white overflow-x-auto">
-          <table className="nb-table">
-            <thead>
-              <tr>
-                <th onClick={() => toggleSort('name')} className="cursor-pointer hover:text-[#1c1c1a]">
-                  <span className="inline-flex items-center gap-1">Position / Company <IconSort className="w-3 h-3" /></span>
-                </th>
-                {colVisible('category') && <th>Category</th>}
-                {colVisible('status') && <th onClick={() => toggleSort('status')} className="cursor-pointer hover:text-[#1c1c1a]">Status</th>}
-                {colVisible('priority') && <th onClick={() => toggleSort('priority')} className="cursor-pointer hover:text-[#1c1c1a]">Priority</th>}
-                {colVisible('mode') && <th>Mode / Comp</th>}
-                {colVisible('deadline') && <th onClick={() => toggleSort('deadline')} className="cursor-pointer hover:text-[#1c1c1a]">Deadline</th>}
-                {colVisible('skills') && <th>Skill Match</th>}
-                {colVisible('updated') && <th onClick={() => toggleSort('updated')} className="cursor-pointer hover:text-[#1c1c1a]">Updated</th>}
-                <th className="text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((j) => {
-                const req = (j.prep?.requiredSkills || []).length;
-                const match = (j.prep?.matchingSkills || []).length;
-                return (
-                  <tr key={j._id} onClick={() => setPeekRecord({ type: 'job', id: j._id })} className="cursor-pointer">
-                    <td>
-                      <div className="font-medium text-[#1c1c1a]">{j.title}</div>
-                      {j.companyId ? (
-                        <Link to={`/companies/${j.companyId}`} onClick={(e) => e.stopPropagation()} className="text-[11px] text-[#2563eb] hover:underline">
-                          {j.company}
-                        </Link>
-                      ) : (
-                        <div className="text-[11px] text-[#7c7c74]">{j.company}</div>
+          {/* Desktop Editorial Table */}
+          <div className="hidden md:block ed-card overflow-x-auto">
+            <table className="nb-table">
+              <thead>
+                <tr>
+                  <th onClick={() => toggleSort('name')} className="cursor-pointer hover:text-[var(--ink-primary)]">
+                    <span className="inline-flex items-center gap-1">Position / Company <IconSort className="w-3 h-3" /></span>
+                  </th>
+                  {colVisible('category') && <th>Category</th>}
+                  {colVisible('status') && <th onClick={() => toggleSort('status')} className="cursor-pointer hover:text-[var(--ink-primary)]">Status</th>}
+                  {colVisible('priority') && <th onClick={() => toggleSort('priority')} className="cursor-pointer hover:text-[var(--ink-primary)]">Priority</th>}
+                  {colVisible('mode') && <th>Mode / Comp</th>}
+                  {colVisible('deadline') && <th onClick={() => toggleSort('deadline')} className="cursor-pointer hover:text-[var(--ink-primary)]">Deadline</th>}
+                  {colVisible('skills') && <th>Skill Match</th>}
+                  {colVisible('updated') && <th onClick={() => toggleSort('updated')} className="cursor-pointer hover:text-[var(--ink-primary)]">Updated</th>}
+                  <th className="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((j) => {
+                  const req = (j.prep?.requiredSkills || []).length;
+                  const match = (j.prep?.matchingSkills || []).length;
+                  return (
+                    <tr key={j._id} onClick={() => setPeekRecord({ type: 'job', id: j._id })} className="cursor-pointer">
+                      <td>
+                        <div className="text-[15px] font-semibold text-[var(--ink-primary)]">{j.title}</div>
+                        {j.companyId ? (
+                          <Link to={`/companies/${j.companyId}`} onClick={(e) => e.stopPropagation()} className="text-[13px] font-medium text-[var(--pastel-blue-ink)] hover:underline">
+                            {j.company}
+                          </Link>
+                        ) : (
+                          <div className="text-[13px] text-[var(--ink-secondary)]">{j.company}</div>
+                        )}
+                      </td>
+                      {colVisible('category') && <td className="text-[13px] text-[var(--ink-secondary)] whitespace-nowrap">{j.roleCategory || '—'}</td>}
+                      {colVisible('status') && (
+                        <td onClick={(e) => e.stopPropagation()}>
+                          <select
+                            value={j.status}
+                            onChange={(e) => {
+                              updateJob(j._id, {
+                                status: e.target.value,
+                                ...(e.target.value === 'Applied' && !j.dateApplied ? { dateApplied: new Date().toISOString().split('T')[0] } : {}),
+                              });
+                              pushToast(`${j.company} → ${e.target.value}`, 'success');
+                            }}
+                            className="nb-select-inline"
+                          >
+                            {JOB_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                          </select>
+                        </td>
                       )}
-                    </td>
-                    {colVisible('category') && <td className="text-xs text-[#66665f] whitespace-nowrap">{j.roleCategory || '—'}</td>}
-                    {colVisible('status') && (
-                      <td onClick={(e) => e.stopPropagation()}>
-                        <select
-                          value={j.status}
-                          onChange={(e) => {
-                            updateJob(j._id, {
-                              status: e.target.value,
-                              ...(e.target.value === 'Applied' && !j.dateApplied ? { dateApplied: new Date().toISOString().split('T')[0] } : {}),
-                            });
-                            pushToast(`${j.company} → ${e.target.value}`, 'success');
-                          }}
-                          className="nb-select-inline"
-                        >
-                          {JOB_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-                        </select>
+                      {colVisible('priority') && (
+                        <td onClick={(e) => e.stopPropagation()}>
+                          <select value={j.priority || 'Medium'} onChange={(e) => updateJob(j._id, { priority: e.target.value })} className="nb-select-inline">
+                            {PRIORITIES.map((p) => <option key={p} value={p}>{p}</option>)}
+                          </select>
+                        </td>
+                      )}
+                      {colVisible('mode') && (
+                        <td className="text-[13px] text-[var(--ink-secondary)] whitespace-nowrap">
+                          <div>{j.workMode}</div>
+                          {j.salaryRange && <div className="font-mono text-[11px] text-[var(--ink-faint)]">{j.salaryRange}</div>}
+                        </td>
+                      )}
+                      {colVisible('deadline') && (
+                        <td className="whitespace-nowrap">
+                          {j.deadline ? <DeadlineBadge date={j.deadline} compact /> : <span className="text-[12px] text-[var(--ink-faint)]">{j.dateApplied ? `Applied ${formatDate(j.dateApplied)}` : '—'}</span>}
+                        </td>
+                      )}
+                      {colVisible('skills') && (
+                        <td className="font-mono text-[12px] whitespace-nowrap">
+                          {req > 0 ? <span className={match === req ? 'text-[var(--pastel-sage-ink)]' : 'text-[var(--pastel-rose-ink)]'}>{match}/{req}</span> : '—'}
+                        </td>
+                      )}
+                      {colVisible('updated') && <td className="font-mono text-[12px] text-[var(--ink-faint)] whitespace-nowrap">{relativeTime(j.updatedAt || j.createdAt)}</td>}
+                      <td className="text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                        <div className="inline-flex items-center gap-0.5">
+                          <Link to={`/jobs/${j._id}`} className="nb-btn-ghost w-8 h-8 px-0" title="Open prep page"><IconArrowUpRight className="w-4 h-4" /></Link>
+                          <button type="button" onClick={(e) => handleDelete(e, j)} className="nb-btn-ghost w-8 h-8 px-0 hover:text-[var(--danger-ink)]"><IconTrash className="w-4 h-4" /></button>
+                        </div>
                       </td>
-                    )}
-                    {colVisible('priority') && (
-                      <td onClick={(e) => e.stopPropagation()}>
-                        <select value={j.priority || 'Medium'} onChange={(e) => updateJob(j._id, { priority: e.target.value })} className="nb-select-inline">
-                          {PRIORITIES.map((p) => <option key={p} value={p}>{p}</option>)}
-                        </select>
-                      </td>
-                    )}
-                    {colVisible('mode') && (
-                      <td className="text-xs text-[#5c5c56] whitespace-nowrap">
-                        <div>{j.workMode}</div>
-                        {j.salaryRange && <div className="font-mono text-[10px] text-[#84847c]">{j.salaryRange}</div>}
-                      </td>
-                    )}
-                    {colVisible('deadline') && (
-                      <td className="whitespace-nowrap">
-                        {j.deadline ? <DeadlineBadge date={j.deadline} compact /> : <span className="text-xs text-[#9b9b93]">{j.dateApplied ? `Applied ${formatDate(j.dateApplied)}` : '—'}</span>}
-                      </td>
-                    )}
-                    {colVisible('skills') && (
-                      <td className="font-mono text-[11px] whitespace-nowrap">
-                        {req > 0 ? <span className={match === req ? 'text-[#166534]' : 'text-[#9f1239]'}>{match}/{req}</span> : '—'}
-                      </td>
-                    )}
-                    {colVisible('updated') && <td className="font-mono text-[11px] text-[#84847c] whitespace-nowrap">{relativeTime(j.updatedAt || j.createdAt)}</td>}
-                    <td className="text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                      <div className="inline-flex items-center gap-0.5">
-                        <Link to={`/jobs/${j._id}`} className="nb-btn-ghost h-7 px-1.5" title="Open prep page"><IconArrowUpRight className="w-3.5 h-3.5" /></Link>
-                        <button type="button" onClick={(e) => handleDelete(e, j)} className="nb-btn-ghost h-7 px-1.5 hover:text-[#9f2d3f]"><IconTrash className="w-3.5 h-3.5" /></button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         </>
       ) : view === 'kanban' ? (
-        <div className="overflow-x-auto pb-4">
-          <div className="flex gap-2.5 min-w-max items-start">
+        <div className="overflow-x-auto pb-4 no-scrollbar">
+          <div className="flex gap-3 min-w-max items-start">
             {JOB_STATUSES.map((st) => {
               const items = filtered.filter((j) => j.status === st);
               return (
-                <div key={st} className="w-60 shrink-0 rounded-lg border border-[#e8e8e3] bg-[#fafaf8] p-2 space-y-2">
-                  <div className="flex items-center justify-between px-1 py-0.5">
-                    <span className="text-[11px] font-medium text-[#40403b] truncate">{st}</span>
-                    <span className="font-mono text-[10px] text-[#8c8c84]">{items.length}</span>
+                <div key={st} className="w-64 shrink-0 rounded-[20px] bg-[var(--bg-surface-alt)] p-3 space-y-2.5">
+                  <div className="flex items-center justify-between px-1">
+                    <StatusBadge status={st} />
+                    <span className="font-mono text-[11px] text-[var(--ink-faint)]">{items.length}</span>
                   </div>
                   {items.map((j) => (
                     <div
                       key={j._id}
                       onClick={() => setPeekRecord({ type: 'job', id: j._id })}
-                      className="p-2.5 rounded-md border border-[#e5e5e0] bg-white hover:border-[#c6c6be] cursor-pointer space-y-1.5"
+                      className="ed-card p-3.5 cursor-pointer space-y-2 active:scale-[0.99] transition-transform"
                     >
-                      <div className="text-[10px] font-medium text-[#2563eb]">{j.company}</div>
-                      <div className="text-[13px] font-medium text-[#1c1c1a] leading-snug">{j.title}</div>
+                      <div className="text-[12px] font-medium text-[var(--pastel-blue-ink)]">{j.company}</div>
+                      <div className="text-[15px] font-semibold text-[var(--ink-primary)] leading-snug">{j.title}</div>
                       <div className="flex items-center justify-between gap-1 pt-0.5">
                         <PriorityBadge priority={j.priority || 'Medium'} />
                         {j.deadline && <DeadlineBadge date={j.deadline} compact />}
                       </div>
                     </div>
                   ))}
-                  {items.length === 0 && <div className="py-3 text-center text-[10px] text-[#a0a098]">Empty</div>}
+                  {items.length === 0 && <div className="py-5 text-center text-[12px] text-[var(--ink-faint)]">Empty</div>}
                 </div>
               );
             })}
           </div>
         </div>
       ) : (
-        <div className="rounded-lg border border-[#e8e8e3] bg-white divide-y divide-[#f0f0ec]">
+        <div className="ed-card divide-y divide-[var(--border-light)] overflow-hidden">
           {filtered.map((j) => (
-            <div key={j._id} onClick={() => setPeekRecord({ type: 'job', id: j._id })} className="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-[#fafaf8] cursor-pointer">
+            <div key={j._id} onClick={() => setPeekRecord({ type: 'job', id: j._id })} className="px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[var(--bg-surface-alt)] cursor-pointer transition-colors">
               <div className="flex items-center gap-3 min-w-0">
                 <PriorityBadge priority={j.priority || 'Medium'} />
-                <span className="text-xs font-medium text-[#2563eb] w-24 shrink-0 truncate">{j.company}</span>
-                <span className="text-[13px] text-[#1c1c1a] truncate">{j.title}</span>
+                <span className="text-[13px] font-medium text-[var(--pastel-blue-ink)] w-24 shrink-0 truncate">{j.company}</span>
+                <span className="text-[14px] font-semibold text-[var(--ink-primary)] truncate">{j.title}</span>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 {j.deadline && <span className="hidden sm:inline"><DeadlineBadge date={j.deadline} compact /></span>}
                 <StatusBadge status={j.status} />
-                <Link to={`/jobs/${j._id}`} onClick={(e) => e.stopPropagation()} className="text-[#8a8a82] hover:text-[#1c1c1a]"><IconArrowUpRight className="w-3.5 h-3.5" /></Link>
+                <Link to={`/jobs/${j._id}`} onClick={(e) => e.stopPropagation()} className="text-[var(--ink-faint)] hover:text-[var(--ink-primary)]"><IconArrowUpRight className="w-4 h-4" /></Link>
               </div>
             </div>
           ))}

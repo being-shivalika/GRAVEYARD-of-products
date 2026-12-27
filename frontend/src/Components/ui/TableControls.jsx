@@ -3,7 +3,7 @@ import { IconColumns, IconCheck } from './Icons';
 
 export function ViewSwitcher({ views, active, onChange }) {
   return (
-    <div className="inline-flex items-center p-0.5 rounded-md border border-[#e3e3de] bg-[#f4f4f1]">
+    <div className="inline-flex items-center p-1 rounded-xl bg-[var(--bg-subtle)]">
       {views.map((v) => {
         const Icon = v.icon;
         const isActive = active === v.id;
@@ -12,10 +12,10 @@ export function ViewSwitcher({ views, active, onChange }) {
             key={v.id}
             type="button"
             onClick={() => onChange(v.id)}
-            className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded text-[11px] font-medium transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 h-8 sm:h-7 px-3 sm:px-2.5 rounded-lg text-[12px] font-medium transition-colors cursor-pointer ${
               isActive
-                ? 'bg-white text-[#1c1c1a] shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
-                : 'text-[#6c6c65] hover:text-[#1c1c1a]'
+                ? 'bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-[0_1px_2px_rgba(37,37,37,0.06)]'
+                : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
             }`}
           >
             {Icon && <Icon className="w-3.5 h-3.5" />}
@@ -45,8 +45,8 @@ export function ColumnToggle({ columns, visible, onToggle }) {
         <span className="hidden sm:inline">Columns</span>
       </button>
       {open && (
-        <div className="absolute right-0 mt-1.5 w-44 rounded-md border border-[#e3e3de] bg-white shadow-lg py-1.5 z-40 animate-fade-in">
-          <div className="px-3 py-1 text-[10px] font-medium uppercase tracking-wider text-[#8c8c84]">Show columns</div>
+        <div className="absolute right-0 mt-2 w-48 rounded-2xl bg-[var(--bg-surface)] shadow-[0_12px_36px_rgba(37,37,37,0.12)] border border-[var(--border-light)] p-1.5 z-40 animate-fade-in">
+          <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-faint)]">Show columns</div>
           {columns.map((col) => {
             const checked = visible[col.id] !== false;
             return (
@@ -55,10 +55,10 @@ export function ColumnToggle({ columns, visible, onToggle }) {
                 type="button"
                 disabled={col.locked}
                 onClick={() => onToggle(col.id)}
-                className="w-full px-3 py-1.5 flex items-center justify-between text-xs text-[#2c2c28] hover:bg-[#f5f5f2] disabled:opacity-40 cursor-pointer"
+                className="w-full px-3 py-2 rounded-xl flex items-center justify-between text-[13px] text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] disabled:opacity-40 cursor-pointer"
               >
                 <span>{col.label}</span>
-                {checked && <IconCheck className="w-3.5 h-3.5 text-[#1c1c1a]" />}
+                {checked && <IconCheck className="w-3.5 h-3.5 text-[var(--ink-primary)]" />}
               </button>
             );
           })}

@@ -60,13 +60,13 @@ export default function ProjectDetails() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-8 py-6 space-y-8">
-      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#ecece7]">
-        <div className="flex items-center gap-2 text-xs text-[#787870]">
-          <Link to="/projects" className="hover:text-[#1c1c1a] inline-flex items-center gap-1"><IconArrowLeft className="w-3.5 h-3.5" /> Projects</Link>
-          <span>/</span>
-          <span className="text-[#1c1c1a] font-medium truncate">{project.name}</span>
+      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#ece9e1]">
+        <div className="flex items-center gap-2 text-[13px] text-[#777570] min-w-0">
+          <Link to="/projects" className="hover:text-[#252525] inline-flex items-center gap-1 shrink-0"><IconArrowLeft className="w-3.5 h-3.5" /> Projects</Link>
+          <span className="text-[#a09d97]">/</span>
+          <span className="text-[#252525] font-medium truncate">{project.name}</span>
         </div>
-        <button type="button" onClick={handleDelete} className="nb-btn-danger"><IconTrash className="w-3.5 h-3.5" /></button>
+        <button type="button" onClick={handleDelete} className="nb-btn-danger" aria-label="Delete project"><IconTrash className="w-3.5 h-3.5" /></button>
       </div>
 
       <header className="space-y-4">
@@ -74,17 +74,17 @@ export default function ProjectDetails() {
           type="text"
           defaultValue={project.name}
           onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== project.name) save({ name: v }); }}
-          className="w-full bg-transparent text-2xl sm:text-3xl font-semibold text-[#1c1c1a] tracking-tight focus:outline-none focus:bg-[#f7f7f4] rounded px-1 -mx-1"
+          className="w-full bg-transparent text-[26px] sm:text-[32px] font-bold text-[#252525] tracking-[-0.03em] leading-tight focus:outline-none focus:bg-[#f4f2ec] rounded-[10px] px-1.5 -mx-1.5"
         />
         <textarea
           rows={2}
           defaultValue={project.shortDescription}
           onBlur={(e) => { if (e.target.value !== project.shortDescription) save({ shortDescription: e.target.value }); }}
           placeholder="Add a short description..."
-          className="w-full bg-transparent text-sm text-[#52524c] leading-relaxed resize-none focus:outline-none focus:bg-[#f7f7f4] rounded px-1 -mx-1"
+          className="w-full bg-transparent text-[14.5px] text-[#777570] leading-relaxed resize-none focus:outline-none focus:bg-[#f4f2ec] rounded-[10px] px-1.5 -mx-1.5"
         />
 
-        <div className="rounded-lg border border-[#e8e8e3] bg-[#fafaf8] divide-y divide-[#ecece7] text-xs">
+        <div className="ed-card divide-y divide-[var(--border-light)] text-[13px] overflow-hidden">
           <Prop label="Status">
             <select value={status} onChange={(e) => { save({ status: e.target.value }); pushToast(`Status → ${e.target.value}`, 'success'); }} className="nb-select-inline">
               {PROJECT_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -124,14 +124,14 @@ export default function ProjectDetails() {
       {/* Skills Before -> After */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#5c5c56]">Skills &amp; Growth ({(project.skillLinks || []).length})</h2>
-          <button type="button" onClick={() => setShowSkillEditor((v) => !v)} className="nb-btn-ghost text-xs">
+          <h2 className="text-[16px] font-semibold text-[#252525] tracking-[-0.015em]">Skills &amp; Growth <span className="text-[#a09d97] font-normal text-[14px]">({(project.skillLinks || []).length})</span></h2>
+          <button type="button" onClick={() => setShowSkillEditor((v) => !v)} className="nb-btn-ghost text-[12.5px]">
             {showSkillEditor ? 'Done' : '+ Edit skills'}
           </button>
         </div>
 
         {showSkillEditor && (
-          <div className="p-4 rounded-lg border border-[#e8e8e3] bg-[#fafaf8]">
+          <div className="p-4 rounded-[18px] bg-[#eee7f7]/45 border border-[#dcd1eb]">
             <SkillPicker
               withProgression
               links={project.skillLinks || []}
@@ -145,12 +145,12 @@ export default function ProjectDetails() {
             {project.skillLinks.map((sl) => {
               const delta = (PROFICIENCY_SCORE[sl.afterLevel] || 1) - (PROFICIENCY_SCORE[sl.beforeLevel] || 1);
               return (
-                <div key={sl.name} className="p-3 rounded-md border border-[#e8e8e3] bg-white">
+                <div key={sl.name} className="ed-card p-3.5">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-medium text-[#1c1c1a]">{sl.name}</span>
-                    {delta > 0 && <span className="font-mono text-[10px] text-[#166534] bg-[#f0fdf4] px-1.5 py-0.5 rounded">+{delta} lvl</span>}
+                    <span className="text-[13.5px] font-semibold text-[#252525]">{sl.name}</span>
+                    {delta > 0 && <span className="font-mono text-[10.5px] font-medium text-[#3d5238] bg-[#e7efe4] px-2 py-0.5 rounded-full">+{delta} lvl</span>}
                   </div>
-                  <div className="text-[11px] font-mono text-[#787870]">{sl.beforeLevel} → <span className="text-[#1c1c1a]">{sl.afterLevel}</span></div>
+                  <div className="text-[11.5px] font-mono text-[#777570]">{sl.beforeLevel} → <span className="text-[#252525] font-medium">{sl.afterLevel}</span></div>
                 </div>
               );
             })}
@@ -159,9 +159,9 @@ export default function ProjectDetails() {
       </section>
 
       {/* Structured Documentation */}
-      <section className="space-y-2">
+      <section className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#5c5c56]">Documentation ({filledCount}/9 sections)</h2>
+          <h2 className="text-[16px] font-semibold text-[#252525] tracking-[-0.015em]">Documentation <span className="text-[#a09d97] font-normal text-[14px]">({filledCount}/9 sections)</span></h2>
         </div>
         {PROJECT_DOC_SECTIONS.map((sec) => {
           const val = project.docs?.[sec.key] || '';
@@ -172,7 +172,7 @@ export default function ProjectDetails() {
               title={sec.label}
               subtitle={val ? val.slice(0, 75) + (val.length > 75 ? '…' : '') : sec.hint}
               defaultOpen={Boolean(val) && Number(sec.number) <= 3}
-              badge={val ? <span className="w-1.5 h-1.5 rounded-full bg-[#2f6f55]" /> : null}
+              badge={val ? <span className="w-2 h-2 rounded-full bg-[#73996b]" /> : null}
             >
               <NotebookEditor
                 value={val}
@@ -185,22 +185,22 @@ export default function ProjectDetails() {
       </section>
 
       {/* Milestones */}
-      <section className="space-y-4 pt-4 border-t border-[#ecece7]">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-[#5c5c56]">Milestones</h2>
+      <section className="space-y-4 pt-5 border-t border-[#ece9e1]">
+        <h2 className="text-[16px] font-semibold text-[#252525] tracking-[-0.015em]">Milestones</h2>
         <form onSubmit={addTimelineEvent} className="flex flex-wrap gap-2">
-          <input type="date" value={timelineDate} onChange={(e) => setTimelineDate(e.target.value)} className="nb-input w-auto h-8 text-xs" />
-          <input type="text" value={timelineTitle} onChange={(e) => setTimelineTitle(e.target.value)} placeholder="Milestone title..." className="nb-input flex-1 min-w-[160px] h-8 text-xs" />
-          <input type="text" value={timelineDesc} onChange={(e) => setTimelineDesc(e.target.value)} placeholder="Optional note..." className="nb-input flex-1 min-w-[160px] h-8 text-xs" />
-          <button type="submit" className="nb-btn-secondary h-8"><IconPlus className="w-3.5 h-3.5" /> Add</button>
+          <input type="date" value={timelineDate} onChange={(e) => setTimelineDate(e.target.value)} className="nb-input w-auto h-9 text-xs" />
+          <input type="text" value={timelineTitle} onChange={(e) => setTimelineTitle(e.target.value)} placeholder="Milestone title..." className="nb-input flex-1 min-w-[160px] h-9 text-xs" />
+          <input type="text" value={timelineDesc} onChange={(e) => setTimelineDesc(e.target.value)} placeholder="Optional note..." className="nb-input flex-1 min-w-[160px] h-9 text-xs" />
+          <button type="submit" className="nb-btn-secondary h-9"><IconPlus className="w-3.5 h-3.5" /> Add</button>
         </form>
         {(project.timeline || []).length > 0 && (
-          <div className="border-l border-[#deded8] pl-4 space-y-3">
+          <div className="border-l-2 border-[#eee7f7] pl-4 space-y-3.5">
             {project.timeline.map((item, idx) => (
               <div key={item.id || idx} className="relative">
-                <span className="absolute -left-[21px] top-1.5 w-2 h-2 rounded-full bg-[#1c1c1a]" />
-                <div className="font-mono text-[10px] text-[#7c7c74]">{formatDate(item.date)}</div>
-                <div className="text-xs font-medium text-[#1c1c1a]">{item.title}</div>
-                {item.description && <p className="text-xs text-[#66665f]">{item.description}</p>}
+                <span className="absolute -left-[22px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#8f74b8]" />
+                <div className="font-mono text-[11px] text-[#a09d97]">{formatDate(item.date)}</div>
+                <div className="text-[14px] font-semibold text-[#252525]">{item.title}</div>
+                {item.description && <p className="text-[13px] text-[#777570]">{item.description}</p>}
               </div>
             ))}
           </div>
@@ -212,8 +212,8 @@ export default function ProjectDetails() {
 
 function Prop({ label, children }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-12 sm:items-center px-3.5 py-2.5 sm:py-2 gap-1 sm:gap-3">
-      <span className="sm:col-span-3 text-[11px] sm:text-xs font-medium sm:font-normal text-[#787870]">{label}</span>
+    <div className="grid grid-cols-1 sm:grid-cols-12 sm:items-center px-4 py-3 sm:py-2.5 gap-1 sm:gap-3">
+      <span className="sm:col-span-3 text-[12px] font-medium text-[#777570]">{label}</span>
       <div className="sm:col-span-9 min-w-0">{children}</div>
     </div>
   );
