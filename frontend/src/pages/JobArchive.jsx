@@ -14,10 +14,10 @@ import StatusBadge from '../Components/ui/StatusBadge';
 import PriorityBadge from '../Components/ui/PriorityBadge';
 import DeadlineBadge from '../Components/ui/DeadlineBadge';
 import EmptyState from '../Components/ui/EmptyState';
+import SearchInput from '../Components/ui/SearchInput';
 import { ViewSwitcher, ColumnToggle } from '../Components/ui/TableControls';
 import {
   IconPlus,
-  IconSearch,
   IconTable,
   IconBoard,
   IconList,
@@ -123,7 +123,7 @@ export default function JobArchive() {
   };
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 space-y-5">
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 space-y-5">
       <PageHeader
         icon={IconVampire}
         eyebrow="Job Applications"
@@ -174,10 +174,12 @@ export default function JobArchive() {
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="relative flex-1 min-w-[200px] max-w-sm">
-          <IconSearch className="w-3.5 h-3.5 text-[var(--ink-faint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search roles, companies, skills..." className="nb-input pl-8" />
-        </div>
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Search roles, companies, skills..."
+          className="flex-1 min-w-[200px] max-w-sm"
+        />
         <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="nb-input w-auto">
           <option value="All">Status: All</option>
           {JOB_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -195,9 +197,9 @@ export default function JobArchive() {
           icon={<IconVampire className="w-5 h-5" />}
           tone="blue"
           actionTone="blue"
-          title="No applications here."
-          message="Add a role to track stages and interviews."
-          actionLabel="Add Job"
+          title="Track every application in one place."
+          message="Add a role to follow stages, interviews and outcomes."
+          actionLabel="Add Application"
           onAction={() => openQuickAdd('job')}
         />
       ) : view === 'table' ? (

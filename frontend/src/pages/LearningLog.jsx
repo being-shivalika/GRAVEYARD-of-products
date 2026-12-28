@@ -7,8 +7,9 @@ import CategoryBadge from '../Components/ui/CategoryBadge';
 import StatusBadge from '../Components/ui/StatusBadge';
 import PriorityBadge from '../Components/ui/PriorityBadge';
 import EmptyState from '../Components/ui/EmptyState';
+import SearchInput from '../Components/ui/SearchInput';
 import { ViewSwitcher } from '../Components/ui/TableControls';
-import { IconPlus, IconSearch, IconBook, IconTable, IconList, IconExternal, IconTrash, IconEdit } from '../Components/ui/Icons';
+import { IconPlus, IconBook, IconTable, IconList, IconExternal, IconTrash, IconEdit } from '../Components/ui/Icons';
 
 export default function LearningLog() {
   const { learningLogs, viewPrefs, saveViewPref, openQuickAdd, openEdit, setPeekRecord, updateLearningLog, deleteLearningLog, confirm, pushToast } = useArchive();
@@ -43,10 +44,12 @@ export default function LearningLog() {
       />
 
       <div className="flex flex-wrap gap-2">
-        <div className="relative flex-1 min-w-[200px] max-w-sm">
-          <IconSearch className="w-3.5 h-3.5 text-[var(--ink-faint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search notes..." className="nb-input pl-8" />
-        </div>
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Search notes..."
+          className="flex-1 min-w-[200px] max-w-sm"
+        />
         <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="nb-input w-auto"><option value="All">Type: All</option>{LEARNING_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}</select>
       </div>
 
@@ -54,8 +57,8 @@ export default function LearningLog() {
         <EmptyState
           character="cat"
           actionTone="primary"
-          title="No notes yet."
-          message="Capture concepts, links and takeaways."
+          title="Keep a record of what you learn."
+          message="Save articles, courses, takeaways and lessons worth revisiting."
           actionLabel="Log Entry"
           onAction={() => openQuickAdd('learning')}
         />

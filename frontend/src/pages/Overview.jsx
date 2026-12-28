@@ -106,10 +106,10 @@ export default function Overview() {
 
             <div className="space-y-2">
               <h1 className="font-display text-[30px] sm:text-[38px] font-semibold text-[#242424] tracking-[-0.028em] leading-[1.08]">
-                Welcome to your little corner of the internet.
+                Everything you&apos;re working towards, in one place.
               </h1>
               <p className="text-[14.5px] sm:text-[15.5px] text-[#5D5D59] leading-relaxed max-w-xl">
-                Projects, ideas and possibilities — all in one place.
+                Organise your goals, build your skills, manage your projects and keep track of every opportunity — and preserve the progress you make along the way.
               </p>
             </div>
 
@@ -180,7 +180,7 @@ export default function Overview() {
         <SnapshotCard
           label="Saved opportunities"
           value={stats.activeOpps.length}
-          meta={stats.deadlines[0] ? `Next due in ${stats.deadlines[0].days}d` : 'Nothing due soon'}
+          meta={stats.deadlines[0] ? `Next due in ${stats.deadlines[0].days}d` : 'No upcoming deadlines'}
           to="/opportunities"
           icon={IconLantern}
           highlight={urgentSoon}
@@ -201,10 +201,10 @@ export default function Overview() {
             <CharacterSprite name="gravestoneRip" className="w-18 h-22 -ml-2 opacity-90" />
           </div>
           <h2 className="font-display text-[22px] font-semibold text-[#242424]">
-            Your first page is blank.
+            Start building your record.
           </h2>
           <p className="text-[14px] text-[#777777] max-w-md mx-auto leading-relaxed">
-            Start with a project, an idea, or a company worth watching.
+            Add a project, an idea, a skill, or an opportunity worth pursuing.
           </p>
           <div className="flex flex-wrap justify-center gap-2.5 pt-2">
             <button type="button" onClick={() => openQuickAdd('project')} className="nb-btn-primary">
@@ -248,8 +248,8 @@ export default function Overview() {
               {stats.interviews.length === 0 && stats.activeProjects.length === 0 ? (
                 <div className="rounded-[10px] bg-[#F8F8F6] border border-[var(--border-default)] px-5 py-9 text-center space-y-2">
                   <CharacterSprite name="sleeping" className="w-18 h-18 mx-auto" softShadow />
-                  <p className="text-[14px] font-medium text-[#242424]">Nothing in focus.</p>
-                  <p className="text-[13px] text-[#777777]">Active projects and interviews show up here.</p>
+                  <p className="text-[14px] font-medium text-[#242424]">Nothing active yet.</p>
+                  <p className="text-[13px] text-[#777777]">Projects you&apos;re building and active interviews will show up here.</p>
                 </div>
               ) : (
                 <div className="space-y-2.5">
@@ -349,7 +349,8 @@ export default function Overview() {
               {stats.deadlines.length === 0 ? (
                 <div className="rounded-[10px] bg-[#F8F8F6] border border-[var(--border-default)] py-8 px-4 flex flex-col items-center text-center gap-1.5">
                   <CharacterSprite name="sleeping" className="w-18 h-18 mb-1" softShadow />
-                  <p className="text-[14px] font-medium text-[#242424]">Nothing due soon.</p>
+                  <p className="text-[14px] font-medium text-[#242424]">You&apos;re all caught up.</p>
+                  <p className="text-[12.5px] text-[#777777]">Upcoming deadlines and follow-ups will appear here.</p>
                 </div>
               ) : (
                 <div className="divide-y divide-[var(--border-light)] rounded-[10px] border border-[var(--border-default)] overflow-hidden">

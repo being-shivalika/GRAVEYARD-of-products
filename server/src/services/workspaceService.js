@@ -125,7 +125,7 @@ async function getUserWorkspace(userId) {
     Idea.find({ userId }).sort({ updatedAt: -1 }).lean(),
     LearningLog.find({ userId }).sort({ updatedAt: -1 }).lean(),
     Task.find({ userId }).sort({ order: 1, createdAt: 1 }).lean(),
-    DailyNote.find({ userId }).sort({ date: -1 }).limit(180).lean(),
+    DailyNote.find({ userId }).sort({ date: -1 }).lean(),
     DreamJob.find({ userId }).sort({ updatedAt: -1 }).lean(),
     Achievement.find({ userId }).sort({ completedAt: -1, updatedAt: -1 }).lean(),
     syncRewardsForUser(userId),

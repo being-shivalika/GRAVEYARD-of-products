@@ -17,10 +17,10 @@ import CategoryBadge from "../Components/ui/CategoryBadge";
 import StatusBadge from "../Components/ui/StatusBadge";
 import PriorityBadge from "../Components/ui/PriorityBadge";
 import EmptyState from "../Components/ui/EmptyState";
+import SearchInput from "../Components/ui/SearchInput";
 import { ViewSwitcher, ColumnToggle } from "../Components/ui/TableControls";
 import {
   IconPlus,
-  IconSearch,
   IconTable,
   IconGrid,
   IconBoard,
@@ -238,16 +238,12 @@ export default function ProjectGraveyard() {
 
       {/* Search & Filters */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="relative flex-1 min-w-[200px] max-w-sm ">
-          <IconSearch className="w-3.5 h-3.5 text-[var(--ink-faint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none " />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="    Filter projects..."
-            className="nb-input pl-8"
-          />
-        </div>
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Filter projects..."
+          className="flex-1 min-w-[200px] max-w-sm"
+        />
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
@@ -278,10 +274,36 @@ export default function ProjectGraveyard() {
         <EmptyState
           character="friendly"
           actionTone="primary"
-          title="No projects yet."
-          message="Start with an idea or something you're building."
-          actionLabel="Add Project"
-          onAction={() => openQuickAdd("project")}
+          title={
+            projects.length > 0 && (search.trim() || statusFilter !== "All" || catFilter !== "All" || stageTab !== "all")
+              ? "No projects matched your filters."
+              : "Every project starts somewhere."
+          }
+          message={
+            projects.length > 0 && (search.trim() || statusFilter !== "All" || catFilter !== "All" || stageTab !== "all")
+              ? "Try a different keyword or reset your filters."
+              : "Save your next idea, experiment, or active build."
+          }
+          actionLabel={
+            projects.length > 0 && (search.trim() || statusFilter !== "All" || catFilter !== "All" || stageTab !== "all")
+              ? "Reset filters"
+              : "Add Project"
+          }
+          actionIcon={
+            projects.length > 0 && (search.trim() || statusFilter !== "All" || catFilter !== "All" || stageTab !== "all")
+              ? null
+              : undefined
+          }
+          onAction={() => {
+            if (projects.length > 0 && (search.trim() || statusFilter !== "All" || catFilter !== "All" || stageTab !== "all")) {
+              setSearch("");
+              setStatusFilter("All");
+              setCatFilter("All");
+              setStageTab("all");
+            } else {
+              openQuickAdd("project");
+            }
+          }}
         />
       ) : view === "table" ? (
         <>

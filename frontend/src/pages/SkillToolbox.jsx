@@ -7,8 +7,9 @@ import PageHeader from '../Components/ui/PageHeader';
 import StatusBadge from '../Components/ui/StatusBadge';
 import Modal from '../Components/ui/Modal';
 import EmptyState from '../Components/ui/EmptyState';
+import SearchInput from '../Components/ui/SearchInput';
 import TechIcon from '../Components/world/TechIcon';
-import { IconPlus, IconSearch, IconToolbox, IconTrash, IconExternal, IconX, IconEdit, IconStar } from '../Components/ui/Icons';
+import { IconPlus, IconToolbox, IconTrash, IconExternal, IconX, IconEdit, IconStar } from '../Components/ui/Icons';
 
 const DEFAULT_INVENTORY_CATS = [
   'Programming Languages',
@@ -152,10 +153,12 @@ export default function SkillToolbox() {
       />
 
       <div className="flex flex-wrap items-center gap-2.5">
-        <div className="relative flex-1 min-w-[200px] max-w-sm">
-          <IconSearch className="w-3.5 h-3.5 text-[var(--ink-faint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search inventory..." className="nb-input pl-8" />
-        </div>
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Search inventory..."
+          className="flex-1 min-w-[200px] max-w-sm"
+        />
         <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="nb-input w-auto">
           <option value="All">Status: All</option>
           {LEARNING_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -177,8 +180,8 @@ export default function SkillToolbox() {
               <EmptyState
                 character="spiderweb"
                 actionTone="primary"
-                title="No skills here yet."
-                message="Add skills you're learning or already use."
+                title="Start building your skill inventory."
+                message="Track the languages, tools and concepts you're learning or already use."
                 actionLabel="Add Skill"
                 onAction={() => setAddOpen(true)}
               />

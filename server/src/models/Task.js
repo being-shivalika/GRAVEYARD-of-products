@@ -1,5 +1,14 @@
 const mongoose = require('mongoose');
 
+const completionHistorySchema = new mongoose.Schema(
+  {
+    completedAt: { type: Date, required: true },
+    completedDate: { type: String, default: '' },
+    reopenedAt: { type: Date, default: null },
+  },
+  { _id: false }
+);
+
 const taskSchema = new mongoose.Schema(
   {
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
@@ -15,6 +24,8 @@ const taskSchema = new mongoose.Schema(
     completedAt: { type: Date, default: null },
     // Local YYYY-MM-DD when completed (used for timezone-safe streaks & monthly counts)
     completedDate: { type: String, default: '' },
+    // Non-destructive history of completion/reopen cycles (no duplicate Task docs)
+    completionHistory: { type: [completionHistorySchema], default: [] },
   },
   { timestamps: true }
 );

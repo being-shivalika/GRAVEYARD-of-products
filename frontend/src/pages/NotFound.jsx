@@ -11,10 +11,10 @@ export default function NotFound() {
           404
         </div>
         <h1 className="font-display text-[26px] font-semibold text-[var(--ink-primary)] tracking-[-0.025em] leading-tight">
-          Well, that didn&apos;t work. What did we learn?
+          Page not found.
         </h1>
         <p className="text-[14px] text-[var(--ink-secondary)]">
-          This corner of the graveyard doesn&apos;t have a headstone yet.
+          This page doesn&apos;t exist — head back to your workspace to keep moving forward.
         </p>
         <div className="pt-2">
           <Link to="/" className="nb-btn-primary">

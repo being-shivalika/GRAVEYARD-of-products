@@ -4,8 +4,9 @@ import { useArchive } from '../data/archiveStore';
 import { PRIORITIES, ensureUrlProtocol } from '../types/constants';
 import PriorityBadge from '../Components/ui/PriorityBadge';
 import EmptyState from '../Components/ui/EmptyState';
+import SearchInput from '../Components/ui/SearchInput';
 import Modal from '../Components/ui/Modal';
-import { IconPlus, IconSearch, IconTrash, IconExternal, IconCheck, IconBuilding } from '../Components/ui/Icons';
+import { IconPlus, IconTrash, IconExternal, IconCheck, IconBuilding } from '../Components/ui/Icons';
 
 export default function DreamJobsView() {
   const { dreamJobs, companies, addDreamJob, updateDreamJob, deleteDreamJob, confirm } = useArchive();
@@ -64,10 +65,12 @@ export default function DreamJobsView() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5 flex-1">
-          <div className="relative flex-1 min-w-[200px] max-w-sm">
-            <IconSearch className="w-3.5 h-3.5 text-[#96958F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search dream roles..." className="nb-input pl-8" />
-          </div>
+          <SearchInput
+            value={search}
+            onChange={setSearch}
+            placeholder="Search dream roles..."
+            className="flex-1 min-w-[200px] max-w-sm"
+          />
           <select value={companyFilter} onChange={(e) => setCompanyFilter(e.target.value)} className="nb-input w-auto">
             <option value="All">All companies</option>
             {companies.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
@@ -82,8 +85,8 @@ export default function DreamJobsView() {
         <EmptyState
           character="lantern"
           actionTone="primary"
-          title="No dream roles saved."
-          message="Link aspirational roles directly to companies."
+          title="Save the roles you're aiming for."
+          message="Link aspirational roles to companies and map out the skills to get there."
           actionLabel="Add Dream Role"
           onAction={() => setAddOpen(true)}
         />

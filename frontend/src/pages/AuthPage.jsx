@@ -125,14 +125,14 @@ export default function AuthPage({ initialMode = "login" }) {
                 ? "Verify it's you."
                 : mode === "secure"
                   ? "Secure your account."
-                  : "Welcome to your little corner of the internet."}
+                  : "Everything you're working towards, in one place."}
             </h1>
             <p className="text-[14px] text-[#777777] leading-relaxed">
               {mode === "verify"
                 ? "Unusual login activity detected. Enter the 6-digit code sent to your email."
                 : mode === "secure"
                   ? "Enter your code to sign out all devices and optionally change your password."
-                  : "Projects, ideas and possibilities — all in one place."}
+                  : "Organise your goals, build your skills, manage your projects and preserve a record of every step forward."}
             </p>
           </div>
         </div>

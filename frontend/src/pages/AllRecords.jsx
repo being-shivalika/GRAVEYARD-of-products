@@ -7,7 +7,8 @@ import CategoryBadge from '../Components/ui/CategoryBadge';
 import StatusBadge from '../Components/ui/StatusBadge';
 import PriorityBadge from '../Components/ui/PriorityBadge';
 import EmptyState from '../Components/ui/EmptyState';
-import { IconLayers, IconSearch, IconArrowUpRight, IconPlus, IconEdit } from '../Components/ui/Icons';
+import SearchInput from '../Components/ui/SearchInput';
+import { IconLayers, IconArrowUpRight, IconPlus, IconEdit } from '../Components/ui/Icons';
 
 import { getToneClass } from '../utils/pastelTokens';
 
@@ -69,14 +70,31 @@ export default function AllRecords() {
             );
           })}
         </div>
-        <div className="relative max-w-sm">
-          <IconSearch className="w-3.5 h-3.5 text-[var(--ink-faint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search all records..." className="nb-input pl-8" />
-        </div>
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Search all records..."
+          className="max-w-sm"
+        />
       </div>
 
       {records.length === 0 ? (
-        <EmptyState icon={<IconLayers className="w-5 h-5" />} title="Nothing matched." message="Try another search or add a new entry." />
+        <EmptyState
+          icon={<IconLayers className="w-5 h-5" />}
+          title={search.trim() || typeFilter !== 'All' ? 'No matching records.' : 'Your notebook is ready.'}
+          message={
+            search.trim() || typeFilter !== 'All'
+              ? 'Try another search term or reset your filter.'
+              : 'Add a project, application, skill, or note to build your record.'
+          }
+          actionLabel={search.trim() || typeFilter !== 'All' ? 'Reset filters' : 'Quick Add'}
+          actionIcon={search.trim() || typeFilter !== 'All' ? null : undefined}
+          onAction={
+            search.trim() || typeFilter !== 'All'
+              ? () => { setSearch(''); setTypeFilter('All'); }
+              : () => openQuickAdd('project')
+          }
+        />
       ) : (
         <>
           <div className="md:hidden ed-card divide-y divide-[var(--border-light)] overflow-hidden">

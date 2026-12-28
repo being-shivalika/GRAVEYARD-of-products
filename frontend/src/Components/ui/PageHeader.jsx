@@ -37,7 +37,8 @@ export default function PageHeader({
         <div className="min-w-0 space-y-1">
           {(eyebrow || (character && Icon)) && (
             <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-faint)]">
-              {Icon && <Icon className="w-3 h-3" />}
+              {/* Avoid duplicating the icon when the same Icon is already rendered inside the header chip */}
+              {character && Icon && <Icon className="w-3.5 h-3.5 shrink-0" />}
               <span>{eyebrow || 'Workspace'}</span>
             </div>
           )}

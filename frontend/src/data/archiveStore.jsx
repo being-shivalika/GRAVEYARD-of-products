@@ -847,6 +847,9 @@ export function ArchiveProvider({ children }) {
   const saveDailyNote = useCallback(
     async (date, content) => {
       const saved = await apiRequest(`/api/daily-notes/${encodeURIComponent(date)}`, 'PUT', { content });
+      if (saved?.empty) {
+        return null;
+      }
       setData((prev) => {
         const exists = prev.dailyNotes.some((n) => n.date === date);
         const nextNotes = exists

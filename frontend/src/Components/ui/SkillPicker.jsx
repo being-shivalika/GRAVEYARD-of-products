@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
 import { useArchive } from '../../data/archiveStore';
 import { PROFICIENCY_LEVELS } from '../../types/constants';
-import { IconPlus, IconSearch, IconX, IconCheck } from './Icons';
+import { IconPlus, IconX, IconCheck } from './Icons';
+import SearchInput from './SearchInput';
 
 export default function SkillPicker({
   label,
@@ -68,10 +69,13 @@ export default function SkillPicker({
 
       {!compact && (
         <div className="flex flex-col sm:flex-row gap-2">
-          <div className="relative flex-1">
-            <IconSearch className="w-3.5 h-3.5 text-[#9a9a92] absolute left-2.5 top-1/2 -translate-y-1/2" />
-            <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Filter skills..." className="nb-input pl-8 py-1 text-xs" />
-          </div>
+          <SearchInput
+            value={search}
+            onChange={setSearch}
+            placeholder="Filter skills..."
+            className="flex-1"
+            inputClassName="min-h-[36px] text-[13px]"
+          />
           <div className="flex gap-1 overflow-x-auto pb-0.5">
             {['All', ...skillCategories].map((cat) => (
               <button

@@ -8,8 +8,9 @@ import StatusBadge from '../Components/ui/StatusBadge';
 import PriorityBadge from '../Components/ui/PriorityBadge';
 import DeadlineBadge from '../Components/ui/DeadlineBadge';
 import EmptyState from '../Components/ui/EmptyState';
+import SearchInput from '../Components/ui/SearchInput';
 import { ViewSwitcher } from '../Components/ui/TableControls';
-import { IconPlus, IconSearch, IconTable, IconCalendar, IconBoard, IconLantern, IconArrowUpRight, IconTrash, IconEdit } from '../Components/ui/Icons';
+import { IconPlus, IconTable, IconCalendar, IconBoard, IconLantern, IconArrowUpRight, IconTrash, IconEdit } from '../Components/ui/Icons';
 
 export default function OpportunityHunt() {
   const { opportunities, viewPrefs, saveViewPref, openQuickAdd, openEdit, setPeekRecord, updateOpportunity, deleteOpportunity, confirm, pushToast } = useArchive();
@@ -79,10 +80,12 @@ export default function OpportunityHunt() {
       />
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="relative flex-1 min-w-[200px] max-w-sm">
-          <IconSearch className="w-3.5 h-3.5 text-[var(--ink-faint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search opportunities..." className="nb-input pl-8" />
-        </div>
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Search opportunities..."
+          className="flex-1 min-w-[200px] max-w-sm"
+        />
         <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="nb-input w-auto">
           <option value="All">Status: All</option>
           {OPPORTUNITY_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -97,8 +100,8 @@ export default function OpportunityHunt() {
         <EmptyState
           character="lantern"
           actionTone="primary"
-          title="No opportunities saved."
-          message="Save programs and deadlines worth pursuing."
+          title="Keep track of opportunities worth pursuing."
+          message="Save internships, fellowships, hackathons and deadlines so none slip by."
           actionLabel="Add Opportunity"
           onAction={() => openQuickAdd('opportunity')}
         />

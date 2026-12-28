@@ -246,8 +246,10 @@ body,
 }
 
 /* =====================================================================
-   NOTEBOOK SURFACES (Generous breathing room + clean borders)
+   NOTEBOOK SURFACES (Wrapped in @layer components so Tailwind v4
+   utilities like pl-*, pr-*, h-*, px-*, w-* always win cleanly)
    ===================================================================== */
+@layer components {
 .ed-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-default);
@@ -409,6 +411,7 @@ body,
   color: #242424;
   box-shadow: 0 2px 6px -2px rgba(217, 149, 67, 0.35);
 }
+} /* end @layer components (surfaces & nav) */
 
 /* Safe area helpers */
 .safe-pt { padding-top: var(--safe-top); }
@@ -483,8 +486,9 @@ body,
 .animate-reveal-up { animation: gyRevealUp 0.45s var(--ease-ui) both; }
 
 /* =====================================================================
-   FORM CONTROLS (Generous internal padding +4px)
+   FORM CONTROLS — Consistent sizing, states & icon clearance
    ===================================================================== */
+@layer components {
 .nb-input,
 .archive-input {
   width: 100%;
@@ -495,14 +499,14 @@ body,
   padding: 0.625rem 0.9rem;
   color: var(--ink-primary);
   font-size: 16px;
-  line-height: 1.5;
-  transition: border-color var(--dur-hover) var(--ease-ui), box-shadow var(--dur-hover) var(--ease-ui);
+  line-height: 1.45;
+  transition: border-color var(--dur-hover) var(--ease-ui), box-shadow var(--dur-hover) var(--ease-ui), background-color var(--dur-hover) var(--ease-ui);
 }
 @media (min-width: 640px) {
   .nb-input,
   .archive-input {
     min-height: 40px;
-    padding: 0.55rem 0.85rem;
+    padding: 0.525rem 0.85rem;
     font-size: 13.5px;
   }
 }
@@ -510,8 +514,8 @@ body,
 .archive-input::placeholder {
   color: var(--ink-faint);
 }
-.nb-input:hover:not(:focus):not(:disabled),
-.archive-input:hover:not(:focus):not(:disabled) {
+.nb-input:hover:not(:focus):not(:disabled):not([aria-invalid="true"]),
+.archive-input:hover:not(:focus):not(:disabled):not([aria-invalid="true"]) {
   border-color: var(--border-strong);
 }
 .nb-input:focus,
@@ -524,7 +528,80 @@ body,
 .archive-input:disabled {
   background-color: var(--bg-surface-alt);
   color: var(--ink-faint);
+  border-color: var(--border-light);
   cursor: not-allowed;
+}
+.nb-input-error,
+.nb-input[aria-invalid="true"],
+.archive-input[aria-invalid="true"] {
+  border-color: var(--danger-ink);
+  background-color: var(--danger-bg);
+}
+.nb-input-error:focus,
+.nb-input[aria-invalid="true"]:focus,
+.archive-input[aria-invalid="true"]:focus {
+  border-color: var(--danger-ink);
+  box-shadow: 0 0 0 3px rgba(123, 47, 47, 0.16);
+}
+
+/* Native date & select readability */
+input[type="date"].nb-input,
+input[type="date"].archive-input {
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+input[type="date"].nb-input::-webkit-calendar-picker-indicator,
+input[type="date"].archive-input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.65;
+  padding: 2px;
+  margin-left: 4px;
+  border-radius: 4px;
+  transition: opacity var(--dur-hover) var(--ease-ui), background-color var(--dur-hover) var(--ease-ui);
+}
+input[type="date"].nb-input::-webkit-calendar-picker-indicator:hover,
+input[type="date"].archive-input::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+  background-color: var(--bg-surface-alt);
+}
+select.nb-input,
+select.archive-input {
+  padding-right: 2rem;
+  cursor: pointer;
+}
+
+/* Reusable icon-adorned input primitives */
+.nb-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.nb-input-icon-left {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0.9375rem;
+  height: 0.9375rem;
+  color: var(--ink-faint);
+  pointer-events: none;
+  flex-shrink: 0;
+}
+.nb-input-icon-right {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.nb-input-leading {
+  padding-left: 2.35rem;
+}
+.nb-input-trailing {
+  padding-right: 2.25rem;
 }
 
 .nb-label,
@@ -851,6 +928,7 @@ body,
   border-color: var(--gy-orange);
   box-shadow: 0 0 0 2px var(--accent-ring);
 }
+} /* end @layer components */
 
 /* Compatibility remaps */
 .bg-white { background-color: var(--bg-surface); }

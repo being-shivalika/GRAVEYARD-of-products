@@ -1558,6 +1558,19 @@ function createApp(options = {}) {
     }
   });
 
+  app.get('/api/tasks/:id', requireAuth, async (req, res) => {
+    try {
+      if (!isValidObjectId(req.params.id)) {
+        return res.status(400).json({ message: 'Invalid task ID.' });
+      }
+      const task = await Task.findOne({ _id: req.params.id, userId: req.user._id }).lean();
+      if (!task) return res.status(404).json({ message: 'Task not found.' });
+      return res.json(serializeDoc(task));
+    } catch (err) {
+      return res.status(500).json({ message: 'Failed to load task.' });
+    }
+  });
+
   app.post('/api/tasks', requireAuth, async (req, res) => {
     try {
       const title = String(req.body?.title || '').trim().slice(0, 200);
@@ -1658,9 +1671,20 @@ function createApp(options = {}) {
 
       if (typeof req.body?.completed === 'boolean' && req.body.completed !== task.completed) {
         task.completed = req.body.completed;
+        if (!Array.isArray(task.completionHistory)) task.completionHistory = [];
         if (task.completed) {
-          task.completedAt = new Date();
+          const completedAt = new Date();
+          task.completedAt = completedAt;
           task.completedDate = todayKey;
+          task.completionHistory.push({
+            completedAt,
+            completedDate: todayKey,
+            reopenedAt: null,
+          });
+          // Keep history bounded to avoid unbounded doc growth while preserving records
+          if (task.completionHistory.length > 50) {
+            task.completionHistory = task.completionHistory.slice(-50);
+          }
           // Update lastPracticedAt on linked skills (NEVER alters proficiency)
           if (task.skillNames?.length) {
             await Skill.updateMany(
@@ -1669,9 +1693,22 @@ function createApp(options = {}) {
             );
           }
         } else {
+          // Preserve prior completion record before returning task to active state
+          const reopenedAt = new Date();
+          const lastEntry = task.completionHistory[task.completionHistory.length - 1];
+          if (lastEntry && !lastEntry.reopenedAt) {
+            lastEntry.reopenedAt = reopenedAt;
+          } else if (task.completedAt) {
+            task.completionHistory.push({
+              completedAt: task.completedAt,
+              completedDate: task.completedDate || formatLocalDate(new Date(task.completedAt)),
+              reopenedAt,
+            });
+          }
           task.completedAt = null;
           task.completedDate = '';
         }
+        task.markModified('completionHistory');
       }
 
       await task.save();
@@ -1721,13 +1758,54 @@ function createApp(options = {}) {
     }
   });
 
-  // ===== DAILY NOTES (One informal reflection per user per local date) =====
+  // ===== DAILY NOTES (One permanent reflection per user per local calendar date) =====
   app.get('/api/daily-notes', requireAuth, async (req, res) => {
     try {
-      const notes = await DailyNote.find({ userId: req.user._id }).sort({ date: -1 }).limit(180).lean();
+      const filter = { userId: req.user._id };
+      const dateParam = typeof req.query?.date === 'string' ? req.query.date.trim() : '';
+      const fromParam = typeof req.query?.from === 'string' ? req.query.from.trim() : '';
+      const toParam = typeof req.query?.to === 'string' ? req.query.to.trim() : '';
+
+      if (dateParam) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
+          return res.status(400).json({ message: 'Date must be YYYY-MM-DD.' });
+        }
+        filter.date = dateParam;
+      } else if (fromParam || toParam) {
+        const range = {};
+        if (fromParam) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(fromParam)) {
+            return res.status(400).json({ message: 'Start date must be YYYY-MM-DD.' });
+          }
+          range.$gte = fromParam;
+        }
+        if (toParam) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(toParam)) {
+            return res.status(400).json({ message: 'End date must be YYYY-MM-DD.' });
+          }
+          range.$lte = toParam;
+        }
+        filter.date = range;
+      }
+
+      const notes = await DailyNote.find(filter).sort({ date: -1 }).lean();
       return res.json(notes.map(serializeDoc));
     } catch (err) {
       return res.status(500).json({ message: 'Failed to load daily notes.' });
+    }
+  });
+
+  app.get('/api/daily-notes/:date', requireAuth, async (req, res) => {
+    try {
+      const date = String(req.params.date || '').trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        return res.status(400).json({ message: 'Date must be YYYY-MM-DD.' });
+      }
+      const note = await DailyNote.findOne({ userId: req.user._id, date }).lean();
+      if (!note) return res.status(404).json({ message: 'Daily note not found.' });
+      return res.json(serializeDoc(note));
+    } catch (err) {
+      return res.status(500).json({ message: 'Failed to load daily note.' });
     }
   });
 
@@ -1738,11 +1816,36 @@ function createApp(options = {}) {
         return res.status(400).json({ message: 'Date must be YYYY-MM-DD.' });
       }
       const content = String(req.body?.content || '').slice(0, 8000);
-      const note = await DailyNote.findOneAndUpdate(
-        { userId: req.user._id, date },
-        { $set: { content } },
-        { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
-      );
+      if (!content.trim()) {
+        const existing = await DailyNote.findOne({ userId: req.user._id, date });
+        if (!existing) {
+          // Avoid creating empty phantom history entries when nothing was written
+          return res.json({ date, content: '', empty: true });
+        }
+        existing.content = content;
+        await existing.save();
+        return res.json(serializeDoc(existing));
+      }
+
+      let note;
+      try {
+        note = await DailyNote.findOneAndUpdate(
+          { userId: req.user._id, date },
+          { $set: { content } },
+          { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
+        );
+      } catch (upsertErr) {
+        // Guard against concurrent autosave upsert race on the unique (userId, date) index
+        if (upsertErr.code === 11000) {
+          note = await DailyNote.findOneAndUpdate(
+            { userId: req.user._id, date },
+            { $set: { content } },
+            { returnDocument: 'after' }
+          );
+        } else {
+          throw upsertErr;
+        }
+      }
       return res.json(serializeDoc(note));
     } catch (err) {
       return res.status(500).json({ message: 'Failed to save daily note.' });

@@ -2,9 +2,8 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { useArchive } from '../../data/archiveStore';
 import { useWorld } from './WorldEffects';
-import CharacterSprite from './CharacterSprite';
 import { getLocalDateKey, getPlanningBounds, isTaskInPeriod } from '../../utils/dateUtils';
-import { IconPlus, IconCheck, IconTrash, IconEdit, IconX } from '../ui/Icons';
+import { IconPlus, IconCheck, IconTrash, IconEdit } from '../ui/Icons';
 
 const CYCLE_HEADING = {
   daily: "TODAY'S QUESTS",
@@ -58,9 +57,8 @@ export default function QuestsPanel() {
     : 'weekly';
   const bounds = useMemo(() => getPlanningBounds(cycle), [cycle]);
 
-  const [filter, setFilter] = useState('all'); // all | pending | completed
   const [showAdd, setShowAdd] = useState(false);
-  const [showVault, setShowVault] = useState(false);
+  const [completingId, setCompletingId] = useState(null);
 
   // Add / Edit state
   const [editingId, setEditingId] = useState(null);
@@ -76,15 +74,15 @@ export default function QuestsPanel() {
     [tasks, cycle],
   );
 
-  const visibleTasks = useMemo(() => {
-    if (filter === 'pending') return periodTasks.filter((t) => !t.completed);
-    if (filter === 'completed') return periodTasks.filter((t) => t.completed);
-    return periodTasks;
-  }, [periodTasks, filter]);
+  // Overview displays ONLY active (incomplete) tasks; completed tasks move automatically to Tasks History.
+  const activeTasks = useMemo(
+    () => periodTasks.filter((t) => !t.completed),
+    [periodTasks],
+  );
 
   const completedCount = periodTasks.filter((t) => t.completed).length;
   const totalCount = periodTasks.length;
-  const remainingCount = totalCount - completedCount;
+  const remainingCount = activeTasks.length;
   const pct = totalCount ? Math.round((completedCount / totalCount) * 100) : 0;
 
   const projectMap = useMemo(() => new Map(projects.map((p) => [p._id, p])), [projects]);
@@ -140,8 +138,9 @@ export default function QuestsPanel() {
   };
 
   const handleToggleComplete = async (task) => {
+    setCompletingId(task._id);
     try {
-      const out = await updateTask(task._id, { completed: !task.completed });
+      const out = await updateTask(task._id, { completed: true });
       if (out?.newlyUnlocked?.length) {
         const relic = out.newlyUnlocked[0];
         celebrate({
@@ -149,19 +148,24 @@ export default function QuestsPanel() {
           title: `Chest unlocked: ${relic.itemName}`,
           subtitle: `${relic.milestoneNumber} tasks completed.`,
         });
+      } else {
+        pushToast('Completed — moved to Tasks History', 'success');
       }
     } catch (err) {
       pushToast(err.message || 'Could not update task', 'error');
+    } finally {
+      setCompletingId(null);
     }
   };
 
   const handleMove = async (index, delta) => {
     const target = index + delta;
-    if (target < 0 || target >= periodTasks.length) return;
-    const swapped = [...periodTasks];
+    if (target < 0 || target >= activeTasks.length) return;
+    const swapped = [...activeTasks];
     const [moved] = swapped.splice(index, 1);
     swapped.splice(target, 0, moved);
-    const otherIds = tasks.filter((t) => !periodTasks.some((p) => p._id === t._id)).map((t) => t._id);
+    const activeIds = new Set(activeTasks.map((t) => t._id));
+    const otherIds = tasks.filter((t) => !activeIds.has(t._id)).map((t) => t._id);
     await reorderTasks([...swapped.map((t) => t._id), ...otherIds]);
   };
 
@@ -197,20 +201,12 @@ export default function QuestsPanel() {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="inline-flex p-0.5 rounded-[8px] bg-[#F0F0ED] border border-[#E8E7E3] text-[12px]">
-            {['all', 'pending', 'completed'].map((f) => (
-              <button
-                key={f}
-                type="button"
-                onClick={() => setFilter(f)}
-                className={`px-2.5 h-7 rounded-[6px] capitalize cursor-pointer transition-colors ${
-                  filter === f ? 'bg-[#242424] text-white font-semibold' : 'text-[#5D5D59] hover:text-[#242424]'
-                }`}
-              >
-                {f}
-              </button>
-            ))}
-          </div>
+          <Link
+            to="/tasks"
+            className="nb-btn-secondary h-8 min-h-[34px] px-3 text-[12.5px]"
+          >
+            History →
+          </Link>
           <button
             type="button"
             onClick={() => { resetForm(); setShowAdd(true); }}
@@ -300,46 +296,52 @@ export default function QuestsPanel() {
         </form>
       )}
 
-      {/* Task List */}
-      {visibleTasks.length === 0 ? (
-        <div className="rounded-[10px] bg-[#F8F8F6] border border-dashed border-[#D0CEC7] py-8 px-4 text-center">
-          <p className="text-[13.5px] text-[#777777]">
-            {filter === 'completed'
-              ? 'No completed tasks yet.'
-              : filter === 'pending'
-                ? 'Everything planned is done.'
-                : 'No tasks for this period yet.'}
+      {/* Active Task List */}
+      {activeTasks.length === 0 ? (
+        <div className="rounded-[10px] bg-[#F8F8F6] border border-dashed border-[#D0CEC7] py-8 px-4 text-center space-y-2">
+          <p className="text-[13.5px] text-[#5D5D59]">
+            {completedCount > 0
+              ? 'Everything planned for this period is complete.'
+              : 'Nothing planned yet. Give your next goal a place.'}
           </p>
+          {completedCount > 0 && (
+            <Link
+              to="/tasks"
+              className="inline-flex items-center text-[12.5px] font-medium text-[#7A4A12] hover:underline underline-offset-2"
+            >
+              View {completedCount} completed task{completedCount === 1 ? '' : 's'} in History →
+            </Link>
+          )}
         </div>
       ) : (
         <div className="space-y-2">
-          {visibleTasks.map((task) => {
+          {activeTasks.map((task, idx) => {
             const linkedProj = task.projectId ? projectMap.get(task.projectId) : null;
-            const periodIdx = periodTasks.findIndex((t) => t._id === task._id);
+            const isCompleting = completingId === task._id;
             return (
               <div
                 key={task._id}
-                className={`flex items-start gap-3 rounded-[10px] border px-4 py-3.5 transition-colors ${
-                  task.completed
-                    ? 'bg-[#ECF0E9]/45 border-[#C6D1BF]'
-                    : 'bg-[#F8F8F6]/70 border-[#E8E7E3] hover:border-[#D99543]/70'
+                className={`flex items-start gap-3 rounded-[10px] border px-4 py-3.5 transition-colors bg-[#F8F8F6]/70 border-[#E8E7E3] hover:border-[#D99543]/70 ${
+                  isCompleting ? 'opacity-60' : ''
                 }`}
               >
                 <button
                   type="button"
+                  disabled={isCompleting}
                   onClick={() => handleToggleComplete(task)}
                   className={`mt-0.5 w-5 h-5 rounded-[5px] border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
-                    task.completed
+                    isCompleting
                       ? 'bg-[#A5B49D] border-[#8FA086] text-white'
                       : 'bg-white border-[#D0CEC7] hover:border-[#D99543]'
                   }`}
-                  aria-label={task.completed ? 'Mark incomplete' : 'Mark complete'}
+                  aria-label="Mark complete"
+                  title="Mark complete and move to Tasks History"
                 >
-                  {task.completed && <IconCheck className="w-3.5 h-3.5" />}
+                  {isCompleting && <IconCheck className="w-3.5 h-3.5" />}
                 </button>
 
                 <div className="min-w-0 flex-1 space-y-1">
-                  <div className={`text-[14px] font-medium ${task.completed ? 'line-through text-[#777777]' : 'text-[#242424]'}`}>
+                  <div className="text-[14px] font-medium text-[#242424]">
                     {task.title}
                   </div>
                   {task.description && (
@@ -368,12 +370,12 @@ export default function QuestsPanel() {
                 </div>
 
                 <div className="flex items-center gap-0.5 shrink-0">
-                  {filter === 'all' && periodTasks.length > 1 && (
+                  {activeTasks.length > 1 && (
                     <>
                       <button
                         type="button"
-                        disabled={periodIdx <= 0}
-                        onClick={() => handleMove(periodIdx, -1)}
+                        disabled={idx <= 0}
+                        onClick={() => handleMove(idx, -1)}
                         className="w-7 h-7 rounded-[6px] text-[11px] text-[#96958F] hover:text-[#242424] hover:bg-white disabled:opacity-30 cursor-pointer"
                         title="Move up"
                         aria-label="Move up"
@@ -382,8 +384,8 @@ export default function QuestsPanel() {
                       </button>
                       <button
                         type="button"
-                        disabled={periodIdx >= periodTasks.length - 1}
-                        onClick={() => handleMove(periodIdx, 1)}
+                        disabled={idx >= activeTasks.length - 1}
+                        onClick={() => handleMove(idx, 1)}
                         className="w-7 h-7 rounded-[6px] text-[11px] text-[#96958F] hover:text-[#242424] hover:bg-white disabled:opacity-30 cursor-pointer"
                         title="Move down"
                         aria-label="Move down"
@@ -455,13 +457,12 @@ export default function QuestsPanel() {
             <div className="flex items-center justify-between gap-2">
               <span className="text-[13px] font-semibold text-[#242424]">Consistency Chest</span>
               {rewards.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setShowVault((v) => !v)}
-                  className="text-[11px] font-semibold text-[#7A4A12] underline underline-offset-2 cursor-pointer"
+                <Link
+                  to="/tasks#rewards"
+                  className="text-[11px] font-semibold text-[#7A4A12] underline underline-offset-2"
                 >
-                  {rewards.length} unlocked
-                </button>
+                  {rewards.length} unlocked →
+                </Link>
               )}
             </div>
             <div className="h-1.5 rounded-full bg-white border border-[#F0D58C] overflow-hidden">
@@ -476,29 +477,6 @@ export default function QuestsPanel() {
           </div>
         </div>
       </div>
-
-      {/* Expandable Unlocked Relics Shelf */}
-      {showVault && rewards.length > 0 && (
-        <div className="rounded-[10px] bg-[#F8F8F6] border border-[#E8E7E3] p-4 space-y-3 animate-fade-in">
-          <div className="flex items-center justify-between">
-            <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#5D5D59]">
-              Collected Rewards
-            </span>
-            <button type="button" onClick={() => setShowVault(false)} className="text-[#96958F] hover:text-[#242424] cursor-pointer">
-              <IconX className="w-3.5 h-3.5" />
-            </button>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            {rewards.map((r) => (
-              <div key={r._id} className="rounded-[9px] bg-white border border-[#E8E7E3] p-3 text-center space-y-1">
-                <CharacterSprite name={r.itemKey || 'lantern'} className="w-10 h-10 mx-auto" softShadow />
-                <div className="text-[12px] font-semibold text-[#242424] truncate">{r.itemName}</div>
-                <div className="font-mono text-[10px] text-[#96958F]">{r.milestoneNumber} tasks</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </section>
   );
 }

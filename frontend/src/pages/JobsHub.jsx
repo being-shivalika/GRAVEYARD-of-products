@@ -29,7 +29,7 @@ export default function JobsHub({ defaultTab = 'applications' }) {
   return (
     <div className="space-y-0">
       {/* Shared Jobs parent tab bar */}
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-7 lg:px-8 pt-6">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-[10px] bg-[#F0F0ED] border border-[#E8E7E3] w-fit">
           {TABS.map((tab) => {
             const Icon = tab.icon;

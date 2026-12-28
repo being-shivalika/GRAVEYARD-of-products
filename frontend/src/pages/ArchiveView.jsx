@@ -155,8 +155,8 @@ export default function ArchiveView({ defaultTab = 'discontinued' }) {
             </h1>
             <p className="text-[14.5px] text-[#5D5D59] leading-relaxed max-w-lg">
               {activeTab === 'achievements'
-                ? 'Meaningful milestones you finished and want to keep.'
-                : 'Abandoned ideas and what they taught you.'}
+                ? 'Meaningful milestones you finished and want to preserve.'
+                : 'Paused, archived and closed work — preserved with what it taught you.'}
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <div className="inline-flex p-1 gap-1 rounded-[9px] bg-[#F0F0ED] border border-[#E8E7E3]">
@@ -206,8 +206,8 @@ export default function ArchiveView({ defaultTab = 'discontinued' }) {
           <EmptyState
             character="cat"
             actionTone="primary"
-            title="No achievements saved yet."
-            message="Record finished projects, wins, or meaningful milestones."
+            title="Your milestones will find a home here."
+            message="Record finished projects, wins and meaningful steps you want to remember."
             actionLabel="Add Achievement"
             onAction={() => setAchOpen(true)}
           />
@@ -264,8 +264,8 @@ export default function ArchiveView({ defaultTab = 'discontinued' }) {
       ) : discontinued.length === 0 ? (
         <EmptyState
           character="gravestoneRip"
-          title="Nothing buried yet."
-          message="Archived projects and closed applications rest here."
+          title="Unfinished work still teaches something."
+          message="Archived projects, paused skills and closed applications rest here with their lessons."
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

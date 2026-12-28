@@ -218,7 +218,7 @@ export default function MilestonesPanel() {
       {goals.length === 0 ? (
         <div className="rounded-[10px] bg-[#F8F8F6] border border-dashed border-[var(--border-strong)] p-6">
           <p className="text-[13.5px] text-[var(--ink-secondary)]">
-            No goals yet. Add one and break it into checkpoints.
+            No goals yet. Set a goal and break it into smaller checkpoints you can track over time.
           </p>
         </div>
       ) : (

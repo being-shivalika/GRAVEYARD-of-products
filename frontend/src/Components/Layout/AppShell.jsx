@@ -19,6 +19,7 @@ import {
   IconX,
   IconLogOut,
   IconStar,
+  IconCheckSquare,
 } from "../ui/Icons";
 import ConfirmModal from "../ui/ConfirmModal";
 import ToastContainer from "../ui/Toast";
@@ -33,6 +34,7 @@ const NAV_GROUPS = [
     label: "Workspace",
     items: [
       { to: "/", label: "Overview", icon: IconEye, end: true },
+      { to: "/tasks", label: "Tasks", icon: IconCheckSquare, countKey: "completedTasks" },
       { to: "/projects", label: "Projects", icon: IconGrave, countKey: "projects" },
     ],
   },
@@ -84,7 +86,7 @@ const NAV_GROUPS = [
   {
     label: "Development",
     items: [
-      { to: "/toolbox", label: "Skills / Inventory", icon: IconToolbox, countKey: "skills" },
+      { to: "/toolbox", label: "Skills ", icon: IconToolbox, countKey: "skills" },
       { to: "/learning", label: "Learning Log", icon: IconBook, countKey: "learning" },
     ],
   },
@@ -137,6 +139,7 @@ export default function AppShell({ children }) {
     opportunities,
     skills,
     learningLogs,
+    tasks,
     achievements,
     settings,
     updateSettings,
@@ -166,6 +169,7 @@ export default function AppShell({ children }) {
     opportunities: opportunities.filter((o) => !["Rejected", "Expired", "Withdrawn", "Closed"].includes(o.status)).length,
     skills: skills.length,
     learning: learningLogs.length,
+    completedTasks: tasks.filter((t) => Boolean(t.completed)).length,
     achievements: achievements.length,
     archived:
       projects.filter((p) => ["Abandoned", "Archived"].includes(p.status)).length +
@@ -181,7 +185,7 @@ export default function AppShell({ children }) {
     0,
   );
 
-  const isMoreActive = ["/companies", "/opportunities", "/toolbox", "/learning", "/records", "/settings"].some((p) =>
+  const isMoreActive = ["/tasks", "/companies", "/opportunities", "/toolbox", "/learning", "/records", "/settings"].some((p) =>
     location.pathname.startsWith(p),
   );
 
