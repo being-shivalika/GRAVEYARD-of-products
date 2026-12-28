@@ -43,11 +43,13 @@ export default function AllRecords() {
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 space-y-5">
       <PageHeader
         icon={IconLayers}
-        title="All Records"
+        eyebrow="All Records"
+        character="shovel"
+        title="Everything in one notebook."
         count={records.length}
-        countTone="lavender"
-        subtitle="Unified index across your entire engineering workspace"
-        actions={<button type="button" onClick={() => openQuickAdd('project')} className="nb-btn-lavender"><IconPlus className="w-3.5 h-3.5" /> Quick Add</button>}
+        countTone="amber"
+        subtitle="Everything in one place."
+        actions={<button type="button" onClick={() => openQuickAdd('project')} className="nb-btn-primary"><IconPlus className="w-3.5 h-3.5" /> Quick Add</button>}
       />
 
       <div className="space-y-3">
@@ -74,7 +76,7 @@ export default function AllRecords() {
       </div>
 
       {records.length === 0 ? (
-        <EmptyState icon={<IconLayers className="w-5 h-5" />} title="No matching records" message="Try another search term or add your first entry." />
+        <EmptyState icon={<IconLayers className="w-5 h-5" />} title="Nothing matched." message="Try another search or add a new entry." />
       ) : (
         <>
           <div className="md:hidden ed-card divide-y divide-[var(--border-light)] overflow-hidden">

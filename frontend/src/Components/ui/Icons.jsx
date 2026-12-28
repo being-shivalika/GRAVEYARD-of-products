@@ -312,3 +312,17 @@ export const IconStar = ({ className }) => (
     <path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1L3.2 9.4l6.1-.9L12 3Z" />
   </svg>
 );
+
+export const IconShield = ({ className }) => (
+  <svg {...iconProps(className)}>
+    <path d="M12 3 4 6v6c0 5 3.4 8.5 8 9 4.6-.5 8-4 8-9V6l-8-3Z" />
+    <path d="m9 12 2 2 4-4" />
+  </svg>
+);
+
+export const IconLock = ({ className }) => (
+  <svg {...iconProps(className)}>
+    <rect x="4" y="11" width="16" height="10" rx="2" />
+    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+  </svg>
+);

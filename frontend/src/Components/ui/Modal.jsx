@@ -44,7 +44,7 @@ export default function Modal({
         <div className="sm:hidden flex justify-center pt-2 pb-0.5 shrink-0 bg-[var(--bg-sidebar)]">
           <div className="w-9 h-1 rounded-full bg-[var(--border-strong)]" />
         </div>
-        <div className="flex items-start justify-between gap-3 px-5 py-3.5 border-b border-[var(--border-default)] bg-[var(--bg-sidebar)] shrink-0">
+        <div className="flex items-start justify-between gap-3 px-6 py-4.5 border-b border-[var(--border-default)] bg-[var(--bg-sidebar)] shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             {Icon && (
               <span className="nb-icon-chip w-8 h-8 rounded-[8px]">
@@ -65,7 +65,7 @@ export default function Modal({
             <IconX className="w-4 h-4" />
           </button>
         </div>
-        <div className="overflow-y-auto px-5 py-4 flex-1 safe-pb">{children}</div>
+        <div className="overflow-y-auto px-6 py-5 sm:py-6 flex-1 safe-pb">{children}</div>
       </div>
     </div>
   );

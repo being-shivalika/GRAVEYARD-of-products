@@ -1,5 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router';
 import { ArchiveProvider, useArchive } from './data/archiveStore';
+import { WorldProvider } from './Components/world/WorldEffects';
+import CharacterSprite from './Components/world/CharacterSprite';
 import AppShell from './Components/Layout/AppShell';
 
 import AuthPage from './pages/AuthPage';
@@ -17,13 +19,17 @@ import LearningLog from './pages/LearningLog';
 import AllRecords from './pages/AllRecords';
 import ArchiveView from './pages/ArchiveView';
 import Settings from './pages/Settings';
+import SecuritySettings from './pages/SecuritySettings';
 import NotFound from './pages/NotFound';
 
 function SessionSplash({ message }) {
   return (
-    <div className="min-h-[100dvh] bg-[var(--bg-page)] flex flex-col items-center justify-center gap-3.5 px-4 text-center">
-      <img src="/icons/logo.png" alt="Graveyard of Ideas" className="w-12 h-12 rounded-[14px] shadow-[0_2px_10px_rgba(37,37,37,0.08)]" />
-      <span className="text-[13px] font-medium text-[#777570]">{message}</span>
+    <div className="min-h-[100dvh] bg-[var(--bg-page)] flex flex-col items-center justify-center gap-3 px-4 text-center">
+      <CharacterSprite name="friendly" className="w-20 h-20" animation="float" priority />
+      <p className="font-display text-[20px] font-medium text-[var(--ink-primary)] tracking-[-0.02em]">
+        Opening the gates...
+      </p>
+      <span className="text-[13px] font-medium text-[var(--ink-muted)]">{message}</span>
     </div>
   );
 }
@@ -31,13 +37,15 @@ function SessionSplash({ message }) {
 function NetworkErrorState({ message, onRetry }) {
   return (
     <div className="min-h-[100dvh] bg-[var(--bg-page)] flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-sm ed-card p-6 text-center space-y-3.5">
-        <img src="/icons/logo.png" alt="Graveyard of Ideas" className="w-12 h-12 rounded-[14px] mx-auto" />
-        <h1 className="text-[18px] font-semibold text-[#252525]">Connection interrupted</h1>
-        <p className="text-[13.5px] text-[#777570] leading-relaxed">
+      <div className="w-full max-w-sm ed-card p-7 text-center space-y-3.5 border-[var(--border-default)]">
+        <CharacterSprite name="cloudEyes" className="w-24 h-20 mx-auto" animation="float-slow" priority />
+        <h1 className="font-display text-[22px] font-semibold text-[var(--ink-primary)] leading-tight">
+          Lost in the fog.
+        </h1>
+        <p className="text-[13.5px] text-[var(--ink-secondary)] leading-relaxed">
           {message || 'Cannot reach the server right now. Your session is safe — please retry.'}
         </p>
-        <button type="button" onClick={onRetry} className="nb-btn-butter w-full min-h-[44px]">
+        <button type="button" onClick={onRetry} className="nb-btn-primary w-full min-h-[42px]">
           Retry connection
         </button>
       </div>
@@ -72,7 +80,8 @@ function PublicAuthRoute({ mode }) {
 export default function App() {
   return (
     <ArchiveProvider>
-      <Routes>
+      <WorldProvider>
+        <Routes>
         {/* Authentication */}
         <Route path="/login" element={<PublicAuthRoute mode="login" />} />
         <Route path="/register" element={<PublicAuthRoute mode="register" />} />
@@ -94,11 +103,13 @@ export default function App() {
         <Route path="/records" element={<ProtectedWorkspace><AllRecords /></ProtectedWorkspace>} />
         <Route path="/archive" element={<ProtectedWorkspace><ArchiveView /></ProtectedWorkspace>} />
         <Route path="/settings" element={<ProtectedWorkspace><Settings /></ProtectedWorkspace>} />
+        <Route path="/security" element={<ProtectedWorkspace><SecuritySettings /></ProtectedWorkspace>} />
 
         {/* Legacy redirects */}
         <Route path="/admin/*" element={<Navigate to="/" replace />} />
         <Route path="*" element={<ProtectedWorkspace><NotFound /></ProtectedWorkspace>} />
-      </Routes>
+        </Routes>
+      </WorldProvider>
     </ArchiveProvider>
   );
 }

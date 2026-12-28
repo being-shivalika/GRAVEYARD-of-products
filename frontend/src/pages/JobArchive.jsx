@@ -126,10 +126,12 @@ export default function JobArchive() {
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 space-y-5">
       <PageHeader
         icon={IconVampire}
-        title="Job Applications"
+        eyebrow="Job Applications"
+        character="batsTrio"
+        title="Where I've applied."
         count={filtered.length}
-        countTone="blue"
-        subtitle={`11-stage pipeline linked to ${companies.length} companies`}
+        countTone="neutral"
+        subtitle="Applications, stages, follow-ups and outcomes."
         actions={
           <>
             <ViewSwitcher
@@ -145,8 +147,8 @@ export default function JobArchive() {
             {view === 'table' && (
               <ColumnToggle tone="blue" columns={COLUMNS} visible={visibleCols} onToggle={(id) => setVisibleCols((p) => ({ ...p, [id]: p[id] === false ? true : false }))} />
             )}
-            <button type="button" onClick={() => openQuickAdd('job')} className="nb-btn-blue">
-              <IconPlus className="w-3.5 h-3.5" /> Add Job
+            <button type="button" onClick={() => openQuickAdd('job')} className="nb-btn-primary">
+              <IconPlus className="w-3.5 h-3.5" /> Add Application
             </button>
           </>
         }
@@ -193,8 +195,8 @@ export default function JobArchive() {
           icon={<IconVampire className="w-5 h-5" />}
           tone="blue"
           actionTone="blue"
-          title="No applications in this view"
-          message="Track roles linked to companies and prepare in the 14-section workspace."
+          title="No applications here."
+          message="Add a role to track stages and interviews."
           actionLabel="Add Job"
           onAction={() => openQuickAdd('job')}
         />

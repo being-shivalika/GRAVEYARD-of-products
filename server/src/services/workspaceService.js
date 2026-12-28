@@ -10,7 +10,6 @@ const Skill = require('../models/Skill');
 const SkillCategory = require('../models/SkillCategory');
 const Idea = require('../models/Idea');
 const LearningLog = require('../models/LearningLog');
-const Activity = require('../models/Activity');
 const { buildStarterWorkspace } = require('../config/seedPayload');
 
 const SCHEMA_VERSION = 1;
@@ -29,7 +28,6 @@ const EXPORT_COLLECTIONS = [
   'skillCategories',
   'ideas',
   'learningLogs',
-  'activities',
 ];
 
 function isPlainObject(val) {
@@ -94,32 +92,6 @@ async function generateUniqueSlug(Model, userId, baseName, excludeId = null) {
   return `${base}-${crypto.randomBytes(4).toString('hex')}`;
 }
 
-async function logActivity(userId, entityType, entityId, entityName, action, summary) {
-  try {
-    await Activity.create({
-      userId,
-      entityType,
-      entityId: String(entityId || ''),
-      entityName: String(entityName || entityType),
-      action,
-      summary: String(summary || action),
-      timestamp: new Date().toISOString(),
-    });
-
-    // Keep latest 150 activity entries per user
-    const overflow = await Activity.find({ userId })
-      .sort({ timestamp: -1, createdAt: -1 })
-      .skip(150)
-      .select('_id')
-      .lean();
-    if (overflow.length > 0) {
-      await Activity.deleteMany({ _id: { $in: overflow.map((d) => d._id) }, userId });
-    }
-  } catch (err) {
-    console.warn('[Activity] Failed to record activity:', err.message);
-  }
-}
-
 async function getUserWorkspace(userId) {
   const [
     companies,
@@ -130,7 +102,6 @@ async function getUserWorkspace(userId) {
     skillCategories,
     ideas,
     learningLogs,
-    activities,
   ] = await Promise.all([
     Company.find({ userId }).sort({ updatedAt: -1 }).lean(),
     Project.find({ userId }).sort({ updatedAt: -1 }).lean(),
@@ -140,7 +111,6 @@ async function getUserWorkspace(userId) {
     SkillCategory.find({ userId }).sort({ name: 1 }).lean(),
     Idea.find({ userId }).sort({ updatedAt: -1 }).lean(),
     LearningLog.find({ userId }).sort({ updatedAt: -1 }).lean(),
-    Activity.find({ userId }).sort({ timestamp: -1, createdAt: -1 }).limit(150).lean(),
   ]);
 
   return {
@@ -152,7 +122,6 @@ async function getUserWorkspace(userId) {
     skillCategories: skillCategories.map((c) => c.name),
     ideas: ideas.map(serializeDoc),
     learningLogs: learningLogs.map(serializeDoc),
-    activities: activities.map(serializeDoc),
   };
 }
 
@@ -183,7 +152,6 @@ async function exportUserWorkspace(userId) {
       skillCategories: workspace.skillCategories.length,
       ideas: workspace.ideas.length,
       learningLogs: workspace.learningLogs.length,
-      activities: workspace.activities.length,
     },
     ...workspace,
   };
@@ -649,7 +617,6 @@ async function importUserWorkspace(userId, payload) {
   }
 
   const totalImported = Object.values(imported).reduce((a, b) => a + b, 0);
-  await logActivity(userId, 'workspace', userId.toString(), 'Backup Import', 'imported', `Imported ${totalImported} record(s)`);
 
   const workspace = await getUserWorkspace(userId);
   return {
@@ -690,7 +657,6 @@ module.exports = {
   stripOwnershipAndMeta,
   serializeDoc,
   generateUniqueSlug,
-  logActivity,
   getUserWorkspace,
   exportUserWorkspace,
   importUserWorkspace,

@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useArchive } from '../data/archiveStore';
+import { useWorld } from '../Components/world/WorldEffects';
 import { LEARNING_TYPES, PRIORITIES, formatDate, relativeTime } from '../types/constants';
 import PageHeader from '../Components/ui/PageHeader';
 import CategoryBadge from '../Components/ui/CategoryBadge';
@@ -11,6 +12,7 @@ import { IconPlus, IconSearch, IconBook, IconTable, IconList, IconExternal, Icon
 
 export default function LearningLog() {
   const { learningLogs, viewPrefs, saveViewPref, openQuickAdd, openEdit, setPeekRecord, updateLearningLog, deleteLearningLog, confirm, pushToast } = useArchive();
+  const { celebrate } = useWorld();
   const view = viewPrefs.learning || 'table';
   const setView = (v) => saveViewPref('learning', v);
   const [search, setSearch] = useState('');
@@ -26,14 +28,16 @@ export default function LearningLog() {
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 space-y-5">
       <PageHeader
         icon={IconBook}
-        title="Learning Log"
+        eyebrow="Learning Journal"
+        character="cat"
+        title="Things worth remembering."
         count={filtered.length}
-        countTone="rose"
-        subtitle="Articles, courses, papers, post-mortems, and engineering takeaways"
+        countTone="amber"
+        subtitle="Your learning journey."
         actions={
           <>
             <ViewSwitcher tone="rose" views={[{ id: 'table', label: 'Table', icon: IconTable }, { id: 'list', label: 'Notes', icon: IconList }]} active={view} onChange={setView} />
-            <button type="button" onClick={() => openQuickAdd('learning')} className="nb-btn-rose"><IconPlus className="w-3.5 h-3.5" /> Log Entry</button>
+            <button type="button" onClick={() => openQuickAdd('learning')} className="nb-btn-primary"><IconPlus className="w-3.5 h-3.5" /> Log Entry</button>
           </>
         }
       />
@@ -48,11 +52,10 @@ export default function LearningLog() {
 
       {filtered.length === 0 ? (
         <EmptyState
-          icon={<IconBook className="w-5 h-5" />}
-          tone="rose"
-          actionTone="rose"
-          title="No learning entries yet"
-          message="Record what you study and tie engineering takeaways back to your skills."
+          character="cat"
+          actionTone="primary"
+          title="No notes yet."
+          message="Capture concepts, links and takeaways."
           actionLabel="Log Entry"
           onAction={() => openQuickAdd('learning')}
         />
@@ -96,7 +99,7 @@ export default function LearningLog() {
                   <tr key={l._id} onClick={() => setPeekRecord({ type: 'learning', id: l._id })} className="cursor-pointer">
                     <td><div className="text-[14px] font-semibold text-[var(--ink-primary)]">{l.title}</div>{l.summary && <div className="text-[12.5px] text-[var(--ink-muted)] truncate max-w-[300px]">{l.summary}</div>}</td>
                     <td><CategoryBadge tone="neutral">{l.type}</CategoryBadge></td>
-                    <td onClick={(e) => e.stopPropagation()}><select value={l.status} onChange={(e) => { updateLearningLog(l._id, { status: e.target.value }); pushToast(`Status → ${e.target.value}`, 'success'); }} className="nb-select-inline"><option value="Queued">Queued</option><option value="In Progress">In Progress</option><option value="Completed">Completed</option></select></td>
+                    <td onClick={(e) => e.stopPropagation()}><select value={l.status} onChange={(e) => { updateLearningLog(l._id, { status: e.target.value }); pushToast(`Status → ${e.target.value}`, 'success'); if (e.target.value === 'Completed') celebrate({ character: 'cat', title: 'Milestone completed.', subtitle: l.title, xp: 45 }); }} className="nb-select-inline"><option value="Queued">Queued</option><option value="In Progress">In Progress</option><option value="Completed">Completed</option></select></td>
                     <td onClick={(e) => e.stopPropagation()}><select value={l.priority || 'Medium'} onChange={(e) => updateLearningLog(l._id, { priority: e.target.value })} className="nb-select-inline">{PRIORITIES.map((p) => <option key={p} value={p}>{p}</option>)}</select></td>
                     <td className="font-mono text-[12px] text-[var(--ink-muted)] whitespace-nowrap">{formatDate(l.date)}</td>
                     <td><div className="flex flex-wrap gap-1">{(l.skills || []).slice(0, 2).map((s) => <span key={s} className="px-2 py-0.5 rounded-[5px] bg-[var(--bg-surface-alt)] text-[11px] text-[var(--ink-secondary)]">{s}</span>)}</div></td>

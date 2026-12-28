@@ -39,7 +39,7 @@ export function PipelineBars({ stages = [] }) {
               className="h-full rounded-[3px] transition-all duration-200"
               style={{
                 width: `${stage.count > 0 ? Math.max((stage.count / max) * 100, 6) : 0}%`,
-                backgroundColor: stage.color || '#8668B3',
+                backgroundColor: stage.color || '#D99543',
               }}
             />
           </div>
@@ -50,22 +50,22 @@ export function PipelineBars({ stages = [] }) {
   );
 }
 
-export function SkillRankBars({ items = [], accent = '#8668B3', gapHighlight = false, emptyText = 'No data yet.' }) {
+export function SkillRankBars({ items = [], accent = '#242424', gapHighlight = false, emptyText = 'No data yet.' }) {
   if (!items.length) return <p className="text-[13px] text-[var(--ink-faint)] py-4 text-center">{emptyText}</p>;
   const max = Math.max(...items.map((i) => i.count), 1);
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-3">
       {items.map((item) => {
-        const barColor = gapHighlight && item.isMissing ? '#AD6878' : accent;
+        const barColor = gapHighlight && item.isMissing ? '#D99543' : accent;
         return (
-          <div key={item.name} className="space-y-1">
+          <div key={item.name} className="space-y-1.5">
             <div className="flex items-center justify-between gap-2 text-[13px]">
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="text-[var(--ink-primary)] font-medium truncate">{item.name}</span>
                 {gapHighlight && item.isMissing && (
-                  <span className="px-1.5 py-0.5 rounded-[5px] bg-[#EBCFD7] border border-[#DAB4C0] text-[10px] font-semibold text-[#252525]">
-                    Gap
+                  <span className="px-2 py-0.5 rounded-[5px] bg-[#FDF1E0] border border-[#EAC69A] text-[10px] font-semibold text-[#7A4A12]">
+                    Focus
                   </span>
                 )}
               </div>
@@ -105,13 +105,13 @@ export function SkillGrowthChart({ points = [] }) {
           const y = height - padY - r * (height - padY * 2);
           return <line key={r} x1={padX} y1={y} x2={width - padX} y2={y} stroke="#DDD8CC" strokeDasharray="3 3" />;
         })}
-        <path d={area} fill="#8668B3" fillOpacity="0.16" />
-        <path d={line} fill="none" stroke="#8668B3" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={area} fill="#FCD34D" fillOpacity="0.22" />
+        <path d={line} fill="none" stroke="#D99543" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />
         {coords.map((c, i) => (
           <g key={i}>
-            <circle cx={c.x} cy={c.y} r="3.8" fill="#DCCCF2" stroke="#8668B3" strokeWidth="1.8" />
+            <circle cx={c.x} cy={c.y} r="4" fill="#FEF3C7" stroke="#D99543" strokeWidth="2" />
             <title>{`${c.label}: ${c.value} pts`}</title>
-            <text x={c.x} y={height + 5} textAnchor="middle" fill="#777570" fontSize="9.5" fontFamily="JetBrains Mono, monospace">
+            <text x={c.x} y={height + 5} textAnchor="middle" fill="#777777" fontSize="9.5" fontFamily="ui-monospace, monospace">
               {c.shortLabel}
             </text>
           </g>

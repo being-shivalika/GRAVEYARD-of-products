@@ -98,10 +98,12 @@ export default function CompaniesDirectory() {
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 space-y-5">
       <PageHeader
         icon={IconBuilding}
-        title="Companies"
+        eyebrow="Dream Companies"
+        character="cloudEyes"
+        title="Places I'd love to work."
         count={filtered.length}
-        countTone="blue"
-        subtitle="Permanent company research profiles linked to your applications"
+        countTone="neutral"
+        subtitle="Companies you'd love to work at, with roles and notes."
         actions={
           <>
             <ViewSwitcher
@@ -164,8 +166,8 @@ export default function CompaniesDirectory() {
           icon={<IconBuilding className="w-5 h-5" />}
           tone="blue"
           actionTone="blue"
-          title="No companies in this view"
-          message="Build permanent research profiles and link multiple roles to each company."
+          title="No companies saved."
+          message="Add places worth keeping an eye on."
           actionLabel="Add Company"
           onAction={() => openQuickAdd('company')}
         />

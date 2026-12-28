@@ -138,54 +138,58 @@ export function normalizeProjectStatus(status) {
   return status || 'Idea';
 }
 
-// Five-accent Soft Pastel Editorial status palette (dark charcoal ink for readability)
+// Warm monochrome + restrained amber/orange/muted-sage status palette (zero purple)
 export function getStatusStyle(status = '') {
   const map = {
     // Projects
-    'Idea': 'text-[#4D401E] bg-[#F2E4AE] border-[#DECB86]/80',
-    'Planning': 'text-[#263D52] bg-[#D0E2F2] border-[#B0CAE2]/80',
-    'In Development': 'text-[#3A2E4D] bg-[#DCCCF2] border-[#C5AEE5]/80',
-    'Completed': 'text-[#2E442A] bg-[#D3E5D0] border-[#B4CFB0]/80',
-    'Abandoned': 'text-[#562C37] bg-[#EBCFD7] border-[#DAB4C0]/80',
-    'Archived': 'text-[#562C37] bg-[#F6EBEE] border-[#DAB4C0]/70',
-    // Jobs (11-stage Career Radar pipeline)
-    'Not Researched': 'text-[#55534E] bg-[#F1EFE9] border-[#DDD8CC]/70',
-    'Tracking': 'text-[#263D52] bg-[#EBF2F9] border-[#B0CAE2]/70',
-    'Open': 'text-[#263D52] bg-[#D0E2F2] border-[#B0CAE2]/80',
-    'Preparing': 'text-[#4D401E] bg-[#F2E4AE] border-[#DECB86]/80',
-    'Applied': 'text-[#3A2E4D] bg-[#DCCCF2] border-[#C5AEE5]/80',
-    'Assessment': 'text-[#4D401E] bg-[#F9F3DE] border-[#DECB86]/70',
-    'Interviewing': 'text-[#562C37] bg-[#EBCFD7] border-[#DAB4C0]/80',
-    'Interview': 'text-[#562C37] bg-[#EBCFD7] border-[#DAB4C0]/80',
-    'Offer': 'text-[#2E442A] bg-[#D3E5D0] border-[#B4CFB0]/80',
-    'Rejected': 'text-[#562C37] bg-[#F6EBEE] border-[#DAB4C0]/70',
-    'Withdrawn': 'text-[#55534E] bg-[#EFEDE8] border-[#DDD8CC]/70',
-    'Ghosted': 'text-[#55534E] bg-[#EFEDE8] border-[#DDD8CC]/70',
+    'Idea': 'text-[#5A3E0A] bg-[#FEF3C7] border-[#F0D58C]',
+    'Planning': 'text-[#555550] bg-[#F0F0ED] border-[#DCDAD3]',
+    'In Development': 'text-[#5A3E0A] bg-[#FEF3C7] border-[#F0D58C]',
+    'On Hold': 'text-[#7A4A12] bg-[#FDF1E0] border-[#EAC69A]',
+    'Completed': 'text-[#364430] bg-[#ECF0E9] border-[#C6D1BF]',
+    'Abandoned': 'text-[#5E5A54] bg-[#ECEBE6] border-[#D8D6CF]',
+    'Archived': 'text-[#5E5A54] bg-[#F0F0ED] border-[#DFDDD6]',
+    // Jobs
+    'Not Researched': 'text-[#666660] bg-[#F0F0ED] border-[#E0DFD8]',
+    'Tracking': 'text-[#444440] bg-[#F4F4F1] border-[#E0DFD8]',
+    'Interested': 'text-[#444440] bg-[#F4F4F1] border-[#E0DFD8]',
+    'Open': 'text-[#444440] bg-[#F0F0ED] border-[#DCDAD3]',
+    'Preparing': 'text-[#7A4A12] bg-[#FDF1E0] border-[#EAC69A]',
+    'Applied': 'text-[#5A3E0A] bg-[#FEF3C7] border-[#F0D58C]',
+    'Assessment': 'text-[#7A4A12] bg-[#FDF1E0] border-[#EAC69A]',
+    'Interviewing': 'text-[#FFFFFF] bg-[#242424] border-[#242424]',
+    'Interview': 'text-[#FFFFFF] bg-[#242424] border-[#242424]',
+    'Offer': 'text-[#364430] bg-[#ECF0E9] border-[#C6D1BF]',
+    'Rejected': 'text-[#666660] bg-[#F0F0ED] border-[#DFDDD6]',
+    'Withdrawn': 'text-[#666660] bg-[#F0F0ED] border-[#DFDDD6]',
+    'Ghosted': 'text-[#666660] bg-[#F0F0ED] border-[#DFDDD6]',
     // Opportunities
-    'Discovered': 'text-[#263D52] bg-[#D0E2F2] border-[#B0CAE2]/80',
-    'Shortlisted': 'text-[#4D401E] bg-[#F2E4AE] border-[#DECB86]/80',
-    'Under Review': 'text-[#3A2E4D] bg-[#DCCCF2] border-[#C5AEE5]/80',
-    'Selected': 'text-[#2E442A] bg-[#D3E5D0] border-[#B4CFB0]/80',
-    'Expired': 'text-[#562C37] bg-[#F6EBEE] border-[#DAB4C0]/70',
+    'Discovered': 'text-[#444440] bg-[#F0F0ED] border-[#DCDAD3]',
+    'Saved': 'text-[#444440] bg-[#F0F0ED] border-[#DCDAD3]',
+    'Shortlisted': 'text-[#5A3E0A] bg-[#FEF3C7] border-[#F0D58C]',
+    'Under Review': 'text-[#7A4A12] bg-[#FDF1E0] border-[#EAC69A]',
+    'Selected': 'text-[#364430] bg-[#ECF0E9] border-[#C6D1BF]',
+    'Expired': 'text-[#666660] bg-[#F0F0ED] border-[#DFDDD6]',
+    'Closed': 'text-[#666660] bg-[#F0F0ED] border-[#DFDDD6]',
     // Companies / Proficiency / Learning
-    'Dream': 'text-[#4D401E] bg-[#F2E4AE] border-[#DECB86]/80',
-    'Tracked': 'text-[#263D52] bg-[#D0E2F2] border-[#B0CAE2]/80',
-    'Learning': 'text-[#4D401E] bg-[#F2E4AE] border-[#DECB86]/80',
-    'Practicing': 'text-[#3A2E4D] bg-[#F0EAF9] border-[#C5AEE5]/70',
-    'Intermediate': 'text-[#263D52] bg-[#D0E2F2] border-[#B0CAE2]/80',
-    'Strong': 'text-[#2E442A] bg-[#D3E5D0] border-[#B4CFB0]/80',
-    'Queued': 'text-[#55534E] bg-[#F1EFE9] border-[#DDD8CC]/70',
-    'In Progress': 'text-[#3A2E4D] bg-[#DCCCF2] border-[#C5AEE5]/80',
+    'Dream': 'text-[#5A3E0A] bg-[#FEF3C7] border-[#F0D58C]',
+    'Tracked': 'text-[#444440] bg-[#F0F0ED] border-[#DCDAD3]',
+    'Learning': 'text-[#7A4A12] bg-[#FDF1E0] border-[#EAC69A]',
+    'Practicing': 'text-[#5A3E0A] bg-[#FEF3C7] border-[#F0D58C]',
+    'Intermediate': 'text-[#444440] bg-[#F0F0ED] border-[#DCDAD3]',
+    'Strong': 'text-[#364430] bg-[#ECF0E9] border-[#C6D1BF]',
+    'Queued': 'text-[#666660] bg-[#F0F0ED] border-[#E0DFD8]',
+    'In Progress': 'text-[#5A3E0A] bg-[#FEF3C7] border-[#F0D58C]',
   };
-  return map[status] || map[normalizeProjectStatus(status)] || 'text-[#55534E] bg-[#F1EFE9] border-[#DDD8CC]/70';
+  return map[status] || map[normalizeProjectStatus(status)] || 'text-[#555550] bg-[#F0F0ED] border-[#E0DFD8]';
 }
 
 export function getPriorityStyle(priority = 'Medium') {
   const map = {
-    Low: 'text-[#55534E] bg-[#F1EFE9] border-[#DDD8CC]/70',
-    Medium: 'text-[#263D52] bg-[#D0E2F2] border-[#B0CAE2]/80',
-    High: 'text-[#4D401E] bg-[#F2E4AE] border-[#DECB86]/80',
-    Critical: 'text-[#562C37] bg-[#EBCFD7] border-[#DAB4C0]/80',
+    Low: 'text-[#666660] bg-[#F0F0ED] border-[#E0DFD8]',
+    Medium: 'text-[#3E3E3A] bg-[#F4F4F1] border-[#D8D6CF]',
+    High: 'text-[#5A3E0A] bg-[#FEF3C7] border-[#F0D58C]',
+    Critical: 'text-[#7A4A12] bg-[#FDF1E0] border-[#D99543]',
   };
   return map[priority] || map.Medium;
 }

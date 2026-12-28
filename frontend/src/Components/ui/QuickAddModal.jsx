@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { useArchive } from '../../data/archiveStore';
+import { useWorld } from '../world/WorldEffects';
+import CharacterSprite from '../world/CharacterSprite';
 import Modal from './Modal';
 import SkillPicker from './SkillPicker';
 import {
@@ -29,12 +31,13 @@ import {
 } from '../../types/constants';
 
 const TYPES = [
-  { id: 'project', label: 'Project', tone: 'lavender', icon: IconGrave },
-  { id: 'job', label: 'Job Application', tone: 'blue', icon: IconVampire },
-  { id: 'company', label: 'Company', tone: 'blue', icon: IconBuilding },
-  { id: 'opportunity', label: 'Opportunity', tone: 'sage', icon: IconLantern },
-  { id: 'skill', label: 'Skill', tone: 'butter', icon: IconToolbox },
-  { id: 'learning', label: 'Learning', tone: 'rose', icon: IconBook },
+  { id: 'project', label: 'Project', tone: 'amber', icon: IconGrave },
+  { id: 'idea', label: 'Idea', tone: 'amber', icon: IconLantern },
+  { id: 'skill', label: 'Skill', tone: 'amber', icon: IconToolbox },
+  { id: 'opportunity', label: 'Opportunity', tone: 'amber', icon: IconLantern },
+  { id: 'company', label: 'Dream Company', tone: 'neutral', icon: IconBuilding },
+  { id: 'job', label: 'Job Application', tone: 'neutral', icon: IconVampire },
+  { id: 'learning', label: 'Learning Note', tone: 'neutral', icon: IconBook },
 ];
 
 export default function QuickAddModal() {
@@ -51,6 +54,7 @@ export default function QuickAddModal() {
     addSkill,
     addLearningLog,
   } = useArchive();
+  const { celebrate } = useWorld();
   const navigate = useNavigate();
 
   const [type, setType] = useState('job');
@@ -100,6 +104,7 @@ export default function QuickAddModal() {
     setNotes('');
     if (t === 'company') { setCategory('Developer Tools'); setStatus(''); }
     if (t === 'project') { setCategory('Product'); setStatus('In Development'); }
+    if (t === 'idea') { setCategory('Experiment'); setStatus('Planning'); }
     if (t === 'job') { setCategory('Full-Stack'); setStatus('Tracking'); }
     if (t === 'opportunity') { setCategory('Hackathon'); setStatus('Discovered'); }
     if (t === 'skill') { setCategory(skillCategories[0] || 'Frontend'); setStatus('Learning'); }
@@ -111,6 +116,7 @@ export default function QuickAddModal() {
     setError('');
     if (t === 'company') { setCategory('Developer Tools'); setStatus(''); }
     if (t === 'project') { setCategory('Product'); setStatus('In Development'); }
+    if (t === 'idea') { setCategory('Experiment'); setStatus('Planning'); }
     if (t === 'job') { setCategory('Full-Stack'); setStatus('Tracking'); }
     if (t === 'opportunity') { setCategory('Hackathon'); setStatus('Discovered'); }
     if (t === 'skill') { setCategory(skillCategories[0] || 'Frontend'); setStatus('Learning'); }
@@ -143,6 +149,7 @@ export default function QuickAddModal() {
         lastVerifiedDate: new Date().toISOString().split('T')[0],
       });
       closeQuickAdd();
+      celebrate({ character: 'pumpkin', title: 'Added to watchlist.', subtitle: `${title.trim()} is on your radar.`, xp: 15 });
       if (created?._id) navigate(`/companies/${created._id}`);
     } else if (type === 'job') {
       const linkedComp = companies.find((c) => c._id === companyId);
@@ -171,23 +178,30 @@ export default function QuickAddModal() {
         activities: [{ id: `ja-${Date.now()}`, date: new Date().toISOString().split('T')[0], type: 'Discovered', title: `Created as ${status || 'Tracking'}`, notes: '', outcome: '', followUpDate: '' }],
       });
       closeQuickAdd();
+      celebrate({ character: 'disappearing', title: 'Application tracked.', subtitle: `${compName} — ${title.trim()}`, xp: 25 });
       if (created?._id) navigate(`/jobs/${created._id}`);
-    } else if (type === 'project') {
+    } else if (type === 'project' || type === 'idea') {
+      const isIdea = type === 'idea';
       const created = await addProject({
         name: title.trim(),
-        shortDescription: subtitle.trim() || description.trim() || 'Documentation in progress.',
-        category: category || 'Product',
-        type: category || 'Product',
-        status: status || 'In Development',
+        shortDescription: subtitle.trim() || description.trim() || 'Notes in progress.',
+        category: category || (isIdea ? 'Experiment' : 'Product'),
+        type: category || (isIdea ? 'Experiment' : 'Product'),
+        status: isIdea ? 'Planning' : (status || 'In Development'),
         priority,
         startDate: date || new Date().toISOString().split('T')[0],
         year: date ? new Date(date).getFullYear() : new Date().getFullYear(),
         githubUrl: cleanUrl,
         skillLinks,
         technologies: skillLinks.map((s) => s.name),
-        docs: { originalIdea: notes.trim() },
+        docs: { originalIdea: notes.trim() || description.trim() },
       });
       closeQuickAdd();
+      celebrate({
+        character: isIdea ? 'friendly' : 'pumpkin',
+        title: isIdea ? 'Idea saved.' : 'Project added.',
+        subtitle: `${title.trim()} is in your notebook.`,
+      });
       if (created?.slug) navigate(`/project/${created.slug}`);
     } else if (type === 'opportunity') {
       if (!subtitle.trim()) { setError('Please enter the organization.'); setStep(1); return; }
@@ -206,14 +220,17 @@ export default function QuickAddModal() {
         prep: { requiredSkills: selectedSkills, matchingSkills: selectedSkills.filter((s) => owned.has(s.toLowerCase())), missingSkills: selectedSkills.filter((s) => !owned.has(s.toLowerCase())), notes: notes.trim(), eligibilityChecklist: [] },
       });
       closeQuickAdd();
+      celebrate({ character: 'lantern', title: 'Door opened.', subtitle: `Tracking ${title.trim()}.`, xp: 15 });
       if (created?._id) navigate(`/opportunities/${created._id}`);
     } else if (type === 'skill') {
       await addSkill({ name: title.trim(), category: category || 'General', proficiency: status || 'Learning', notes: notes.trim(), resources: cleanUrl ? [{ id: `res-${Date.now()}`, title: 'Reference', url: cleanUrl, type: 'Docs' }] : [] });
       closeQuickAdd();
+      celebrate({ character: 'spiderweb', title: 'Skill added.', subtitle: `${title.trim()} linked to your toolbox.`, xp: 10 });
       navigate('/toolbox');
     } else if (type === 'learning') {
       await addLearningLog({ title: title.trim(), type: category || 'Article', status: status || 'In Progress', priority, date: date || new Date().toISOString().split('T')[0], url: cleanUrl, skills: selectedSkills, summary: description.trim(), takeaways: notes.trim() });
       closeQuickAdd();
+      celebrate({ character: 'cat', title: 'Knowledge captured.', subtitle: title.trim(), xp: status === 'Completed' ? 45 : 15 });
       navigate('/learning');
     }
     } catch (err) {
@@ -228,12 +245,28 @@ export default function QuickAddModal() {
       open={quickAddState.open}
       onClose={closeQuickAdd}
       title="Quick Add"
-      subtitle="Capture essentials now — refine documentation anytime."
+      subtitle="Start with the basics — add details later."
       icon={activeTypeMeta.icon}
       tone={activeTypeMeta.tone}
       size="lg"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[10px] bg-[#FAF8F4] border border-[var(--border-default)]">
+          <div className="flex items-center gap-3 min-w-0">
+            <CharacterSprite
+              name={type === 'learning' ? 'cat' : type === 'opportunity' ? 'lantern' : type === 'skill' ? 'spiderweb' : 'pumpkin'}
+              className="w-11 h-11 shrink-0"
+              animation="enter"
+              softShadow
+            />
+            <div className="min-w-0">
+              <div className="font-display text-[15px] font-semibold text-[var(--ink-primary)] leading-tight">
+                {type === 'project' ? 'New Project' : type === 'idea' ? 'New Idea' : type === 'opportunity' ? 'New Opportunity' : type === 'learning' ? 'New Note' : type === 'company' ? 'New Company' : type === 'skill' ? 'New Skill' : 'New Application'}
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div className="flex flex-wrap gap-1.5 p-1 rounded-[10px] bg-[var(--bg-surface-alt)] border border-[var(--border-default)]">
           {TYPES.map((t) => {
             const Icon = t.icon;
@@ -275,7 +308,7 @@ export default function QuickAddModal() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 animate-fade-in">
             <div className="sm:col-span-2">
               <label className="nb-label">
-                {type === 'company' ? 'Company Name *' : type === 'job' ? 'Position / Role *' : type === 'project' ? 'Project Name *' : type === 'opportunity' ? 'Opportunity Name *' : type === 'skill' ? 'Skill Name *' : 'Title *'}
+                {type === 'company' ? 'Company Name *' : type === 'job' ? 'Position / Role *' : type === 'idea' ? 'Idea Title *' : type === 'project' ? 'Project Name *' : type === 'opportunity' ? 'Opportunity Name *' : type === 'skill' ? 'Skill Name *' : 'Title *'}
               </label>
               <input type="text" value={title} onChange={(e) => { setTitle(e.target.value); setError(''); }} className="nb-input" autoFocus />
             </div>
@@ -296,7 +329,7 @@ export default function QuickAddModal() {
               </div>
             )}
 
-            {(type === 'project' || type === 'opportunity' || type === 'company') && (
+            {(type === 'project' || type === 'idea' || type === 'opportunity' || type === 'company') && (
               <div className="sm:col-span-2">
                 <label className="nb-label">{type === 'opportunity' ? 'Organization *' : type === 'company' ? 'One-line description' : 'Short description'}</label>
                 <input type="text" value={subtitle} onChange={(e) => { setSubtitle(e.target.value); setError(''); }} className="nb-input" />
@@ -305,10 +338,10 @@ export default function QuickAddModal() {
 
             {type === 'company' && (
               <div className="sm:col-span-2 flex flex-wrap gap-4 text-xs text-[#44443f] pt-1">
-                <label className="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={dreamCompany} onChange={(e) => setDreamCompany(e.target.checked)} className="accent-[#B9973B]" /> Dream Company</label>
-                <label className="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={eligibleNow} onChange={(e) => setEligibleNow(e.target.checked)} className="accent-[#5C87AF]" /> Eligible Now</label>
-                <label className="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={watchlist2027} onChange={(e) => setWatchlist2027(e.target.checked)} className="accent-[#8668B3]" /> 2027 Watchlist</label>
-                <label className="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={remoteIndia} onChange={(e) => setRemoteIndia(e.target.checked)} className="accent-[#658E5D]" /> Remote India</label>
+                <label className="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={dreamCompany} onChange={(e) => setDreamCompany(e.target.checked)} className="accent-[#D99543]" /> Dream Company</label>
+                <label className="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={eligibleNow} onChange={(e) => setEligibleNow(e.target.checked)} className="accent-[#242424]" /> Eligible Now</label>
+                <label className="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={watchlist2027} onChange={(e) => setWatchlist2027(e.target.checked)} className="accent-[#D99543]" /> 2027 Watchlist</label>
+                <label className="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={remoteIndia} onChange={(e) => setRemoteIndia(e.target.checked)} className="accent-[#A5B49D]" /> Remote India</label>
               </div>
             )}
 
@@ -316,7 +349,7 @@ export default function QuickAddModal() {
               <div>
                 <label className="nb-label">{type === 'skill' ? 'Proficiency' : 'Status'}</label>
                 <select value={status} onChange={(e) => setStatus(e.target.value)} className="nb-input">
-                  {(type === 'project' ? PROJECT_STATUSES : type === 'job' ? JOB_STATUSES : type === 'opportunity' ? OPPORTUNITY_STATUSES : type === 'skill' ? PROFICIENCY_LEVELS : ['Queued', 'In Progress', 'Completed']).map((o) => <option key={o} value={o}>{o}</option>)}
+                  {(type === 'project' || type === 'idea' ? PROJECT_STATUSES : type === 'job' ? JOB_STATUSES : type === 'opportunity' ? OPPORTUNITY_STATUSES : type === 'skill' ? PROFICIENCY_LEVELS : ['Queued', 'In Progress', 'Completed']).map((o) => <option key={o} value={o}>{o}</option>)}
                 </select>
               </div>
             )}
@@ -339,7 +372,7 @@ export default function QuickAddModal() {
               <div>
                 <label className="nb-label">Category</label>
                 <select value={category} onChange={(e) => setCategory(e.target.value)} className="nb-input">
-                  {(type === 'project' ? PROJECT_CATEGORIES : type === 'job' ? JOB_ROLE_CATEGORIES : type === 'opportunity' ? OPPORTUNITY_CATEGORIES : type === 'skill' ? [...skillCategories, 'General'] : LEARNING_TYPES).map((c) => <option key={c} value={c}>{c}</option>)}
+                  {(type === 'project' || type === 'idea' ? PROJECT_CATEGORIES : type === 'job' ? JOB_ROLE_CATEGORIES : type === 'opportunity' ? OPPORTUNITY_CATEGORIES : type === 'skill' ? [...skillCategories, 'General'] : LEARNING_TYPES).map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>
               </div>
             )}

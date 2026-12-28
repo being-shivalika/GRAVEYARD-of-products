@@ -52,10 +52,13 @@ export default function OpportunityHunt() {
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 space-y-5">
       <PageHeader
         icon={IconLantern}
-        title="Opportunities"
+        eyebrow="Opportunities"
+        character="lantern"
+        characterAnimation="glow"
+        title="Doors worth keeping open."
         count={filtered.length}
-        countTone="sage"
-        subtitle="Deadlines, eligibility, fellowships, hackathons, grants, and scholarships"
+        countTone="amber"
+        subtitle="Internships, scholarships, fellowships and events."
         actions={
           <>
             <ViewSwitcher
@@ -68,7 +71,7 @@ export default function OpportunityHunt() {
               active={view}
               onChange={setView}
             />
-            <button type="button" onClick={() => openQuickAdd('opportunity')} className="nb-btn-sage">
+            <button type="button" onClick={() => openQuickAdd('opportunity')} className="nb-btn-primary">
               <IconPlus className="w-3.5 h-3.5" /> Add Opportunity
             </button>
           </>
@@ -92,11 +95,10 @@ export default function OpportunityHunt() {
 
       {filtered.length === 0 ? (
         <EmptyState
-          icon={<IconLantern className="w-5 h-5" />}
-          tone="sage"
-          actionTone="sage"
-          title="No opportunities tracked"
-          message="Track fellowships, hackathons, grants, and upcoming deadlines."
+          character="lantern"
+          actionTone="primary"
+          title="No opportunities saved."
+          message="Save programs and deadlines worth pursuing."
           actionLabel="Add Opportunity"
           onAction={() => openQuickAdd('opportunity')}
         />

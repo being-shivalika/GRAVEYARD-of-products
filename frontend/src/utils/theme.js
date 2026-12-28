@@ -9,7 +9,7 @@ export const THEME_CACHE_KEY = 'graveyard_appearance_hint_v1';
 export const ACCENT_PRESETS = [
   { id: 'charcoal', name: 'Charcoal', hex: '#1c1c1a' },
   { id: 'slate-blue', name: 'Slate Blue', hex: '#334e68' },
-  { id: 'muted-purple', name: 'Muted Purple', hex: '#554569' },
+  { id: 'warm-orange', name: 'Warm Orange', hex: '#d99543' },
   { id: 'forest-green', name: 'Forest Green', hex: '#2d5442' },
   { id: 'burgundy', name: 'Burgundy', hex: '#7a2e3a' },
   { id: 'warm-amber', name: 'Warm Amber', hex: '#8a5a19' },

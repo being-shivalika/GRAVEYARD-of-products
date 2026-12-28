@@ -8,8 +8,6 @@ const sessionSchema = new mongoose.Schema(
     previousRefreshTokenHash: { type: String, default: null, index: true },
     previousTokenGraceUntil: { type: Date, default: null },
     rememberMe: { type: Boolean, default: true },
-    userAgent: { type: String, default: 'Unknown device', maxlength: 240 },
-    lastActiveAt: { type: Date, default: Date.now },
     expiresAt: { type: Date, required: true },
     revokedAt: { type: Date, default: null },
   },

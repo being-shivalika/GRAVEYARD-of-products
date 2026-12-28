@@ -58,24 +58,26 @@ export default function CommandPalette() {
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
     const nav = [
-      { id: 'n-over', group: 'Navigate', tone: 'lavender', label: 'Overview', hint: 'Workspace', icon: IconEye, run: () => navigate('/') },
-      { id: 'n-proj', group: 'Navigate', tone: 'lavender', label: 'Projects', hint: 'Workspace', icon: IconGrave, run: () => navigate('/projects') },
-      { id: 'n-comp', group: 'Navigate', tone: 'blue', label: 'Companies', hint: 'Career', icon: IconBuilding, run: () => navigate('/companies') },
-      { id: 'n-jobs', group: 'Navigate', tone: 'blue', label: 'Job Applications', hint: 'Career', icon: IconVampire, run: () => navigate('/jobs') },
-      { id: 'n-opp', group: 'Navigate', tone: 'sage', label: 'Opportunities', hint: 'Career', icon: IconLantern, run: () => navigate('/opportunities') },
-      { id: 'n-skill', group: 'Navigate', tone: 'butter', label: 'Skills', hint: 'Development', icon: IconToolbox, run: () => navigate('/toolbox') },
-      { id: 'n-learn', group: 'Navigate', tone: 'rose', label: 'Learning Log', hint: 'Development', icon: IconBook, run: () => navigate('/learning') },
-      { id: 'n-all', group: 'Navigate', tone: 'lavender', label: 'All Records', hint: 'System', icon: IconLayers, run: () => navigate('/records') },
-      { id: 'n-arch', group: 'Navigate', tone: 'rose', label: 'Archive', hint: 'System', icon: IconArchiveBox, run: () => navigate('/archive') },
-      { id: 'n-set', group: 'Navigate', tone: 'butter', label: 'Settings', hint: 'System', icon: IconSettings, run: () => navigate('/settings') },
+      { id: 'n-over', group: 'Pages', tone: 'amber', label: 'Overview', hint: 'Home', icon: IconEye, run: () => navigate('/') },
+      { id: 'n-proj', group: 'Pages', tone: 'amber', label: 'Projects', hint: 'Builds', icon: IconGrave, run: () => navigate('/projects') },
+      { id: 'n-comp', group: 'Pages', tone: 'neutral', label: 'Dream Companies', hint: 'Wishlist', icon: IconBuilding, run: () => navigate('/companies') },
+      { id: 'n-jobs', group: 'Pages', tone: 'neutral', label: 'Applications', hint: 'Career', icon: IconVampire, run: () => navigate('/jobs') },
+      { id: 'n-opp', group: 'Pages', tone: 'amber', label: 'Opportunities', hint: 'Saved', icon: IconLantern, run: () => navigate('/opportunities') },
+      { id: 'n-skill', group: 'Pages', tone: 'amber', label: 'Skills', hint: 'Growth', icon: IconToolbox, run: () => navigate('/toolbox') },
+      { id: 'n-learn', group: 'Pages', tone: 'neutral', label: 'Learning Journal', hint: 'Notes', icon: IconBook, run: () => navigate('/learning') },
+      { id: 'n-all', group: 'Pages', tone: 'neutral', label: 'All Records', hint: 'Index', icon: IconLayers, run: () => navigate('/records') },
+      { id: 'n-arch', group: 'Pages', tone: 'neutral', label: 'Graveyard', hint: 'Archived', icon: IconArchiveBox, run: () => navigate('/archive') },
+      { id: 'n-set', group: 'Pages', tone: 'neutral', label: 'Settings', hint: 'Preferences', icon: IconSettings, run: () => navigate('/settings') },
+      { id: 'n-sec', group: 'Pages', tone: 'neutral', label: 'Security', hint: 'Sign-in protection', icon: IconSettings, run: () => navigate('/security') },
     ];
     const actions = [
-      { id: 'a-proj', group: 'Create', tone: 'lavender', label: 'New Project', hint: 'Action', icon: IconPlus, run: () => openQuickAdd('project') },
-      { id: 'a-job', group: 'Create', tone: 'blue', label: 'New Job Application', hint: 'Action', icon: IconPlus, run: () => openQuickAdd('job') },
-      { id: 'a-comp', group: 'Create', tone: 'blue', label: 'New Company', hint: 'Action', icon: IconPlus, run: () => openQuickAdd('company') },
-      { id: 'a-opp', group: 'Create', tone: 'sage', label: 'New Opportunity', hint: 'Action', icon: IconPlus, run: () => openQuickAdd('opportunity') },
-      { id: 'a-learn', group: 'Create', tone: 'rose', label: 'New Learning Record', hint: 'Action', icon: IconPlus, run: () => openQuickAdd('learning') },
-      { id: 'a-skill', group: 'Create', tone: 'butter', label: 'New Skill', hint: 'Action', icon: IconPlus, run: () => openQuickAdd('skill') },
+      { id: 'a-proj', group: 'Add', tone: 'amber', label: 'New Project', hint: 'Project', icon: IconPlus, run: () => openQuickAdd('project') },
+      { id: 'a-idea', group: 'Add', tone: 'amber', label: 'New Idea', hint: 'Idea', icon: IconPlus, run: () => openQuickAdd('idea') },
+      { id: 'a-job', group: 'Add', tone: 'neutral', label: 'New Application', hint: 'Job', icon: IconPlus, run: () => openQuickAdd('job') },
+      { id: 'a-comp', group: 'Add', tone: 'neutral', label: 'New Company', hint: 'Wishlist', icon: IconPlus, run: () => openQuickAdd('company') },
+      { id: 'a-opp', group: 'Add', tone: 'amber', label: 'New Opportunity', hint: 'Saved', icon: IconPlus, run: () => openQuickAdd('opportunity') },
+      { id: 'a-learn', group: 'Add', tone: 'neutral', label: 'New Note', hint: 'Learning', icon: IconPlus, run: () => openQuickAdd('learning') },
+      { id: 'a-skill', group: 'Add', tone: 'amber', label: 'New Skill', hint: 'Skill', icon: IconPlus, run: () => openQuickAdd('skill') },
     ];
     const records = [
       ...companies.map((c) => ({ id: `c-${c._id}`, group: 'Companies', tone: 'blue', label: c.name, hint: c.industry || 'Company', icon: IconBuilding, run: () => navigate(`/companies/${c._id}`) })),
@@ -128,7 +130,7 @@ export default function CommandPalette() {
             type="text"
             value={query}
             onChange={(e) => { setQuery(e.target.value); setSelectedIndex(0); }}
-            placeholder="Search projects, jobs, opportunities, skills..."
+            placeholder="Search your notebook..."
             className="flex-1 bg-transparent text-[14px] text-[var(--ink-primary)] placeholder-[var(--ink-faint)] focus:outline-none"
           />
           <kbd className="px-1.5 py-0.5 rounded-[5px] bg-white border border-[var(--border-default)] font-mono text-[10px] text-[var(--ink-muted)] shrink-0">ESC</kbd>

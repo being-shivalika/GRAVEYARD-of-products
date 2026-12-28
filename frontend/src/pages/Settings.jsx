@@ -1,41 +1,13 @@
-import { useRef, useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router';
+import { useRef, useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { useArchive } from '../data/archiveStore';
-import { relativeTime } from '../types/constants';
 import PageHeader from '../Components/ui/PageHeader';
-import { IconDownload, IconUpload, IconPlus, IconLogOut, IconTrash, IconSettings, IconCheck } from '../Components/ui/Icons';
-
-function formatDeviceLabel(ua = '') {
-  const s = String(ua);
-  const os = /android/i.test(s)
-    ? 'Android'
-    : /iphone|ipad|ipod/i.test(s)
-    ? 'iOS'
-    : /windows/i.test(s)
-    ? 'Windows'
-    : /mac os/i.test(s)
-    ? 'macOS'
-    : /linux/i.test(s)
-    ? 'Linux'
-    : 'Device';
-  const browser = /edg/i.test(s)
-    ? 'Edge'
-    : /chrome/i.test(s) && !/edg/i.test(s)
-    ? 'Chrome'
-    : /firefox/i.test(s)
-    ? 'Firefox'
-    : /safari/i.test(s) && !/chrome/i.test(s)
-    ? 'Safari'
-    : 'Browser';
-  return `${browser} on ${os}`;
-}
+import { IconDownload, IconUpload, IconPlus, IconLogOut, IconSettings, IconCheck, IconShield } from '../Components/ui/Icons';
 
 export default function Settings() {
   const {
     user,
     logout,
-    listSessions,
-    revokeSession,
     updateProfile,
     settings,
     updateSettings,
@@ -57,50 +29,10 @@ export default function Settings() {
   const [displayName, setDisplayName] = useState(user?.name || '');
   const [importReport, setImportReport] = useState(null);
   const [importing, setImporting] = useState(false);
-  const [sessions, setSessions] = useState([]);
-  const [sessionsLoading, setSessionsLoading] = useState(false);
-
-  const isStandalone =
-    typeof window !== 'undefined' &&
-    (window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true);
 
   useEffect(() => {
     setDisplayName(user?.name || '');
   }, [user?.name]);
-
-  const loadActiveSessions = useCallback(async () => {
-    setSessionsLoading(true);
-    try {
-      const list = await listSessions();
-      setSessions(list);
-    } catch {
-      setSessions([]);
-    } finally {
-      setSessionsLoading(false);
-    }
-  }, [listSessions]);
-
-  useEffect(() => {
-    loadActiveSessions();
-  }, [loadActiveSessions]);
-
-  const handleRevokeSession = async (s) => {
-    const ok = await confirm({
-      title: s.current ? 'Sign out this device?' : 'Revoke device session?',
-      message: s.current
-        ? 'This will end your current session and return you to the sign-in screen.'
-        : `Signs out ${formatDeviceLabel(s.userAgent)}. Other devices stay signed in.`,
-      confirmLabel: s.current ? 'Sign out' : 'Revoke',
-      tone: 'danger',
-    });
-    if (!ok) return;
-    await revokeSession(s._id, s.current);
-    if (s.current) {
-      navigate('/login');
-    } else {
-      loadActiveSessions();
-    }
-  };
 
   const handleImport = async (e) => {
     const file = e.target.files?.[0];
@@ -138,9 +70,9 @@ export default function Settings() {
 
   const handleLoadSample = async () => {
     const ok = await confirm({
-      title: 'Load optional sample template?',
-      message: 'Adds sample companies, projects, applications, opportunities, skills, and logs to your personal workspace. Existing records are kept and duplicates are skipped.',
-      confirmLabel: 'Load Sample Template',
+      title: 'Load sample data?',
+      message: 'Adds example entries alongside your own. Duplicates are skipped.',
+      confirmLabel: 'Load sample',
       tone: 'primary',
     });
     if (!ok) return;
@@ -165,16 +97,28 @@ export default function Settings() {
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 space-y-6">
       <PageHeader
         icon={IconSettings}
-        title="Settings"
-        countTone="butter"
-        subtitle="Account, active devices, workspace preferences, and backups"
+        eyebrow="Settings"
+        character="cemeteryGate"
+        title="Make this space yours."
+        countTone="amber"
+        subtitle="Account, preferences and backups."
+        actions={
+          <Link
+            to="/security"
+            className="w-10 h-10 rounded-[9px] bg-white border border-[var(--border-default)] text-[#242424] hover:border-[#D99543] hover:bg-[#FFFBEB] flex items-center justify-center transition-colors"
+            title="Security"
+            aria-label="Security"
+          >
+            <IconShield className="w-[18px] h-[18px]" />
+          </Link>
+        }
       />
 
       {/* Account Profile */}
-      <section className="ed-card p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border-light)]">
+      <section className="ed-card p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border-light)]">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="tone-lavender nb-icon-chip w-9 h-9 rounded-[9px]">
+            <span className="nb-icon-chip w-9 h-9 rounded-[9px]">
               <IconCheck className="w-4 h-4" />
             </span>
             <div className="min-w-0">
@@ -188,14 +132,15 @@ export default function Settings() {
               await logout();
               navigate('/login');
             }}
-            className="nb-btn-rose"
+            className="nb-btn-secondary"
           >
-            <IconLogOut className="w-3.5 h-3.5" /> Sign out
+            <IconLogOut className="w-3.5 h-3.5" />
+            <span>Sign out</span>
           </button>
         </div>
-        <div className="flex flex-col sm:flex-row gap-2 sm:items-end">
+        <div className="flex flex-col sm:flex-row gap-3 sm:items-end">
           <div className="flex-1">
-            <label className="nb-label">Display Name</label>
+            <label className="nb-label">Display name</label>
             <input
               type="text"
               value={displayName}
@@ -206,73 +151,20 @@ export default function Settings() {
           <button
             type="button"
             onClick={() => updateProfile({ name: displayName }).catch((err) => pushToast(err.message, 'error'))}
-            className="nb-btn-butter sm:h-[36px]"
+            className="nb-btn-primary sm:h-[40px]"
           >
-            <IconCheck className="w-3.5 h-3.5" /> Save Changes
+            <IconCheck className="w-3.5 h-3.5" />
+            <span>Save</span>
           </button>
         </div>
-      </section>
-
-      {/* Active Sessions */}
-      <section className="ed-card p-5 space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">Active Sessions</h2>
-            <p className="text-[12.5px] text-[var(--ink-muted)]">
-              Secured with rotating HttpOnly cookies · {isStandalone ? 'Running as installed app' : 'Running in browser'}
-            </p>
-          </div>
-          <button type="button" onClick={loadActiveSessions} className="nb-btn-ghost text-xs">
-            Refresh
-          </button>
-        </div>
-
-        {sessionsLoading ? (
-          <p className="text-[12.5px] text-[var(--ink-muted)] py-2">Loading sessions...</p>
-        ) : sessions.length === 0 ? (
-          <p className="text-[12.5px] text-[var(--ink-muted)] py-2">No active sessions found.</p>
-        ) : (
-          <div className="divide-y divide-[var(--border-light)] border-t border-[var(--border-light)]">
-            {sessions.map((s) => (
-              <div key={s._id} className="py-3 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5 text-[13px] font-medium text-[var(--ink-primary)]">
-                    <span>{formatDeviceLabel(s.userAgent)}</span>
-                    {s.current && (
-                      <span className="px-1.5 py-0.5 rounded-[4px] bg-[var(--accent-sage-tint)] border border-[var(--accent-sage-border)] text-[10.5px] font-medium text-[var(--accent-sage-ink)]">
-                        This device
-                      </span>
-                    )}
-                    {s.rememberMe && (
-                      <span className="px-1.5 py-0.5 rounded-[4px] bg-[var(--bg-surface-alt)] border border-[var(--border-default)] text-[10.5px] text-[var(--ink-secondary)]">
-                        Persistent
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-[11.5px] text-[var(--ink-muted)] mt-0.5">
-                    Last active {relativeTime(s.lastActiveAt)}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleRevokeSession(s)}
-                  className="nb-btn-danger h-8 min-h-[30px] px-2.5 text-[12px] shrink-0"
-                >
-                  <IconTrash className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">{s.current ? 'Sign out' : 'Revoke'}</span>
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
       </section>
 
       {/* Workspace Preferences */}
-      <section className="ed-card p-5 space-y-4">
-        <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">Workspace</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <section className="ed-card p-6 space-y-4">
+        <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">Notebook</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="nb-label">Workspace Title</label>
+            <label className="nb-label">Title</label>
             <input
               type="text"
               value={settings.archiveTitle}
@@ -292,60 +184,62 @@ export default function Settings() {
         </div>
       </section>
 
-      {/* Personal Data Backup & Restore */}
-      <section className="ed-card p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
+      {/* Backup & Restore */}
+      <section className="ed-card p-6 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1">
             <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">Personal Data Backup &amp; Restore</h2>
-            <p className="text-[12.5px] text-[var(--ink-muted)] mt-0.5">
-              {companies.length} companies · {projects.length} projects · {jobs.length} applications · {opportunities.length} opportunities · {skills.length} skills · {learningLogs.length} logs
+            <p className="text-[13.5px] text-[var(--ink-secondary)]">
+              Export or restore your personal records.
+            </p>
+            <p className="text-[12px] text-[var(--ink-muted)] pt-0.5">
+              {companies.length} companies · {projects.length} projects · {jobs.length} applications · {opportunities.length} opportunities · {skills.length} skills · {learningLogs.length} notes
             </p>
           </div>
           <span
-            className={`px-2 py-0.5 rounded-[5px] border font-mono text-[11px] font-medium ${
+            className={`px-2.5 py-1 rounded-[6px] border text-[11px] font-semibold shrink-0 ${
               storageMode === 'mongodb'
-                ? 'border-[var(--accent-sage-border)] bg-[var(--accent-sage-tint)] text-[var(--accent-sage-ink)]'
-                : 'border-[var(--accent-orange-border)] bg-[var(--accent-orange-tint)] text-[var(--accent-orange-ink)]'
+                ? 'border-[#C6D1BF] bg-[#ECF0E9] text-[#364430]'
+                : 'border-[#EAC69A] bg-[#FDF1E0] text-[#7A4A12]'
             }`}
           >
-            {storageMode === 'mongodb' ? 'MongoDB Synced' : 'Offline'}
+            {storageMode === 'mongodb' ? 'Synced' : 'Offline'}
           </span>
         </div>
 
-        <p className="text-[12.5px] text-[var(--ink-muted)] leading-relaxed">
-          Exports include only your private records and preserve internal links. Imports validate schemas, skip duplicates, and assign ownership strictly to your account.
-        </p>
-
-        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 pt-1">
-          <button type="button" onClick={exportArchive} className="nb-btn-blue">
-            <IconDownload className="w-3.5 h-3.5" /> Export Backup JSON
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <button type="button" onClick={exportArchive} className="nb-btn-primary">
+            <IconDownload className="w-3.5 h-3.5 shrink-0" />
+            <span>Export</span>
           </button>
           <button
             type="button"
             disabled={importing}
             onClick={() => fileRef.current?.click()}
-            className="nb-btn-lavender"
+            className="nb-btn-secondary"
           >
-            <IconUpload className="w-3.5 h-3.5" /> {importing ? 'Importing...' : 'Import Backup JSON'}
+            <IconUpload className="w-3.5 h-3.5 shrink-0" />
+            <span>{importing ? 'Importing...' : 'Import'}</span>
           </button>
           <input ref={fileRef} type="file" accept="application/json,.json" onChange={handleImport} className="hidden" />
-          <button type="button" onClick={handleLoadSample} className="nb-btn-sage sm:ml-auto">
-            <IconPlus className="w-3.5 h-3.5" /> Load Sample Template
+          <button type="button" onClick={handleLoadSample} className="nb-btn-ghost sm:ml-auto">
+            <IconPlus className="w-3.5 h-3.5 shrink-0" />
+            <span>Load sample</span>
           </button>
         </div>
 
         {importReport && (
           <div
-            className={`p-3 rounded-[7px] border text-xs space-y-1.5 ${
+            className={`p-3.5 rounded-[8px] border text-[12.5px] space-y-1.5 ${
               importReport.ok
-                ? 'border-[var(--accent-sage-border)] bg-[var(--accent-sage-tint)] text-[var(--accent-sage-ink)]'
+                ? 'border-[#C6D1BF] bg-[#ECF0E9] text-[#364430]'
                 : 'border-[var(--danger-border)] bg-[var(--danger-bg)] text-[var(--danger-ink)]'
             }`}
           >
             <div className="font-medium">{importReport.message}</div>
             {importReport.ok && (
               <div className="font-mono text-[11px]">
-                Imported: {totalImported} · Skipped duplicates/invalid: {totalSkipped}
+                Imported: {totalImported} · Skipped: {totalSkipped}
               </div>
             )}
             {importReport.errors?.length > 0 && (

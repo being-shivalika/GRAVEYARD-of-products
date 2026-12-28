@@ -13,8 +13,9 @@ const LEGACY_TOKEN_KEYS = ['graveyard_session_token', 'afterlife_token'];
 
 const DEFAULT_SETTINGS = {
   archiveTitle: 'Graveyard',
-  ownerLabel: 'Engineering Career Radar',
+  ownerLabel: 'Personal Notebook & Career Journal',
   sidebarCollapsed: false,
+  goals: [],
   ...DEFAULT_APPEARANCE,
 };
 
@@ -36,7 +37,6 @@ function emptyWorkspace() {
     skillCategories: [],
     ideas: [],
     learningLogs: [],
-    activities: [],
   };
 }
 
@@ -170,7 +170,6 @@ export function ArchiveProvider({ children }) {
       skillCategories: Array.isArray(payload?.skillCategories) ? payload.skillCategories : [],
       ideas: Array.isArray(payload?.ideas) ? payload.ideas : [],
       learningLogs: Array.isArray(payload?.learningLogs) ? payload.learningLogs : [],
-      activities: Array.isArray(payload?.activities) ? payload.activities : [],
     });
   }, []);
 
@@ -442,7 +441,11 @@ export function ArchiveProvider({ children }) {
         body: JSON.stringify({ email: cleanEmail, password, rememberMe }),
       });
       const out = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(out.message || 'Invalid email or password.');
+      if (!res.ok) {
+        const err = new Error(out.message || 'Invalid email or password.');
+        if (out.code) err.code = out.code;
+        throw err;
+      }
 
       serverOnline.current = true;
       setStorageMode('mongodb');
@@ -479,20 +482,93 @@ export function ArchiveProvider({ children }) {
     pushToast('Signed out', 'info');
   }, [authHeaders, clearSessionState, pushToast]);
 
-  const listSessions = useCallback(async () => {
-    const out = await apiRequest('/api/auth/sessions', 'GET');
-    return Array.isArray(out.sessions) ? out.sessions : [];
-  }, [apiRequest]);
+  const verifyLogin = useCallback(
+    async ({ email, code, rememberMe = true }) => {
+      const cleanEmail = email.trim().toLowerCase();
+      const res = await fetch(apiUrl('/api/auth/verify-login'), {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: cleanEmail, code: String(code || '').trim(), rememberMe }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.message || 'Invalid or expired verification code.');
 
-  const revokeSession = useCallback(
-    async (sessionId, isCurrent = false) => {
-      await apiRequest(`/api/auth/sessions/${encodeURIComponent(sessionId)}`, 'DELETE');
-      if (isCurrent) {
+      serverOnline.current = true;
+      setStorageMode('mongodb');
+      setAccessToken(out.token);
+
+      const archRes = await fetch(apiUrl('/api/archive'), {
+        credentials: 'include',
+        headers: { Authorization: `Bearer ${out.token}` },
+      });
+      if (!archRes.ok) {
         clearSessionState();
         setAuthStatus('unauthenticated');
-      } else {
-        pushToast('Device session revoked', 'info');
+        throw new Error('Failed to load your workspace.');
       }
+      const workspace = await archRes.json();
+      applyUserSession(out.user, workspace);
+      setAuthStatus('authenticated');
+      pushToast('Identity verified — welcome back', 'success');
+      return out.user;
+    },
+    [applyUserSession, clearSessionState, pushToast, setAccessToken]
+  );
+
+  const resendVerification = useCallback(async ({ email }) => {
+    const cleanEmail = email.trim().toLowerCase();
+    const res = await fetch(apiUrl('/api/auth/resend-verification'), {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: cleanEmail }),
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.message || 'Failed to resend verification code.');
+    return out;
+  }, []);
+
+  const secureAccount = useCallback(
+    async ({ email, code, newPassword = '' }) => {
+      const cleanEmail = email.trim().toLowerCase();
+      const res = await fetch(apiUrl('/api/auth/secure-account'), {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: cleanEmail, code: String(code || '').trim(), newPassword }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.message || 'Failed to secure account.');
+      clearSessionState();
+      setAuthStatus('unauthenticated');
+      return out;
+    },
+    [clearSessionState]
+  );
+
+  const changePassword = useCallback(
+    async ({ currentPassword, newPassword, signOutOthers = true }) => {
+      const out = await apiRequest('/api/auth/change-password', 'POST', {
+        currentPassword,
+        newPassword,
+        signOutOthers,
+      });
+      pushToast(out.message || 'Password updated', 'success');
+      return out;
+    },
+    [apiRequest, pushToast]
+  );
+
+  const signOutAllDevices = useCallback(
+    async (includeCurrent = false) => {
+      const out = await apiRequest('/api/auth/sign-out-all', 'POST', { includeCurrent });
+      if (includeCurrent) {
+        clearSessionState();
+        setAuthStatus('unauthenticated');
+      }
+      pushToast(out.message || 'Devices signed out', 'info');
+      return out;
     },
     [apiRequest, clearSessionState, pushToast]
   );
@@ -530,9 +606,6 @@ export function ArchiveProvider({ children }) {
       try {
         const saved = await apiRequest(`/api/${collection}`, 'POST', payload);
         setData((prev) => ({ ...prev, [collection]: [saved, ...prev[collection]] }));
-        apiRequest('/api/activities', 'GET')
-          .then((acts) => setData((prev) => ({ ...prev, activities: acts })))
-          .catch(() => {});
         pushToast(`${label} created`, 'success');
         return saved;
       } catch (err) {
@@ -558,9 +631,6 @@ export function ArchiveProvider({ children }) {
           }
           return next;
         });
-        apiRequest('/api/activities', 'GET')
-          .then((acts) => setData((prev) => ({ ...prev, activities: acts })))
-          .catch(() => {});
         return updated;
       } catch (err) {
         pushToast(err.message || `Failed to update ${label.toLowerCase()}`, 'error');
@@ -579,9 +649,6 @@ export function ArchiveProvider({ children }) {
           [collection]: prev[collection].filter((x) => x._id !== id),
         }));
         setPeekRecord((prev) => (prev?.id === id ? null : prev));
-        apiRequest('/api/activities', 'GET')
-          .then((acts) => setData((prev) => ({ ...prev, activities: acts })))
-          .catch(() => {});
         pushToast(`${label} deleted`, 'info');
       } catch (err) {
         pushToast(err.message || `Failed to delete ${label.toLowerCase()}`, 'error');
@@ -739,9 +806,12 @@ export function ArchiveProvider({ children }) {
     refreshWorkspace,
     register,
     login,
+    verifyLogin,
+    resendVerification,
+    secureAccount,
+    changePassword,
+    signOutAllDevices,
     logout,
-    listSessions,
-    revokeSession,
     updateProfile,
     ...data,
     settings,

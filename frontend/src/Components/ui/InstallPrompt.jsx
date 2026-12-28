@@ -84,7 +84,7 @@ export default function InstallPrompt() {
   if (!visible || isStandaloneMode()) return null;
 
   return (
-    <div className="px-4 py-2.5 bg-[#F0EAF9] border-b border-[#C5AEE5]/70 flex items-center justify-between gap-2.5 text-xs lg:hidden">
+    <div className="px-4 py-3 bg-[#FFFBEB] border-b border-[#F0D58C] flex items-center justify-between gap-3 text-xs lg:hidden">
       <div className="flex items-center gap-2.5 min-w-0">
         <img
           src="/icons/logo.png"
@@ -92,21 +92,21 @@ export default function InstallPrompt() {
           className="w-7 h-7 rounded-[7px] shrink-0"
         />
         <div className="min-w-0">
-          <div className="font-semibold text-[12.5px] text-[var(--ink-primary)] truncate">Install Graveyard</div>
-          <div className="text-[11.5px] text-[var(--ink-secondary)] truncate">
+          <div className="font-semibold text-[12.5px] text-[#242424] truncate">Install Graveyard</div>
+          <div className="text-[11.5px] text-[#5D5D59] truncate">
             {showIosHint && !deferredEvent
-              ? 'Tap Share, then Add to Home Screen'
-              : 'Launch fullscreen from your home screen'}
+              ? 'Tap Share → Add to Home Screen'
+              : 'Open full screen like an app'}
           </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-1 shrink-0">
+      <div className="flex items-center gap-1.5 shrink-0">
         {deferredEvent && (
           <button
             type="button"
             onClick={handleInstall}
-            className="nb-btn-lavender h-7 min-h-[28px] px-2.5 text-[12px]"
+            className="nb-btn-primary h-7 min-h-[28px] px-3 text-[12px]"
           >
             <IconDownload className="w-3 h-3" /> Install
           </button>
@@ -114,7 +114,7 @@ export default function InstallPrompt() {
         <button
           type="button"
           onClick={handleDismiss}
-          className="w-7 h-7 flex items-center justify-center rounded-[7px] text-[var(--ink-secondary)] hover:bg-[#DCCCF2] hover:text-[var(--ink-primary)] cursor-pointer transition-colors"
+          className="w-7 h-7 flex items-center justify-center rounded-[7px] text-[#5D5D59] hover:bg-[#FEF3C7] hover:text-[#242424] cursor-pointer transition-colors"
           aria-label="Dismiss install prompt"
         >
           <IconX className="w-3.5 h-3.5" />

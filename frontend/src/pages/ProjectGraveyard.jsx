@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router';
 import { useArchive } from '../data/archiveStore';
+import { useWorld } from '../Components/world/WorldEffects';
 import {
   PROJECT_STATUSES,
   PROJECT_CATEGORIES,
@@ -30,6 +31,7 @@ const COLUMNS = [
 
 export default function ProjectGraveyard() {
   const { projects, viewPrefs, saveViewPref, openQuickAdd, openEdit, setPeekRecord, updateProject, deleteProject, confirm, pushToast } = useArchive();
+  const { celebrate } = useWorld();
   const view = viewPrefs.projects || 'table';
   const setView = (v) => saveViewPref('projects', v);
 
@@ -75,14 +77,16 @@ export default function ProjectGraveyard() {
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 space-y-5">
       <PageHeader
         icon={IconGrave}
-        title="Projects"
+        eyebrow="Projects"
+        character="friendly"
+        title="Things I'm building."
         count={filtered.length}
-        countTone="lavender"
-        subtitle="Documented builds, experiments, progress, and technical post-mortems"
+        countTone="amber"
+        subtitle="Experiments, active builds and finished projects."
         actions={
           <>
             <ViewSwitcher
-              tone="lavender"
+              tone="amber"
               views={[
                 { id: 'table', label: 'Table', icon: IconTable },
                 { id: 'grid', label: 'Grid', icon: IconGrid },
@@ -92,9 +96,9 @@ export default function ProjectGraveyard() {
               onChange={setView}
             />
             {view === 'table' && (
-              <ColumnToggle tone="lavender" columns={COLUMNS} visible={visibleCols} onToggle={(id) => setVisibleCols((p) => ({ ...p, [id]: p[id] === false ? true : false }))} />
+              <ColumnToggle tone="amber" columns={COLUMNS} visible={visibleCols} onToggle={(id) => setVisibleCols((p) => ({ ...p, [id]: p[id] === false ? true : false }))} />
             )}
-            <button type="button" onClick={() => openQuickAdd('project')} className="nb-btn-lavender">
+            <button type="button" onClick={() => openQuickAdd('project')} className="nb-btn-primary">
               <IconPlus className="w-3.5 h-3.5" /> Add Project
             </button>
           </>
@@ -119,11 +123,10 @@ export default function ProjectGraveyard() {
 
       {filtered.length === 0 ? (
         <EmptyState
-          icon={<IconGrave className="w-5 h-5" />}
-          tone="lavender"
-          actionTone="lavender"
-          title="No projects yet"
-          message="Document your first build, experiment, or unfinished prototype."
+          character="friendly"
+          actionTone="primary"
+          title="No projects yet."
+          message="Start with an idea or something you're building."
           actionLabel="Add Project"
           onAction={() => openQuickAdd('project')}
         />
@@ -196,7 +199,16 @@ export default function ProjectGraveyard() {
                       {colVisible('category') && <td className="whitespace-nowrap"><CategoryBadge tone="neutral">{p.category || p.type}</CategoryBadge></td>}
                       {colVisible('status') && (
                         <td onClick={(e) => e.stopPropagation()}>
-                          <select value={p.status} onChange={(e) => { updateProject(p._id, { status: e.target.value }); pushToast(`${p.name} → ${e.target.value}`, 'success'); }} className="nb-select-inline">
+                          <select value={p.status} onChange={(e) => {
+                            const next = e.target.value;
+                            updateProject(p._id, { status: next });
+                            pushToast(`${p.name} → ${next}`, 'success');
+                            if (next === 'Completed') {
+                              celebrate({ character: 'disappearing', title: 'Brought to life.', subtitle: `${p.name} is completed!`, xp: 120 });
+                            } else if (['Abandoned', 'Archived'].includes(next)) {
+                              celebrate({ character: 'gravestoneRip', title: 'Laid to rest.', subtitle: `${p.name} moved to the graveyard.` });
+                            }
+                          }} className="nb-select-inline">
                             {PROJECT_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                           </select>
                         </td>
@@ -241,12 +253,12 @@ export default function ProjectGraveyard() {
               ? 'tone-rose'
               : p.status === 'Completed'
               ? 'tone-sage'
-              : 'tone-lavender';
+              : 'tone-amber';
             const barColor = ['Abandoned', 'Archived'].includes(p.status)
               ? 'bg-[#AD6878]'
               : p.status === 'Completed'
               ? 'bg-[#658E5D]'
-              : 'bg-[#8668B3]';
+              : 'bg-[#D99543]';
             return (
               <div
                 key={p._id}

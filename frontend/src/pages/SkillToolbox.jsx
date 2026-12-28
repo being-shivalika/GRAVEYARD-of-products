@@ -68,14 +68,16 @@ export default function SkillToolbox() {
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 space-y-5">
       <PageHeader
         icon={IconToolbox}
-        title="Skills"
+        eyebrow="Skills"
+        character="spiderweb"
+        title="What I'm learning."
         count={skills.length}
-        countTone="butter"
-        subtitle="Reusable capabilities linked across projects, jobs, opportunities, and learning logs"
+        countTone="amber"
+        subtitle="Skills, resources and practice notes."
         actions={
           <>
             <button type="button" onClick={() => setCatOpen(true)} className="nb-btn-secondary">Categories</button>
-            <button type="button" onClick={() => setAddOpen(true)} className="nb-btn-butter"><IconPlus className="w-3.5 h-3.5" /> Add Skill</button>
+            <button type="button" onClick={() => setAddOpen(true)} className="nb-btn-primary"><IconPlus className="w-3.5 h-3.5" /> Add Skill</button>
           </>
         }
       />
@@ -97,8 +99,8 @@ export default function SkillToolbox() {
                 icon={<IconToolbox className="w-5 h-5" />}
                 tone="butter"
                 actionTone="butter"
-                title="No skills added yet"
-                message="Add skills to track proficiency and attach learning resources."
+                title="No skills yet."
+                message="Add skills you're learning or already use."
                 actionLabel="Add Skill"
                 onAction={() => setAddOpen(true)}
               />

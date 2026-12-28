@@ -16,7 +16,6 @@ const Skill = require('./src/models/Skill');
 const SkillCategory = require('./src/models/SkillCategory');
 const Idea = require('./src/models/Idea');
 const LearningLog = require('./src/models/LearningLog');
-const Activity = require('./src/models/Activity');
 
 const {
   escapeRegex,
@@ -24,12 +23,25 @@ const {
   stripOwnershipAndMeta,
   serializeDoc,
   generateUniqueSlug,
-  logActivity,
   getUserWorkspace,
   exportUserWorkspace,
   importUserWorkspace,
   loadSampleWorkspaceForUser,
 } = require('./src/services/workspaceService');
+
+const {
+  FAILED_LOGIN_THRESHOLD,
+  VERIFICATION_CODE_TTL_MS,
+  MAX_VERIFICATION_ATTEMPTS,
+  RESEND_COOLDOWN_MS,
+  DUMMY_PASSWORD_HASH,
+  hashSecuritySecret,
+  timingSafeHexEqual,
+  generateVerificationCode,
+  createRateLimiter,
+  sendSecurityVerificationEmail,
+  getClientIp,
+} = require('./src/services/loginSecurity');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const REFRESH_COOKIE_NAME = 'gy_refresh';
@@ -196,8 +208,6 @@ function createApp(options = {}) {
       userId,
       refreshTokenHash,
       rememberMe: Boolean(rememberMe),
-      userAgent: summarizeUserAgent(req.headers['user-agent']),
-      lastActiveAt: new Date(),
       expiresAt,
       revokedAt: null,
     });
@@ -342,8 +352,63 @@ function createApp(options = {}) {
     }
   });
 
+  // Security-only rate limiters (no routine user activity tracking)
+  const loginIpLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 30 });
+  const verifyIpLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 20 });
+  const resendIpLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 10 });
+  // Anti-enumeration counter for unknown email+IP pairs
+  const unknownEmailFailures = createRateLimiter({ windowMs: 60 * 60 * 1000, max: 1000 });
+
+  const USER_SECURITY_SELECT =
+    '+passwordHash +security.failedLoginAttempts +security.verificationRequired +security.verificationCodeHash +security.verificationCodeExpiresAt +security.verificationAttempts +security.lastCodeSentAt';
+
+  const issueVerificationChallenge = async (user, { forceSend = false } = {}) => {
+    const now = Date.now();
+    user.security = user.security || {};
+    user.security.verificationRequired = true;
+
+    const lastSentMs = user.security.lastCodeSentAt ? new Date(user.security.lastCodeSentAt).getTime() : 0;
+    const activeCodeExists =
+      user.security.verificationCodeHash &&
+      user.security.verificationCodeExpiresAt &&
+      new Date(user.security.verificationCodeExpiresAt).getTime() > now;
+
+    if (!forceSend && activeCodeExists && now - lastSentMs < RESEND_COOLDOWN_MS) {
+      await user.save();
+      return;
+    }
+
+    const code = generateVerificationCode();
+    user.security.verificationCodeHash = hashSecuritySecret(jwtSecret, `verify:${user._id}`, code);
+    user.security.verificationCodeExpiresAt = new Date(now + VERIFICATION_CODE_TTL_MS);
+    user.security.verificationAttempts = 0;
+    user.security.lastCodeSentAt = new Date(now);
+    await user.save();
+
+    try {
+      await sendSecurityVerificationEmail({ email: user.email, code });
+    } catch (mailErr) {
+      console.error('[Security] Verification email delivery failed:', mailErr.message);
+    }
+  };
+
+  const verificationRequiredResponse = (res) =>
+    res.status(403).json({
+      code: 'VERIFICATION_REQUIRED',
+      message:
+        'Unusual login activity was detected. If this account exists, a 6-digit verification code has been sent to its registered email address.',
+    });
+
   app.post('/api/auth/login', async (req, res) => {
     try {
+      const clientIp = getClientIp(req);
+      const rate = loginIpLimiter.hit(`login:${clientIp}`);
+      if (!rate.allowed) {
+        return res.status(429).json({
+          message: `Too many sign-in attempts. Please wait ${rate.retryAfterSec} seconds and try again.`,
+        });
+      }
+
       const email = String(req.body?.email || '').trim().toLowerCase();
       const password = String(req.body?.password || '');
       const rememberMe = req.body?.rememberMe !== false;
@@ -352,15 +417,49 @@ function createApp(options = {}) {
         return res.status(400).json({ message: 'Email and password are required.' });
       }
 
-      const user = await User.findOne({ email }).select('+passwordHash');
+      const user = await User.findOne({ email }).select(USER_SECURITY_SELECT);
       if (!user) {
+        // Equalize timing and mirror threshold behavior to avoid email enumeration
+        await bcrypt.compare(password, DUMMY_PASSWORD_HASH);
+        const fakeState = unknownEmailFailures.hit(`unknown:${clientIp}:${email}`);
+        if (fakeState.count >= FAILED_LOGIN_THRESHOLD) {
+          return verificationRequiredResponse(res);
+        }
         return res.status(401).json({ message: 'Invalid email or password.' });
+      }
+
+      user.security = user.security || {};
+      const alreadyNeedsVerification =
+        Boolean(user.security.verificationRequired) ||
+        (user.security.failedLoginAttempts || 0) >= FAILED_LOGIN_THRESHOLD;
+
+      if (alreadyNeedsVerification) {
+        // Verify password timing neutrally, keep verification gate active until verified
+        await user.matchPassword(password);
+        await issueVerificationChallenge(user);
+        return verificationRequiredResponse(res);
       }
 
       const ok = await user.matchPassword(password);
       if (!ok) {
+        const nextCount = (user.security.failedLoginAttempts || 0) + 1;
+        user.security.failedLoginAttempts = nextCount;
+        if (nextCount >= FAILED_LOGIN_THRESHOLD) {
+          await issueVerificationChallenge(user, { forceSend: true });
+          return verificationRequiredResponse(res);
+        }
+        await user.save();
         return res.status(401).json({ message: 'Invalid email or password.' });
       }
+
+      // Successful login resets failed login counter
+      user.security.failedLoginAttempts = 0;
+      user.security.verificationRequired = false;
+      user.security.verificationCodeHash = null;
+      user.security.verificationCodeExpiresAt = null;
+      user.security.verificationAttempts = 0;
+      await user.save();
+      unknownEmailFailures.reset(`unknown:${clientIp}:${email}`);
 
       const { token, sessionId } = await createSessionForUser(req, res, user._id, rememberMe);
       return res.json({
@@ -371,6 +470,187 @@ function createApp(options = {}) {
     } catch (err) {
       console.error('[Auth] Login error:', err.message);
       return res.status(500).json({ message: 'Login failed.' });
+    }
+  });
+
+  // Verify identity after 6 consecutive failed sign-in attempts
+  app.post('/api/auth/verify-login', async (req, res) => {
+    try {
+      const clientIp = getClientIp(req);
+      const rate = verifyIpLimiter.hit(`verify:${clientIp}`);
+      if (!rate.allowed) {
+        return res.status(429).json({
+          message: `Too many verification attempts. Please wait ${rate.retryAfterSec} seconds.`,
+        });
+      }
+
+      const email = String(req.body?.email || '').trim().toLowerCase();
+      const code = String(req.body?.code || '').trim();
+      const rememberMe = req.body?.rememberMe !== false;
+
+      if (!email || !/^\d{6}$/.test(code)) {
+        return res.status(400).json({ message: 'Enter your email and the 6-digit verification code.' });
+      }
+
+      const user = await User.findOne({ email }).select(USER_SECURITY_SELECT);
+      if (!user || !user.security?.verificationRequired || !user.security?.verificationCodeHash) {
+        return res.status(401).json({ message: 'Invalid or expired verification code.' });
+      }
+
+      const now = Date.now();
+      const expiresAt = user.security.verificationCodeExpiresAt
+        ? new Date(user.security.verificationCodeExpiresAt).getTime()
+        : 0;
+
+      if (!expiresAt || now > expiresAt) {
+        user.security.verificationCodeHash = null;
+        user.security.verificationCodeExpiresAt = null;
+        user.security.verificationAttempts = 0;
+        await user.save();
+        return res.status(401).json({ message: 'Invalid or expired verification code.' });
+      }
+
+      if ((user.security.verificationAttempts || 0) >= MAX_VERIFICATION_ATTEMPTS) {
+        user.security.verificationCodeHash = null;
+        user.security.verificationCodeExpiresAt = null;
+        user.security.verificationAttempts = 0;
+        await user.save();
+        return res.status(401).json({
+          message: 'Too many incorrect codes. Please request a new verification code.',
+        });
+      }
+
+      const candidateHash = hashSecuritySecret(jwtSecret, `verify:${user._id}`, code);
+      const matched = timingSafeHexEqual(candidateHash, user.security.verificationCodeHash);
+
+      if (!matched) {
+        user.security.verificationAttempts = (user.security.verificationAttempts || 0) + 1;
+        if (user.security.verificationAttempts >= MAX_VERIFICATION_ATTEMPTS) {
+          user.security.verificationCodeHash = null;
+          user.security.verificationCodeExpiresAt = null;
+        }
+        await user.save();
+        return res.status(401).json({ message: 'Invalid or expired verification code.' });
+      }
+
+      // Identity verified — clear suspicious-login state and issue fresh session
+      user.security.failedLoginAttempts = 0;
+      user.security.verificationRequired = false;
+      user.security.verificationCodeHash = null;
+      user.security.verificationCodeExpiresAt = null;
+      user.security.verificationAttempts = 0;
+      await user.save();
+      unknownEmailFailures.reset(`unknown:${clientIp}:${email}`);
+
+      const { token, sessionId } = await createSessionForUser(req, res, user._id, rememberMe);
+      return res.json({
+        user: user.toSafeObject(),
+        token,
+        sessionId,
+      });
+    } catch (err) {
+      console.error('[Auth] Verify login error:', err.message);
+      return res.status(500).json({ message: 'Verification failed.' });
+    }
+  });
+
+  // Resend verification code (cooldown-enforced, anti-enumeration)
+  app.post('/api/auth/resend-verification', async (req, res) => {
+    try {
+      const clientIp = getClientIp(req);
+      const rate = resendIpLimiter.hit(`resend:${clientIp}`);
+      if (!rate.allowed) {
+        return res.status(429).json({
+          message: `Please wait ${rate.retryAfterSec} seconds before requesting another code.`,
+        });
+      }
+
+      const email = String(req.body?.email || '').trim().toLowerCase();
+      if (!email) {
+        return res.status(400).json({ message: 'Email address is required.' });
+      }
+
+      const user = await User.findOne({ email }).select(USER_SECURITY_SELECT);
+      if (user && user.security?.verificationRequired) {
+        await issueVerificationChallenge(user, { forceSend: false });
+      }
+
+      return res.json({
+        message: 'If verification is pending for this account, a new code has been sent.',
+      });
+    } catch (err) {
+      console.error('[Auth] Resend verification error:', err.message);
+      return res.status(500).json({ message: 'Failed to resend verification code.' });
+    }
+  });
+
+  // Secure account if user does not recognize failed login attempts:
+  // requires valid verification code, revokes ALL active sessions, and optionally sets a new password.
+  app.post('/api/auth/secure-account', async (req, res) => {
+    try {
+      const clientIp = getClientIp(req);
+      const rate = verifyIpLimiter.hit(`secure:${clientIp}`);
+      if (!rate.allowed) {
+        return res.status(429).json({
+          message: `Too many requests. Please wait ${rate.retryAfterSec} seconds.`,
+        });
+      }
+
+      const email = String(req.body?.email || '').trim().toLowerCase();
+      const code = String(req.body?.code || '').trim();
+      const newPassword = String(req.body?.newPassword || '');
+
+      if (!email || !/^\d{6}$/.test(code)) {
+        return res.status(400).json({ message: 'Enter your email and the 6-digit verification code.' });
+      }
+      if (newPassword && newPassword.length < 8) {
+        return res.status(400).json({ message: 'New password must be at least 8 characters.' });
+      }
+
+      const user = await User.findOne({ email }).select(USER_SECURITY_SELECT);
+      if (!user || !user.security?.verificationRequired || !user.security?.verificationCodeHash) {
+        return res.status(401).json({ message: 'Invalid or expired verification code.' });
+      }
+
+      const expiresAt = user.security.verificationCodeExpiresAt
+        ? new Date(user.security.verificationCodeExpiresAt).getTime()
+        : 0;
+      if (!expiresAt || Date.now() > expiresAt) {
+        return res.status(401).json({ message: 'Invalid or expired verification code.' });
+      }
+
+      const candidateHash = hashSecuritySecret(jwtSecret, `verify:${user._id}`, code);
+      if (!timingSafeHexEqual(candidateHash, user.security.verificationCodeHash)) {
+        user.security.verificationAttempts = (user.security.verificationAttempts || 0) + 1;
+        await user.save();
+        return res.status(401).json({ message: 'Invalid or expired verification code.' });
+      }
+
+      // Revoke ALL active sessions for this user
+      await Session.updateMany(
+        { userId: user._id, revokedAt: null },
+        { $set: { revokedAt: new Date(), previousRefreshTokenHash: null, previousTokenGraceUntil: null } }
+      );
+
+      if (newPassword) {
+        user.passwordHash = await bcrypt.hash(newPassword, 10);
+      }
+      user.security.failedLoginAttempts = 0;
+      user.security.verificationRequired = false;
+      user.security.verificationCodeHash = null;
+      user.security.verificationCodeExpiresAt = null;
+      user.security.verificationAttempts = 0;
+      await user.save();
+      clearRefreshCookie(res);
+
+      return res.json({
+        message: newPassword
+          ? 'Your account has been secured. All previous sessions were signed out and your password was updated.'
+          : 'Your account has been secured and all active sessions were signed out.',
+      });
+    } catch (err) {
+      console.error('[Auth] Secure account error:', err.message);
+      return res.status(500).json({ message: 'Failed to secure account.' });
     }
   });
 
@@ -432,9 +712,6 @@ function createApp(options = {}) {
         clearRefreshCookie(res);
         return res.status(401).json({ message: 'User account not found.' });
       }
-
-      session.lastActiveAt = now;
-      session.userAgent = summarizeUserAgent(req.headers['user-agent']);
 
       // Rolling 14-day expiration kept consistent in BOTH MongoDB and cookie
       if (session.rememberMe) {
@@ -531,55 +808,91 @@ function createApp(options = {}) {
     }
   });
 
-  // Active device sessions management (real MongoDB-backed per-user sessions)
-  app.get('/api/auth/sessions', requireAuth, async (req, res) => {
+  // Real-world account security endpoints (no routine activity tracking)
+  app.post('/api/auth/change-password', requireAuth, async (req, res) => {
     try {
-      const sessions = await Session.find({
-        userId: req.user._id,
-        revokedAt: null,
-        expiresAt: { $gt: new Date() },
-      })
-        .sort({ lastActiveAt: -1 })
-        .select('_id userAgent rememberMe createdAt lastActiveAt expiresAt')
-        .lean();
+      const clientIp = getClientIp(req);
+      const rate = verifyIpLimiter.hit(`pwchange:${req.user._id}:${clientIp}`);
+      if (!rate.allowed) {
+        return res.status(429).json({
+          message: `Too many requests. Please wait ${rate.retryAfterSec} seconds.`,
+        });
+      }
+
+      const currentPassword = String(req.body?.currentPassword || '');
+      const newPassword = String(req.body?.newPassword || '');
+      const signOutOthers = req.body?.signOutOthers !== false;
+
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ message: 'Current and new passwords are required.' });
+      }
+      if (newPassword.length < 8) {
+        return res.status(400).json({ message: 'New password must be at least 8 characters.' });
+      }
+      if (newPassword === currentPassword) {
+        return res.status(400).json({ message: 'New password must be different from your current password.' });
+      }
+
+      const user = await User.findById(req.user._id).select(USER_SECURITY_SELECT);
+      if (!user) return res.status(404).json({ message: 'Account not found.' });
+
+      const matches = await user.matchPassword(currentPassword);
+      if (!matches) {
+        return res.status(401).json({ message: 'Current password is incorrect.' });
+      }
+
+      user.passwordHash = await bcrypt.hash(newPassword, 10);
+      user.security = user.security || {};
+      user.security.failedLoginAttempts = 0;
+      user.security.verificationRequired = false;
+      user.security.verificationCodeHash = null;
+      user.security.verificationCodeExpiresAt = null;
+      user.security.verificationAttempts = 0;
+      await user.save();
+
+      if (signOutOthers) {
+        const filter = { userId: user._id, revokedAt: null };
+        if (req.sessionId && isValidObjectId(String(req.sessionId))) {
+          filter._id = { $ne: req.sessionId };
+        }
+        await Session.updateMany(filter, {
+          $set: { revokedAt: new Date(), previousRefreshTokenHash: null, previousTokenGraceUntil: null },
+        });
+      }
 
       return res.json({
-        sessions: sessions.map((s) => ({
-          _id: s._id.toString(),
-          userAgent: s.userAgent || 'Unknown device',
-          rememberMe: Boolean(s.rememberMe),
-          createdAt: s.createdAt,
-          lastActiveAt: s.lastActiveAt,
-          expiresAt: s.expiresAt,
-          current: Boolean(req.sessionId && s._id.toString() === req.sessionId),
-        })),
+        message: signOutOthers
+          ? 'Password updated and other devices signed out.'
+          : 'Password updated.',
       });
     } catch (err) {
-      console.error('[Auth] Sessions list error:', err.message);
-      return res.status(500).json({ message: 'Failed to load active sessions.' });
+      console.error('[Auth] Change password error:', err.message);
+      return res.status(500).json({ message: 'Failed to update password.' });
     }
   });
 
-  app.delete('/api/auth/sessions/:id', requireAuth, async (req, res) => {
+  app.post('/api/auth/sign-out-all', requireAuth, async (req, res) => {
     try {
-      if (!isValidObjectId(req.params.id)) {
-        return res.status(400).json({ message: 'Invalid session ID.' });
+      const includeCurrent = Boolean(req.body?.includeCurrent);
+      const filter = { userId: req.user._id, revokedAt: null };
+      if (!includeCurrent && req.sessionId && isValidObjectId(String(req.sessionId))) {
+        filter._id = { $ne: req.sessionId };
       }
-      const updated = await Session.findOneAndUpdate(
-        { _id: req.params.id, userId: req.user._id, revokedAt: null },
-        { $set: { revokedAt: new Date() } },
-        { returnDocument: 'after' }
-      );
-      if (!updated) {
-        return res.status(404).json({ message: 'Session not found.' });
-      }
-      if (req.sessionId && updated._id.toString() === req.sessionId) {
+
+      await Session.updateMany(filter, {
+        $set: { revokedAt: new Date(), previousRefreshTokenHash: null, previousTokenGraceUntil: null },
+      });
+
+      if (includeCurrent) {
         clearRefreshCookie(res);
       }
-      return res.json({ message: 'Session revoked.', _id: updated._id.toString() });
+
+      return res.json({
+        message: includeCurrent ? 'Signed out of all devices.' : 'Signed out of all other devices.',
+      });
     } catch (err) {
-      console.error('[Auth] Session revoke error:', err.message);
-      return res.status(500).json({ message: 'Failed to revoke session.' });
+      console.error('[Auth] Sign out all error:', err.message);
+      return res.status(500).json({ message: 'Failed to sign out devices.' });
     }
   });
 
@@ -628,6 +941,25 @@ function createApp(options = {}) {
             return res.status(400).json({ message: 'Invalid contrast preference.' });
           }
           user.settings.contrast = req.body.settings.contrast;
+        }
+        if (Array.isArray(req.body.settings.goals)) {
+          user.settings.goals = req.body.settings.goals.slice(0, 30).map((g) => ({
+            id: String(g?.id || `goal-${Date.now()}`).slice(0, 64),
+            title: String(g?.title || '').trim().slice(0, 120),
+            description: String(g?.description || '').trim().slice(0, 400),
+            targetDate: String(g?.targetDate || '').trim().slice(0, 20),
+            milestones: Array.isArray(g?.milestones)
+              ? g.milestones.slice(0, 40).map((m) => ({
+                  id: String(m?.id || `ms-${Date.now()}`).slice(0, 64),
+                  title: String(m?.title || '').trim().slice(0, 140),
+                  description: String(m?.description || '').trim().slice(0, 300),
+                  targetDate: String(m?.targetDate || '').trim().slice(0, 20),
+                  completed: Boolean(m?.completed),
+                  completedAt: String(m?.completedAt || '').trim().slice(0, 30),
+                })).filter((m) => m.title)
+              : [],
+          })).filter((g) => g.title);
+          user.markModified('settings.goals');
         }
       }
 
@@ -899,15 +1231,6 @@ function createApp(options = {}) {
         body.priority = body.priority || 'Medium';
 
         const created = await Model.create(body);
-        await logActivity(
-          req.user._id,
-          entityType,
-          created._id,
-          displayName,
-          'created',
-          `Added ${label.toLowerCase()}: ${displayName}`
-        );
-
         return res.status(201).json(serializeDoc(created));
       } catch (err) {
         if (err.code === 11000) {
@@ -988,17 +1311,6 @@ function createApp(options = {}) {
           );
         }
 
-        const displayName = existing[nameField] || existing.name || existing.title || label;
-        const statusChanged = patch.status && patch.status !== prevStatus;
-        await logActivity(
-          req.user._id,
-          entityType,
-          existing._id,
-          displayName,
-          statusChanged ? 'status_changed' : 'updated',
-          statusChanged ? `Status moved to ${patch.status}` : `Updated ${label.toLowerCase()}`
-        );
-
         return res.json(serializeDoc(existing));
       } catch (err) {
         if (err.code === 11000) {
@@ -1027,7 +1339,6 @@ function createApp(options = {}) {
           project.status = 'Archived';
           project.archivedAt = new Date();
           await project.save();
-          await logActivity(req.user._id, 'project', project._id, project.name, 'status_changed', 'Archived project');
           return res.json(serializeDoc(project));
         } catch (err) {
           console.error('[Project] Archive error:', err.message);
@@ -1044,15 +1355,6 @@ function createApp(options = {}) {
         }
         const removed = await Model.findOneAndDelete({ _id: req.params.id, userId: req.user._id });
         if (!removed) return res.status(404).json({ message: `${label} not found.` });
-
-        await logActivity(
-          req.user._id,
-          entityType,
-          removed._id,
-          removed[nameField] || label,
-          'deleted',
-          `Removed ${label.toLowerCase()}`
-        );
 
         return res.json({ message: `${label} removed.`, _id: removed._id.toString() });
       } catch (err) {
@@ -1195,19 +1497,6 @@ function createApp(options = {}) {
       return res.json(cats.map((c) => c.name));
     } catch (err) {
       return res.status(500).json({ message: 'Failed to delete skill category.' });
-    }
-  });
-
-  // Per-user activity log
-  app.get('/api/activities', requireAuth, async (req, res) => {
-    try {
-      const items = await Activity.find({ userId: req.user._id })
-        .sort({ timestamp: -1, createdAt: -1 })
-        .limit(150)
-        .lean();
-      return res.json(items.map(serializeDoc));
-    } catch (err) {
-      return res.status(500).json({ message: 'Failed to load activity log.' });
     }
   });
 
