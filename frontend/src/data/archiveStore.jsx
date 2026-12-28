@@ -15,8 +15,19 @@ const DEFAULT_SETTINGS = {
   archiveTitle: 'Graveyard',
   ownerLabel: 'Personal Notebook & Career Journal',
   sidebarCollapsed: false,
+  planningCycle: 'weekly',
   goals: [],
   ...DEFAULT_APPEARANCE,
+};
+
+const DEFAULT_REWARD_STATS = {
+  totalCompleted: 0,
+  streak: 0,
+  completedThisMonth: 0,
+  rewardStep: 5,
+  progressToNext: 0,
+  remainingToNext: 5,
+  nextMilestone: 5,
 };
 
 const DEFAULT_VIEW_PREFS = {
@@ -37,6 +48,12 @@ function emptyWorkspace() {
     skillCategories: [],
     ideas: [],
     learningLogs: [],
+    tasks: [],
+    dailyNotes: [],
+    dreamJobs: [],
+    achievements: [],
+    rewards: [],
+    rewardStats: DEFAULT_REWARD_STATS,
   };
 }
 
@@ -170,6 +187,12 @@ export function ArchiveProvider({ children }) {
       skillCategories: Array.isArray(payload?.skillCategories) ? payload.skillCategories : [],
       ideas: Array.isArray(payload?.ideas) ? payload.ideas : [],
       learningLogs: Array.isArray(payload?.learningLogs) ? payload.learningLogs : [],
+      tasks: Array.isArray(payload?.tasks) ? payload.tasks : [],
+      dailyNotes: Array.isArray(payload?.dailyNotes) ? payload.dailyNotes : [],
+      dreamJobs: Array.isArray(payload?.dreamJobs) ? payload.dreamJobs : [],
+      achievements: Array.isArray(payload?.achievements) ? payload.achievements : [],
+      rewards: Array.isArray(payload?.rewards) ? payload.rewards : [],
+      rewardStats: payload?.rewardStats || DEFAULT_REWARD_STATS,
     });
   }, []);
 
@@ -745,6 +768,106 @@ export function ArchiveProvider({ children }) {
   const updateIdea = useCallback((id, patch) => updateRecord('ideas', id, patch, 'Idea'), [updateRecord]);
   const deleteIdea = useCallback((id) => deleteRecord('ideas', id, 'Idea'), [deleteRecord]);
 
+  // Dream Jobs (linked to a Company)
+  const addDreamJob = useCallback((d) => createRecord('dream-jobs', d, 'Dream job'), [createRecord]);
+  const updateDreamJob = useCallback((id, patch) => updateRecord('dream-jobs', id, patch, 'Dream job'), [updateRecord]);
+  const deleteDreamJob = useCallback((id) => deleteRecord('dream-jobs', id, 'Dream job'), [deleteRecord]);
+
+  // Achievements (permanent meaningful accomplishments)
+  const addAchievement = useCallback((a) => createRecord('achievements', a, 'Achievement'), [createRecord]);
+  const updateAchievement = useCallback((id, patch) => updateRecord('achievements', id, patch, 'Achievement'), [updateRecord]);
+  const deleteAchievement = useCallback((id) => deleteRecord('achievements', id, 'Achievement'), [deleteRecord]);
+
+  // Tasks (shared Daily / Weekly / Monthly Quests & Project Tasks)
+  const getTodayKey = () => {
+    const dt = new Date();
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  };
+
+  const addTask = useCallback(
+    async (payload) => {
+      const out = await apiRequest('/api/tasks', 'POST', { ...payload, todayKey: getTodayKey() });
+      if (out?.task) {
+        setData((prev) => ({ ...prev, tasks: [...prev.tasks, out.task] }));
+      }
+      pushToast('Task added', 'success');
+      return out?.task;
+    },
+    [apiRequest, pushToast]
+  );
+
+  const updateTask = useCallback(
+    async (id, patch) => {
+      const out = await apiRequest(`/api/tasks/${encodeURIComponent(id)}`, 'PATCH', {
+        ...patch,
+        todayKey: getTodayKey(),
+      });
+      if (out?.task) {
+        setData((prev) => ({
+          ...prev,
+          tasks: prev.tasks.map((t) => (t._id === id ? out.task : t)),
+          rewards: Array.isArray(out.rewards) ? out.rewards : prev.rewards,
+          rewardStats: out.rewardStats || prev.rewardStats,
+        }));
+      }
+      return out;
+    },
+    [apiRequest]
+  );
+
+  const deleteTask = useCallback(
+    async (id) => {
+      const out = await apiRequest(`/api/tasks/${encodeURIComponent(id)}?todayKey=${getTodayKey()}`, 'DELETE');
+      setData((prev) => ({
+        ...prev,
+        tasks: prev.tasks.filter((t) => t._id !== id),
+        rewards: Array.isArray(out?.rewards) ? out.rewards : prev.rewards,
+        rewardStats: out?.rewardStats || prev.rewardStats,
+      }));
+      pushToast('Task deleted', 'info');
+    },
+    [apiRequest, pushToast]
+  );
+
+  const reorderTasks = useCallback(
+    async (orderedIds) => {
+      setData((prev) => {
+        const orderMap = new Map(orderedIds.map((id, i) => [id, i]));
+        const next = [...prev.tasks].sort(
+          (a, b) => (orderMap.get(a._id) ?? 9999) - (orderMap.get(b._id) ?? 9999)
+        );
+        return { ...prev, tasks: next };
+      });
+      await apiRequest('/api/tasks/reorder', 'POST', { orderedIds }).catch(() => {});
+    },
+    [apiRequest]
+  );
+
+  // Daily Notes (one per local YYYY-MM-DD date)
+  const saveDailyNote = useCallback(
+    async (date, content) => {
+      const saved = await apiRequest(`/api/daily-notes/${encodeURIComponent(date)}`, 'PUT', { content });
+      setData((prev) => {
+        const exists = prev.dailyNotes.some((n) => n.date === date);
+        const nextNotes = exists
+          ? prev.dailyNotes.map((n) => (n.date === date ? saved : n))
+          : [saved, ...prev.dailyNotes].sort((a, b) => b.date.localeCompare(a.date));
+        return { ...prev, dailyNotes: nextNotes };
+      });
+      return saved;
+    },
+    [apiRequest]
+  );
+
+  const deleteDailyNote = useCallback(
+    async (date) => {
+      await apiRequest(`/api/daily-notes/${encodeURIComponent(date)}`, 'DELETE');
+      setData((prev) => ({ ...prev, dailyNotes: prev.dailyNotes.filter((n) => n.date !== date) }));
+      pushToast('Note deleted', 'info');
+    },
+    [apiRequest, pushToast]
+  );
+
   // ===== BACKUP / EXPORT / IMPORT =====
   const exportArchive = useCallback(async () => {
     try {
@@ -863,6 +986,18 @@ export function ArchiveProvider({ children }) {
     addIdea,
     updateIdea,
     deleteIdea,
+    addDreamJob,
+    updateDreamJob,
+    deleteDreamJob,
+    addAchievement,
+    updateAchievement,
+    deleteAchievement,
+    addTask,
+    updateTask,
+    deleteTask,
+    reorderTasks,
+    saveDailyNote,
+    deleteDailyNote,
     exportArchive,
     importArchive,
     loadSampleTemplate,

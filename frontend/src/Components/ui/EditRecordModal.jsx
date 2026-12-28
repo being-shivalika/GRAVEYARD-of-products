@@ -614,7 +614,7 @@ export default function EditRecordModal() {
                   max={100}
                   value={draft.progress ?? 0}
                   onChange={(e) => setField('progress', Number(e.target.value))}
-                  className="flex-1 accent-[#8668B3]"
+                  className="flex-1 accent-[#D99543]"
                 />
                 <input
                   type="number"
@@ -923,7 +923,7 @@ export default function EditRecordModal() {
             </Field>
             <Field label={`Progress (${draft.progress ?? 0}%)`} error={errors.progress}>
               <div className="flex items-center gap-2.5 h-[36px]">
-                <input type="range" min={0} max={100} value={draft.progress ?? 0} onChange={(e) => setField('progress', Number(e.target.value))} className="flex-1 accent-[#8668B3]" />
+                <input type="range" min={0} max={100} value={draft.progress ?? 0} onChange={(e) => setField('progress', Number(e.target.value))} className="flex-1 accent-[#D99543]" />
                 <input type="number" min={0} max={100} value={draft.progress ?? 0} onChange={(e) => setField('progress', Number(e.target.value))} className="nb-input w-16 text-center font-mono text-xs" />
               </div>
             </Field>

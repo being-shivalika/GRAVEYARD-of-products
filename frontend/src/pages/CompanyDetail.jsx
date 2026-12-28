@@ -11,7 +11,7 @@ import { IconArrowLeft, IconExternal, IconPlus, IconTrash, IconStar, IconEdit } 
 export default function CompanyDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { companies, jobs, updateCompany, deleteCompany, openQuickAdd, openEdit, confirm, pushToast } = useArchive();
+  const { companies, jobs, dreamJobs, updateCompany, deleteCompany, openQuickAdd, openEdit, confirm, pushToast } = useArchive();
   const [roleDraft, setRoleDraft] = useState('');
 
   const company = useMemo(
@@ -24,11 +24,16 @@ export default function CompanyDetail() {
     return jobs.filter((j) => j.companyId === company._id || (j.company && j.company.toLowerCase() === company.name.toLowerCase()));
   }, [jobs, company]);
 
+  const linkedDreamJobs = useMemo(() => {
+    if (!company) return [];
+    return dreamJobs.filter((d) => d.companyId === company._id || (d.companyName && d.companyName.toLowerCase() === company.name.toLowerCase()));
+  }, [dreamJobs, company]);
+
   if (!company) {
     return (
       <div className="max-w-2xl mx-auto px-6 py-20 text-center space-y-3">
         <h1 className="text-lg font-semibold text-[#1c1c1a]">Company not found</h1>
-        <Link to="/companies" className="nb-btn-secondary"><IconArrowLeft className="w-3.5 h-3.5" /> Back to Companies</Link>
+        <Link to="/jobs?tab=companies" className="nb-btn-secondary"><IconArrowLeft className="w-3.5 h-3.5" /> Back to Companies</Link>
       </div>
     );
   }
@@ -49,7 +54,7 @@ export default function CompanyDetail() {
   const handleDelete = async () => {
     if (await confirm({ title: `Delete "${company.name}"?`, message: 'Removes this permanent company research profile.', confirmLabel: 'Delete' })) {
       await deleteCompany(company._id);
-      navigate('/companies');
+      navigate('/jobs?tab=companies');
     }
   };
 
@@ -58,7 +63,7 @@ export default function CompanyDetail() {
       {/* Slim Breadcrumb */}
       <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#ece9e1]">
         <div className="flex items-center gap-2 text-[13px] text-[#777570] min-w-0">
-          <Link to="/companies" className="hover:text-[#252525] inline-flex items-center gap-1 shrink-0">
+          <Link to="/jobs?tab=companies" className="hover:text-[#252525] inline-flex items-center gap-1 shrink-0">
             <IconArrowLeft className="w-3.5 h-3.5" /> Companies
           </Link>
           <span className="text-[#a09d97]">/</span>
@@ -198,6 +203,37 @@ export default function CompanyDetail() {
           </Prop>
         </div>
       </header>
+
+      {/* Linked Dream Roles (1 Company -> Many Dream Jobs) */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-[16px] font-semibold text-[#242424] tracking-[-0.015em]">
+            Dream Roles <span className="text-[#96958F] font-normal text-[14px]">({linkedDreamJobs.length})</span>
+          </h2>
+          <Link to="/jobs?tab=dream-jobs" className="text-[12.5px] font-medium text-[#7A4A12] hover:underline">Manage Dream Jobs →</Link>
+        </div>
+        {linkedDreamJobs.length === 0 ? (
+          <div className="p-4 rounded-[12px] bg-[#F8F8F6] border border-[#E8E7E3] text-[13px] text-[#5D5D59]">
+            No dream roles linked to {company.name} yet.
+          </div>
+        ) : (
+          <div className="ed-card divide-y divide-[#E8E7E3] overflow-hidden">
+            {linkedDreamJobs.map((d) => (
+              <Link key={d._id} to="/jobs?tab=dream-jobs" className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 hover:bg-[#F8F8F6] transition-colors">
+                <div>
+                  <div className="text-[14px] font-semibold text-[#242424]">{d.title}</div>
+                  <div className="text-[12px] text-[#777777]">
+                    {d.location || 'Location flexible'}{d.graduationYear ? ` · Class of ${d.graduationYear}` : ''}
+                  </div>
+                </div>
+                <span className="px-2 py-0.5 rounded-[5px] bg-[#FEF3C7] border border-[#F0D58C] text-[11px] font-semibold text-[#5A3E0A]">
+                  {d.priority || 'Medium'}
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* Linked Job Applications (1 Company -> Many Roles) */}
       <section className="space-y-3">

@@ -16,6 +16,11 @@ const Skill = require('./src/models/Skill');
 const SkillCategory = require('./src/models/SkillCategory');
 const Idea = require('./src/models/Idea');
 const LearningLog = require('./src/models/LearningLog');
+const Task = require('./src/models/Task');
+const DailyNote = require('./src/models/DailyNote');
+const DreamJob = require('./src/models/DreamJob');
+const Achievement = require('./src/models/Achievement');
+const { syncRewardsForUser, formatLocalDate } = require('./src/services/rewardService');
 
 const {
   escapeRegex,
@@ -947,6 +952,12 @@ function createApp(options = {}) {
           }
           user.settings.contrast = req.body.settings.contrast;
         }
+        if (req.body.settings.planningCycle !== undefined) {
+          if (!['daily', 'weekly', 'monthly'].includes(req.body.settings.planningCycle)) {
+            return res.status(400).json({ message: 'Invalid planning cycle.' });
+          }
+          user.settings.planningCycle = req.body.settings.planningCycle;
+        }
         if (Array.isArray(req.body.settings.goals)) {
           user.settings.goals = req.body.settings.goals.slice(0, 30).map((g) => ({
             id: String(g?.id || `goal-${Date.now()}`).slice(0, 64),
@@ -1502,6 +1513,252 @@ function createApp(options = {}) {
       return res.json(cats.map((c) => c.name));
     } catch (err) {
       return res.status(500).json({ message: 'Failed to delete skill category.' });
+    }
+  });
+
+  app.use(
+    '/api/dream-jobs',
+    createMongoCollectionRouter(DreamJob, {
+      entityType: 'dreamJob',
+      nameField: 'title',
+      label: 'Dream Job',
+      hasSlug: false,
+      requiredFields: ['title'],
+      searchFields: ['title', 'companyName', 'description', 'location'],
+      allowedSortFields: ['updatedAt', 'createdAt', 'title', 'priority'],
+    })
+  );
+
+  app.use(
+    '/api/achievements',
+    createMongoCollectionRouter(Achievement, {
+      entityType: 'achievement',
+      nameField: 'title',
+      label: 'Achievement',
+      hasSlug: false,
+      requiredFields: ['title'],
+      searchFields: ['title', 'description', 'category', 'reflection'],
+      allowedSortFields: ['updatedAt', 'createdAt', 'completedAt', 'title'],
+    })
+  );
+
+  // ===== TASKS (Daily / Weekly / Monthly Quests & Project Tasks) =====
+  app.get('/api/tasks', requireAuth, async (req, res) => {
+    try {
+      const filter = { userId: req.user._id };
+      if (req.query.projectId && isValidObjectId(String(req.query.projectId))) {
+        filter.projectId = String(req.query.projectId);
+      }
+      if (req.query.completed === 'true') filter.completed = true;
+      if (req.query.completed === 'false') filter.completed = false;
+      const tasks = await Task.find(filter).sort({ order: 1, createdAt: 1 }).lean();
+      return res.json(tasks.map(serializeDoc));
+    } catch (err) {
+      return res.status(500).json({ message: 'Failed to load tasks.' });
+    }
+  });
+
+  app.post('/api/tasks', requireAuth, async (req, res) => {
+    try {
+      const title = String(req.body?.title || '').trim().slice(0, 200);
+      if (!title) return res.status(400).json({ message: 'Task title is required.' });
+
+      const todayKey = /^\d{4}-\d{2}-\d{2}$/.test(req.body?.todayKey || '')
+        ? req.body.todayKey
+        : formatLocalDate();
+      const plannedDate = /^\d{4}-\d{2}-\d{2}$/.test(req.body?.plannedDate || '')
+        ? req.body.plannedDate
+        : todayKey;
+
+      let projectId = null;
+      if (req.body?.projectId && isValidObjectId(String(req.body.projectId))) {
+        const ownsProj = await Project.exists({ _id: req.body.projectId, userId: req.user._id });
+        if (!ownsProj) return res.status(400).json({ message: 'Linked project not found.' });
+        projectId = req.body.projectId;
+      }
+
+      const maxOrderDoc = await Task.findOne({ userId: req.user._id }).sort({ order: -1 }).select('order').lean();
+      const nextOrder = (maxOrderDoc?.order ?? -1) + 1;
+
+      const task = await Task.create({
+        userId: req.user._id,
+        title,
+        description: String(req.body?.description || '').trim().slice(0, 1000),
+        skillNames: Array.isArray(req.body?.skillNames)
+          ? [...new Set(req.body.skillNames.map((s) => String(s || '').trim()).filter(Boolean))].slice(0, 15)
+          : [],
+        projectId,
+        plannedDate,
+        periodEndDate: /^\d{4}-\d{2}-\d{2}$/.test(req.body?.periodEndDate || '') ? req.body.periodEndDate : '',
+        order: nextOrder,
+        completed: false,
+        completedAt: null,
+        completedDate: '',
+      });
+
+      return res.status(201).json({ task: serializeDoc(task) });
+    } catch (err) {
+      return res.status(500).json({ message: 'Failed to create task.' });
+    }
+  });
+
+  app.post('/api/tasks/reorder', requireAuth, async (req, res) => {
+    try {
+      const orderedIds = Array.isArray(req.body?.orderedIds) ? req.body.orderedIds : [];
+      const validIds = orderedIds.filter((id) => isValidObjectId(String(id))).slice(0, 500);
+      await Promise.all(
+        validIds.map((id, idx) =>
+          Task.updateOne({ _id: id, userId: req.user._id }, { $set: { order: idx } })
+        )
+      );
+      return res.json({ ok: true });
+    } catch (err) {
+      return res.status(500).json({ message: 'Failed to reorder tasks.' });
+    }
+  });
+
+  app.patch('/api/tasks/:id', requireAuth, async (req, res) => {
+    try {
+      if (!isValidObjectId(req.params.id)) {
+        return res.status(400).json({ message: 'Invalid task ID.' });
+      }
+      const task = await Task.findOne({ _id: req.params.id, userId: req.user._id });
+      if (!task) return res.status(404).json({ message: 'Task not found.' });
+
+      if (typeof req.body?.title === 'string') {
+        const trimmed = req.body.title.trim().slice(0, 200);
+        if (!trimmed) return res.status(400).json({ message: 'Task title cannot be empty.' });
+        task.title = trimmed;
+      }
+      if (typeof req.body?.description === 'string') {
+        task.description = req.body.description.trim().slice(0, 1000);
+      }
+      if (Array.isArray(req.body?.skillNames)) {
+        task.skillNames = [...new Set(req.body.skillNames.map((s) => String(s || '').trim()).filter(Boolean))].slice(0, 15);
+      }
+      if (req.body?.projectId !== undefined) {
+        if (!req.body.projectId) {
+          task.projectId = null;
+        } else if (isValidObjectId(String(req.body.projectId))) {
+          const ownsProj = await Project.exists({ _id: req.body.projectId, userId: req.user._id });
+          if (!ownsProj) return res.status(400).json({ message: 'Linked project not found.' });
+          task.projectId = req.body.projectId;
+        }
+      }
+      if (/^\d{4}-\d{2}-\d{2}$/.test(req.body?.plannedDate || '')) {
+        task.plannedDate = req.body.plannedDate;
+      }
+      if (req.body?.periodEndDate !== undefined) {
+        task.periodEndDate = /^\d{4}-\d{2}-\d{2}$/.test(req.body.periodEndDate || '') ? req.body.periodEndDate : '';
+      }
+
+      const todayKey = /^\d{4}-\d{2}-\d{2}$/.test(req.body?.todayKey || '')
+        ? req.body.todayKey
+        : formatLocalDate();
+
+      if (typeof req.body?.completed === 'boolean' && req.body.completed !== task.completed) {
+        task.completed = req.body.completed;
+        if (task.completed) {
+          task.completedAt = new Date();
+          task.completedDate = todayKey;
+          // Update lastPracticedAt on linked skills (NEVER alters proficiency)
+          if (task.skillNames?.length) {
+            await Skill.updateMany(
+              { userId: req.user._id, nameLower: { $in: task.skillNames.map((s) => s.toLowerCase()) } },
+              { $set: { lastPracticedAt: todayKey } }
+            );
+          }
+        } else {
+          task.completedAt = null;
+          task.completedDate = '';
+        }
+      }
+
+      await task.save();
+      const rewardData = await syncRewardsForUser(req.user._id, todayKey);
+      return res.json({
+        task: serializeDoc(task),
+        rewards: rewardData.rewards,
+        rewardStats: rewardData.stats,
+        newlyUnlocked: rewardData.newlyUnlocked,
+      });
+    } catch (err) {
+      return res.status(500).json({ message: 'Failed to update task.' });
+    }
+  });
+
+  app.delete('/api/tasks/:id', requireAuth, async (req, res) => {
+    try {
+      if (!isValidObjectId(req.params.id)) {
+        return res.status(400).json({ message: 'Invalid task ID.' });
+      }
+      const deleted = await Task.findOneAndDelete({ _id: req.params.id, userId: req.user._id });
+      if (!deleted) return res.status(404).json({ message: 'Task not found.' });
+      const todayKey = /^\d{4}-\d{2}-\d{2}$/.test(req.query?.todayKey || '')
+        ? String(req.query.todayKey)
+        : formatLocalDate();
+      const rewardData = await syncRewardsForUser(req.user._id, todayKey);
+      return res.json({
+        _id: deleted._id.toString(),
+        rewards: rewardData.rewards,
+        rewardStats: rewardData.stats,
+      });
+    } catch (err) {
+      return res.status(500).json({ message: 'Failed to delete task.' });
+    }
+  });
+
+  // ===== REWARDS (Consistency Chests — read-only recalculated from completed tasks) =====
+  app.get('/api/rewards', requireAuth, async (req, res) => {
+    try {
+      const todayKey = /^\d{4}-\d{2}-\d{2}$/.test(req.query?.todayKey || '')
+        ? String(req.query.todayKey)
+        : formatLocalDate();
+      const rewardData = await syncRewardsForUser(req.user._id, todayKey);
+      return res.json(rewardData);
+    } catch (err) {
+      return res.status(500).json({ message: 'Failed to load rewards.' });
+    }
+  });
+
+  // ===== DAILY NOTES (One informal reflection per user per local date) =====
+  app.get('/api/daily-notes', requireAuth, async (req, res) => {
+    try {
+      const notes = await DailyNote.find({ userId: req.user._id }).sort({ date: -1 }).limit(180).lean();
+      return res.json(notes.map(serializeDoc));
+    } catch (err) {
+      return res.status(500).json({ message: 'Failed to load daily notes.' });
+    }
+  });
+
+  app.put('/api/daily-notes/:date', requireAuth, async (req, res) => {
+    try {
+      const date = String(req.params.date || '').trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        return res.status(400).json({ message: 'Date must be YYYY-MM-DD.' });
+      }
+      const content = String(req.body?.content || '').slice(0, 8000);
+      const note = await DailyNote.findOneAndUpdate(
+        { userId: req.user._id, date },
+        { $set: { content } },
+        { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
+      );
+      return res.json(serializeDoc(note));
+    } catch (err) {
+      return res.status(500).json({ message: 'Failed to save daily note.' });
+    }
+  });
+
+  app.delete('/api/daily-notes/:date', requireAuth, async (req, res) => {
+    try {
+      const date = String(req.params.date || '').trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        return res.status(400).json({ message: 'Date must be YYYY-MM-DD.' });
+      }
+      await DailyNote.deleteOne({ userId: req.user._id, date });
+      return res.json({ date });
+    } catch (err) {
+      return res.status(500).json({ message: 'Failed to delete daily note.' });
     }
   });
 

@@ -18,6 +18,7 @@ const userSchema = new mongoose.Schema(
         match: /^#[0-9a-fA-F]{6}$/,
       },
       contrast: { type: String, enum: ['standard', 'high'], default: 'standard' },
+      planningCycle: { type: String, enum: ['daily', 'weekly', 'monthly'], default: 'weekly' },
       goals: { type: mongoose.Schema.Types.Mixed, default: [] },
     },
     // Minimal security-only state (never exposed in API responses)
@@ -51,6 +52,7 @@ userSchema.methods.toSafeObject = function () {
       theme: ['light', 'dark', 'system'].includes(this.settings?.theme) ? this.settings.theme : 'light',
       accentColor: /^#[0-9a-fA-F]{6}$/.test(this.settings?.accentColor || '') ? this.settings.accentColor.toLowerCase() : '#242424',
       contrast: ['standard', 'high'].includes(this.settings?.contrast) ? this.settings.contrast : 'standard',
+      planningCycle: ['daily', 'weekly', 'monthly'].includes(this.settings?.planningCycle) ? this.settings.planningCycle : 'weekly',
       goals: Array.isArray(this.settings?.goals) ? this.settings.goals : [],
     },
     createdAt: this.createdAt,

@@ -6,7 +6,7 @@ export default function Badge({ children, status, className = '' }) {
     limbo: 'bg-[#F2E4AE] text-[#4D401E] border-[#DECB86]',
     building: 'bg-[#D0E2F2] text-[#263D52] border-[#B0CAE2]',
     archived: 'bg-[#EBCFD7] text-[#562C37] border-[#DAB4C0]',
-    product: 'bg-[#DCCCF2] text-[#3A2E4D] border-[#C5AEE5]',
+    product: 'bg-[#FEF3C7] text-[#5A3E0A] border-[#F0D58C]',
     experiment: 'bg-[#EBCFD7] text-[#562C37] border-[#DAB4C0]',
     hackathon: 'bg-[#F2E4AE] text-[#4D401E] border-[#DECB86]',
   };

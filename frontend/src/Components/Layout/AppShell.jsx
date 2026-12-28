@@ -10,7 +10,6 @@ import {
   IconLantern,
   IconToolbox,
   IconBook,
-  IconLayers,
   IconArchiveBox,
   IconSettings,
   IconPlus,
@@ -19,6 +18,7 @@ import {
   IconMenu,
   IconX,
   IconLogOut,
+  IconStar,
 } from "../ui/Icons";
 import ConfirmModal from "../ui/ConfirmModal";
 import ToastContainer from "../ui/Toast";
@@ -30,27 +30,90 @@ import InstallPrompt from "../ui/InstallPrompt";
 
 const NAV_GROUPS = [
   {
-    label: "Notebook",
+    label: "Workspace",
     items: [
       { to: "/", label: "Overview", icon: IconEye, end: true },
       { to: "/projects", label: "Projects", icon: IconGrave, countKey: "projects" },
-      { to: "/companies", label: "Dream Companies", icon: IconBuilding, countKey: "companies" },
-      { to: "/jobs", label: "Applications", icon: IconVampire, countKey: "jobs" },
-      { to: "/opportunities", label: "Opportunities", icon: IconLantern, countKey: "opportunities" },
     ],
   },
   {
-    label: "Growth",
+    label: "Career",
     items: [
-      { to: "/learning", label: "Learning Journal", icon: IconBook, countKey: "learning" },
-      { to: "/toolbox", label: "Skills", icon: IconToolbox, countKey: "skills" },
+      {
+        to: "/jobs",
+        label: "Jobs",
+        icon: IconVampire,
+        countKey: "jobs",
+        match: (loc) =>
+          loc.pathname.startsWith("/jobs") ||
+          loc.pathname.startsWith("/companies") ||
+          loc.pathname.startsWith("/opportunities"),
+        children: [
+          {
+            to: "/jobs",
+            label: "Applications",
+            icon: IconVampire,
+            countKey: "jobs",
+            match: (loc) => loc.pathname.startsWith("/jobs") && !loc.search.includes("tab="),
+          },
+          {
+            to: "/jobs?tab=companies",
+            label: "Companies",
+            icon: IconBuilding,
+            countKey: "companies",
+            match: (loc) => loc.pathname.startsWith("/companies") || (loc.pathname === "/jobs" && loc.search.includes("tab=companies")),
+          },
+          {
+            to: "/jobs?tab=dream-jobs",
+            label: "Dream Jobs",
+            icon: IconStar,
+            countKey: "dreamJobs",
+            match: (loc) => loc.pathname === "/jobs" && loc.search.includes("tab=dream-jobs"),
+          },
+          {
+            to: "/jobs?tab=opportunities",
+            label: "Opportunities",
+            icon: IconLantern,
+            countKey: "opportunities",
+            match: (loc) => loc.pathname.startsWith("/opportunities") || (loc.pathname === "/jobs" && loc.search.includes("tab=opportunities")),
+          },
+        ],
+      },
     ],
   },
   {
-    label: "Archive",
+    label: "Development",
     items: [
-      { to: "/records", label: "All Records", icon: IconLayers },
-      { to: "/archive", label: "Graveyard", icon: IconArchiveBox, countKey: "archived" },
+      { to: "/toolbox", label: "Skills / Inventory", icon: IconToolbox, countKey: "skills" },
+      { to: "/learning", label: "Learning Log", icon: IconBook, countKey: "learning" },
+    ],
+  },
+  {
+    label: "Graveyard",
+    items: [
+      {
+        to: "/archive?tab=discontinued",
+        label: "Discontinued",
+        icon: IconArchiveBox,
+        countKey: "archived",
+        match: (loc) =>
+          (loc.pathname.startsWith("/archive") || loc.pathname.startsWith("/graveyard")) &&
+          !loc.search.includes("tab=achievements") &&
+          !loc.pathname.endsWith("/achievements"),
+      },
+      {
+        to: "/archive?tab=achievements",
+        label: "Achievements",
+        icon: IconStar,
+        countKey: "achievements",
+        match: (loc) =>
+          loc.search.includes("tab=achievements") || loc.pathname.endsWith("/achievements"),
+      },
+    ],
+  },
+  {
+    label: "Other",
+    items: [
       { to: "/settings", label: "Settings", icon: IconSettings },
     ],
   },
@@ -70,9 +133,11 @@ export default function AppShell({ children }) {
     companies,
     projects,
     jobs,
+    dreamJobs,
     opportunities,
     skills,
     learningLogs,
+    achievements,
     settings,
     updateSettings,
     setCommandOpen,
@@ -97,11 +162,14 @@ export default function AppShell({ children }) {
     companies: companies.length,
     projects: projects.filter((p) => !["Abandoned", "Archived"].includes(p.status)).length,
     jobs: jobs.filter((j) => !["Rejected", "Ghosted", "Withdrawn"].includes(j.status)).length,
+    dreamJobs: dreamJobs.length,
     opportunities: opportunities.filter((o) => !["Rejected", "Expired", "Withdrawn", "Closed"].includes(o.status)).length,
     skills: skills.length,
     learning: learningLogs.length,
+    achievements: achievements.length,
     archived:
       projects.filter((p) => ["Abandoned", "Archived"].includes(p.status)).length +
+      skills.filter((s) => s.learningStatus === "Discontinued").length +
       jobs.filter((j) => ["Rejected", "Ghosted", "Withdrawn"].includes(j.status)).length +
       opportunities.filter((o) => ["Rejected", "Expired", "Withdrawn", "Closed"].includes(o.status)).length,
   };
@@ -258,43 +326,77 @@ export default function AppShell({ children }) {
               {group.items.map((item) => {
                 const Icon = item.icon;
                 const badge = item.countKey ? counts[item.countKey] : undefined;
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.end}
-                    onClick={onNavigate}
-                    title={isCollapsed ? item.label : undefined}
-                    className={({ isActive }) =>
-                      `nb-nav-item ${
-                        isCollapsed
-                          ? "justify-center h-10 w-10 mx-auto"
-                          : "justify-between px-2.5 py-2 min-h-[40px] lg:min-h-0 lg:h-[38px]"
-                      } ${isActive ? "nb-nav-active" : ""}`
-                    }
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <span className="flex items-center gap-2.5 min-w-0">
-                          <span className="nb-icon-chip w-[26px] h-[26px] rounded-[7px]">
-                            <Icon className="w-[14px] h-[14px]" />
-                          </span>
-                          {!isCollapsed && <span className="truncate">{item.label}</span>}
-                        </span>
-                        {!isCollapsed && badge !== undefined && badge > 0 && (
-                          <span
-                            className={`px-1.5 py-0.5 rounded-[5px] font-mono text-[10.5px] tabular-nums shrink-0 ${
-                              isActive
-                                ? "bg-[#FCD34D]/25 text-[#FCD34D] font-semibold"
-                                : "text-[var(--ink-faint)]"
-                            }`}
-                          >
-                            {badge}
-                          </span>
-                        )}
-                      </>
+                const customActive = item.match ? item.match(location) : undefined;
+                const renderLink = (entry, activeFlag) => (
+                  <>
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <span className="nb-icon-chip w-[26px] h-[26px] rounded-[7px]">
+                        <Icon className="w-[14px] h-[14px]" />
+                      </span>
+                      {!isCollapsed && <span className="truncate">{entry.label}</span>}
+                    </span>
+                    {!isCollapsed && badge !== undefined && badge > 0 && (
+                      <span
+                        className={`px-1.5 py-0.5 rounded-[5px] font-mono text-[10.5px] tabular-nums shrink-0 ${
+                          activeFlag
+                            ? "bg-[#FCD34D]/25 text-[#FCD34D] font-semibold"
+                            : "text-[var(--ink-faint)]"
+                        }`}
+                      >
+                        {badge}
+                      </span>
                     )}
-                  </NavLink>
+                  </>
+                );
+                return (
+                  <div key={item.to} className="space-y-1">
+                    <NavLink
+                      to={item.to}
+                      end={item.end}
+                      onClick={onNavigate}
+                      title={isCollapsed ? item.label : undefined}
+                      className={({ isActive }) => {
+                        const active = customActive !== undefined ? customActive : isActive;
+                        return `nb-nav-item ${
+                          isCollapsed
+                            ? "justify-center h-10 w-10 mx-auto"
+                            : "justify-between px-2.5 py-2 min-h-[40px] lg:min-h-0 lg:h-[38px]"
+                        } ${active ? "nb-nav-active" : ""}`;
+                      }}
+                    >
+                      {({ isActive }) => renderLink(item, customActive !== undefined ? customActive : isActive)}
+                    </NavLink>
+
+                    {!isCollapsed && Array.isArray(item.children) && (
+                      <div className="ml-4 pl-2.5 border-l border-[var(--border-default)] space-y-0.5">
+                        {item.children.map((sub) => {
+                          const SubIcon = sub.icon;
+                          const subActive = sub.match ? sub.match(location) : false;
+                          const subCount = sub.countKey ? counts[sub.countKey] : undefined;
+                          return (
+                            <Link
+                              key={sub.to}
+                              to={sub.to}
+                              onClick={onNavigate}
+                              className={`flex items-center justify-between px-2.5 py-1.5 rounded-[7px] text-[12.5px] transition-colors ${
+                                subActive
+                                  ? "bg-[#FEF3C7] text-[#5A3E0A] font-semibold"
+                                  : "text-[var(--ink-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--ink-primary)]"
+                              }`}
+                            >
+                              <span className="flex items-center gap-2 min-w-0">
+                                <SubIcon className="w-3.5 h-3.5 shrink-0 opacity-80" />
+                                <span className="truncate">{sub.label}</span>
+                              </span>
+                              {subCount !== undefined && subCount > 0 && (
+                                <span className="font-mono text-[10.5px] tabular-nums opacity-70">{subCount}</span>
+                              )}
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>

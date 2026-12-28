@@ -6,13 +6,11 @@ import AppShell from './Components/Layout/AppShell';
 
 import AuthPage from './pages/AuthPage';
 import Overview from './pages/Overview';
-import CompaniesDirectory from './pages/CompaniesDirectory';
 import CompanyDetail from './pages/CompanyDetail';
 import ProjectGraveyard from './pages/ProjectGraveyard';
 import ProjectDetails from './pages/ProjectDetails';
-import JobArchive from './pages/JobArchive';
+import JobsHub from './pages/JobsHub';
 import JobDetail from './pages/JobDetail';
-import OpportunityHunt from './pages/OpportunityHunt';
 import OpportunityDetail from './pages/OpportunityDetail';
 import SkillToolbox from './pages/SkillToolbox';
 import LearningLog from './pages/LearningLog';
@@ -88,20 +86,22 @@ export default function App() {
 
         {/* Protected Workspace */}
         <Route path="/" element={<ProtectedWorkspace><Overview /></ProtectedWorkspace>} />
-        <Route path="/companies" element={<ProtectedWorkspace><CompaniesDirectory /></ProtectedWorkspace>} />
+        <Route path="/companies" element={<ProtectedWorkspace><JobsHub defaultTab="companies" /></ProtectedWorkspace>} />
         <Route path="/companies/:id" element={<ProtectedWorkspace><CompanyDetail /></ProtectedWorkspace>} />
         <Route path="/projects" element={<ProtectedWorkspace><ProjectGraveyard /></ProtectedWorkspace>} />
-        <Route path="/graveyard" element={<Navigate to="/projects" replace />} />
+        <Route path="/graveyard" element={<ProtectedWorkspace><ArchiveView defaultTab="discontinued" /></ProtectedWorkspace>} />
+        <Route path="/graveyard/discontinued" element={<ProtectedWorkspace><ArchiveView defaultTab="discontinued" /></ProtectedWorkspace>} />
+        <Route path="/graveyard/achievements" element={<ProtectedWorkspace><ArchiveView defaultTab="achievements" /></ProtectedWorkspace>} />
         <Route path="/project/:slug" element={<ProtectedWorkspace><ProjectDetails /></ProtectedWorkspace>} />
         <Route path="/projects/:slug" element={<ProtectedWorkspace><ProjectDetails /></ProtectedWorkspace>} />
-        <Route path="/jobs" element={<ProtectedWorkspace><JobArchive /></ProtectedWorkspace>} />
+        <Route path="/jobs" element={<ProtectedWorkspace><JobsHub defaultTab="applications" /></ProtectedWorkspace>} />
         <Route path="/jobs/:id" element={<ProtectedWorkspace><JobDetail /></ProtectedWorkspace>} />
-        <Route path="/opportunities" element={<ProtectedWorkspace><OpportunityHunt /></ProtectedWorkspace>} />
+        <Route path="/opportunities" element={<ProtectedWorkspace><JobsHub defaultTab="opportunities" /></ProtectedWorkspace>} />
         <Route path="/opportunities/:id" element={<ProtectedWorkspace><OpportunityDetail /></ProtectedWorkspace>} />
         <Route path="/toolbox" element={<ProtectedWorkspace><SkillToolbox /></ProtectedWorkspace>} />
         <Route path="/learning" element={<ProtectedWorkspace><LearningLog /></ProtectedWorkspace>} />
         <Route path="/records" element={<ProtectedWorkspace><AllRecords /></ProtectedWorkspace>} />
-        <Route path="/archive" element={<ProtectedWorkspace><ArchiveView /></ProtectedWorkspace>} />
+        <Route path="/archive" element={<ProtectedWorkspace><ArchiveView defaultTab="discontinued" /></ProtectedWorkspace>} />
         <Route path="/settings" element={<ProtectedWorkspace><Settings /></ProtectedWorkspace>} />
         <Route path="/security" element={<ProtectedWorkspace><SecuritySettings /></ProtectedWorkspace>} />
 

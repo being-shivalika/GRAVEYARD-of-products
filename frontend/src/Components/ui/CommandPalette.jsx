@@ -14,6 +14,7 @@ import {
   IconArchiveBox,
   IconSettings,
   IconPlus,
+  IconStar,
 } from './Icons';
 
 import { getToneClass } from '../../utils/pastelTokens';
@@ -37,9 +38,11 @@ export default function CommandPalette() {
     companies,
     projects,
     jobs,
+    dreamJobs,
     opportunities,
     skills,
     learningLogs,
+    achievements,
   } = useArchive();
   const navigate = useNavigate();
 
@@ -60,13 +63,15 @@ export default function CommandPalette() {
     const nav = [
       { id: 'n-over', group: 'Pages', tone: 'amber', label: 'Overview', hint: 'Home', icon: IconEye, run: () => navigate('/') },
       { id: 'n-proj', group: 'Pages', tone: 'amber', label: 'Projects', hint: 'Builds', icon: IconGrave, run: () => navigate('/projects') },
-      { id: 'n-comp', group: 'Pages', tone: 'neutral', label: 'Dream Companies', hint: 'Wishlist', icon: IconBuilding, run: () => navigate('/companies') },
+      { id: 'n-comp', group: 'Pages', tone: 'neutral', label: 'Companies', hint: 'Career', icon: IconBuilding, run: () => navigate('/jobs?tab=companies') },
       { id: 'n-jobs', group: 'Pages', tone: 'neutral', label: 'Applications', hint: 'Career', icon: IconVampire, run: () => navigate('/jobs') },
-      { id: 'n-opp', group: 'Pages', tone: 'amber', label: 'Opportunities', hint: 'Saved', icon: IconLantern, run: () => navigate('/opportunities') },
-      { id: 'n-skill', group: 'Pages', tone: 'amber', label: 'Skills', hint: 'Growth', icon: IconToolbox, run: () => navigate('/toolbox') },
-      { id: 'n-learn', group: 'Pages', tone: 'neutral', label: 'Learning Journal', hint: 'Notes', icon: IconBook, run: () => navigate('/learning') },
+      { id: 'n-dream', group: 'Pages', tone: 'amber', label: 'Dream Jobs', hint: 'Career', icon: IconStar, run: () => navigate('/jobs?tab=dream-jobs') },
+      { id: 'n-opp', group: 'Pages', tone: 'amber', label: 'Opportunities', hint: 'Career', icon: IconLantern, run: () => navigate('/jobs?tab=opportunities') },
+      { id: 'n-skill', group: 'Pages', tone: 'amber', label: 'Skills / Inventory', hint: 'Growth', icon: IconToolbox, run: () => navigate('/toolbox') },
+      { id: 'n-learn', group: 'Pages', tone: 'neutral', label: 'Learning Log', hint: 'Notes', icon: IconBook, run: () => navigate('/learning') },
       { id: 'n-all', group: 'Pages', tone: 'neutral', label: 'All Records', hint: 'Index', icon: IconLayers, run: () => navigate('/records') },
-      { id: 'n-arch', group: 'Pages', tone: 'neutral', label: 'Graveyard', hint: 'Archived', icon: IconArchiveBox, run: () => navigate('/archive') },
+      { id: 'n-arch', group: 'Pages', tone: 'neutral', label: 'Discontinued', hint: 'Graveyard', icon: IconArchiveBox, run: () => navigate('/archive?tab=discontinued') },
+      { id: 'n-ach', group: 'Pages', tone: 'amber', label: 'Achievements', hint: 'Graveyard', icon: IconStar, run: () => navigate('/archive?tab=achievements') },
       { id: 'n-set', group: 'Pages', tone: 'neutral', label: 'Settings', hint: 'Preferences', icon: IconSettings, run: () => navigate('/settings') },
       { id: 'n-sec', group: 'Pages', tone: 'neutral', label: 'Security', hint: 'Sign-in protection', icon: IconSettings, run: () => navigate('/security') },
     ];
@@ -82,15 +87,17 @@ export default function CommandPalette() {
     const records = [
       ...companies.map((c) => ({ id: `c-${c._id}`, group: 'Companies', tone: 'blue', label: c.name, hint: c.industry || 'Company', icon: IconBuilding, run: () => navigate(`/companies/${c._id}`) })),
       ...jobs.map((j) => ({ id: `j-${j._id}`, group: 'Applications', tone: 'blue', label: `${j.company} — ${j.title}`, hint: j.status, icon: IconVampire, run: () => navigate(`/jobs/${j._id}`) })),
+      ...dreamJobs.map((d) => ({ id: `d-${d._id}`, group: 'Dream Jobs', tone: 'amber', label: `${d.title}${d.companyName ? ` — ${d.companyName}` : ''}`, hint: d.priority || 'Role', icon: IconStar, run: () => navigate('/jobs?tab=dream-jobs') })),
       ...projects.map((p) => ({ id: `p-${p._id}`, group: 'Projects', tone: 'lavender', label: p.name, hint: p.status, icon: IconGrave, run: () => navigate(`/project/${p.slug}`) })),
       ...opportunities.map((o) => ({ id: `o-${o._id}`, group: 'Opportunities', tone: 'sage', label: o.name, hint: o.status, icon: IconLantern, run: () => navigate(`/opportunities/${o._id}`) })),
       ...skills.map((s) => ({ id: `s-${s._id}`, group: 'Skills', tone: 'butter', label: s.name, hint: s.proficiency, icon: IconToolbox, run: () => navigate(`/toolbox?skill=${encodeURIComponent(s._id)}`) })),
       ...learningLogs.map((l) => ({ id: `l-${l._id}`, group: 'Learning Log', tone: 'rose', label: l.title, hint: l.type, icon: IconBook, run: () => navigate('/learning') })),
+      ...achievements.map((a) => ({ id: `ach-${a._id}`, group: 'Achievements', tone: 'amber', label: a.title, hint: a.category, icon: IconStar, run: () => navigate('/archive?tab=achievements') })),
     ];
 
     const match = (x) => !q || x.label.toLowerCase().includes(q) || x.hint.toLowerCase().includes(q) || x.group.toLowerCase().includes(q);
     return [...(q ? records.filter(match).slice(0, 12) : records.slice(0, 5)), ...actions.filter(match), ...nav.filter(match)];
-  }, [query, companies, projects, jobs, opportunities, skills, learningLogs, navigate, openQuickAdd]);
+  }, [query, companies, projects, jobs, dreamJobs, opportunities, skills, learningLogs, achievements, navigate, openQuickAdd]);
 
   const execute = (item) => { setCommandOpen(false); item.run(); };
 

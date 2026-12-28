@@ -37,6 +37,12 @@ const projectSchema = new mongoose.Schema(
     goals: { type: String, default: '' },
     notes: { type: String, default: '' },
     abandonmentReason: { type: String, default: '' },
+    discontinuedAt: { type: String, default: '' },
+    previousStatus: { type: String, default: '' },
+    whatWorked: { type: String, default: '' },
+    whatFailed: { type: String, default: '' },
+    shouldRevisit: { type: String, enum: ['', 'Yes', 'Maybe', 'No'], default: '' },
+    achievements: { type: String, default: '' },
     coverImage: { type: String, default: '' },
     team: [
       {

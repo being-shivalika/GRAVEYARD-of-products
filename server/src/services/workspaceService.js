@@ -10,6 +10,12 @@ const Skill = require('../models/Skill');
 const SkillCategory = require('../models/SkillCategory');
 const Idea = require('../models/Idea');
 const LearningLog = require('../models/LearningLog');
+const Task = require('../models/Task');
+const Reward = require('../models/Reward');
+const DailyNote = require('../models/DailyNote');
+const DreamJob = require('../models/DreamJob');
+const Achievement = require('../models/Achievement');
+const { syncRewardsForUser } = require('./rewardService');
 const { buildStarterWorkspace } = require('../config/seedPayload');
 
 const SCHEMA_VERSION = 1;
@@ -74,6 +80,8 @@ function serializeDoc(doc) {
   delete raw.ownerId;
   if (raw._id != null) raw._id = raw._id.toString();
   if (raw.companyId != null) raw.companyId = raw.companyId.toString();
+  if (raw.projectId != null) raw.projectId = raw.projectId.toString();
+  if (raw.opportunityId != null) raw.opportunityId = raw.opportunityId.toString();
   return raw;
 }
 
@@ -102,15 +110,25 @@ async function getUserWorkspace(userId) {
     skillCategories,
     ideas,
     learningLogs,
+    tasks,
+    dailyNotes,
+    dreamJobs,
+    achievements,
+    rewardData,
   ] = await Promise.all([
     Company.find({ userId }).sort({ updatedAt: -1 }).lean(),
     Project.find({ userId }).sort({ updatedAt: -1 }).lean(),
     Job.find({ userId }).sort({ updatedAt: -1 }).lean(),
     Opportunity.find({ userId }).sort({ updatedAt: -1 }).lean(),
-    Skill.find({ userId }).sort({ updatedAt: -1 }).lean(),
+    Skill.find({ userId }).sort({ pinned: -1, updatedAt: -1 }).lean(),
     SkillCategory.find({ userId }).sort({ name: 1 }).lean(),
     Idea.find({ userId }).sort({ updatedAt: -1 }).lean(),
     LearningLog.find({ userId }).sort({ updatedAt: -1 }).lean(),
+    Task.find({ userId }).sort({ order: 1, createdAt: 1 }).lean(),
+    DailyNote.find({ userId }).sort({ date: -1 }).limit(180).lean(),
+    DreamJob.find({ userId }).sort({ updatedAt: -1 }).lean(),
+    Achievement.find({ userId }).sort({ completedAt: -1, updatedAt: -1 }).lean(),
+    syncRewardsForUser(userId),
   ]);
 
   return {
@@ -122,6 +140,12 @@ async function getUserWorkspace(userId) {
     skillCategories: skillCategories.map((c) => c.name),
     ideas: ideas.map(serializeDoc),
     learningLogs: learningLogs.map(serializeDoc),
+    tasks: tasks.map(serializeDoc),
+    dailyNotes: dailyNotes.map(serializeDoc),
+    dreamJobs: dreamJobs.map(serializeDoc),
+    achievements: achievements.map(serializeDoc),
+    rewards: rewardData.rewards,
+    rewardStats: rewardData.stats,
   };
 }
 
@@ -147,11 +171,16 @@ async function exportUserWorkspace(userId) {
       companies: workspace.companies.length,
       projects: workspace.projects.length,
       jobs: workspace.jobs.length,
+      dreamJobs: workspace.dreamJobs.length,
       opportunities: workspace.opportunities.length,
       skills: workspace.skills.length,
       skillCategories: workspace.skillCategories.length,
       ideas: workspace.ideas.length,
       learningLogs: workspace.learningLogs.length,
+      tasks: workspace.tasks.length,
+      dailyNotes: workspace.dailyNotes.length,
+      achievements: workspace.achievements.length,
+      rewards: workspace.rewards.length,
     },
     ...workspace,
   };

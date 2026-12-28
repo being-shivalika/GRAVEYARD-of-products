@@ -15,19 +15,52 @@ import {
 import CollapsibleSection from '../Components/ui/CollapsibleSection';
 import NotebookEditor from '../Components/ui/NotebookEditor';
 import SkillPicker from '../Components/ui/SkillPicker';
-import { IconArrowLeft, IconTrash, IconExternal, IconPlus, IconEdit } from '../Components/ui/Icons';
+import Modal from '../Components/ui/Modal';
+import { getLocalDateKey } from '../utils/dateUtils';
+import { IconArrowLeft, IconTrash, IconExternal, IconPlus, IconEdit, IconCheck, IconStar, IconArchiveBox } from '../Components/ui/Icons';
 
 export default function ProjectDetails() {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { projects, updateProject, deleteProject, openEdit, confirm, pushToast } = useArchive();
+  const {
+    projects,
+    tasks,
+    achievements,
+    updateProject,
+    deleteProject,
+    addTask,
+    updateTask,
+    deleteTask,
+    addAchievement,
+    openEdit,
+    confirm,
+    pushToast,
+  } = useArchive();
 
   const [showSkillEditor, setShowSkillEditor] = useState(false);
   const [timelineTitle, setTimelineTitle] = useState('');
   const [timelineDesc, setTimelineDesc] = useState('');
-  const [timelineDate, setTimelineDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [timelineDate, setTimelineDate] = useState(() => getLocalDateKey());
+  const [taskTitle, setTaskTitle] = useState('');
+  const [taskSkills, setTaskSkills] = useState('');
+  const [discontinueOpen, setDiscontinueOpen] = useState(false);
+  const [discReason, setDiscReason] = useState('');
+  const [discWorked, setDiscWorked] = useState('');
+  const [discFailed, setDiscFailed] = useState('');
+  const [discLearned, setDiscLearned] = useState('');
+  const [discRevisit, setDiscRevisit] = useState('');
 
   const project = useMemo(() => projects.find((p) => p.slug === slug || p._id === slug), [projects, slug]);
+
+  const projectTasks = useMemo(
+    () => (project ? tasks.filter((t) => t.projectId === project._id) : []),
+    [tasks, project]
+  );
+
+  const existingAchievement = useMemo(
+    () => (project ? achievements.find((a) => a.projectId === project._id) : null),
+    [achievements, project]
+  );
 
   if (!project) {
     return (
@@ -39,8 +72,69 @@ export default function ProjectDetails() {
   }
 
   const status = normalizeProjectStatus(project.status);
+  const isDiscontinued = ['Abandoned', 'Archived'].includes(status);
   const filledCount = PROJECT_DOC_SECTIONS.filter((s) => project.docs?.[s.key]?.trim()).length;
   const save = (patch) => updateProject(project._id, patch);
+
+  const handleAddTask = async (e) => {
+    e.preventDefault();
+    if (!taskTitle.trim()) return;
+    await addTask({
+      title: taskTitle.trim(),
+      projectId: project._id,
+      skillNames: taskSkills
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+      plannedDate: getLocalDateKey(),
+    });
+    setTaskTitle('');
+    setTaskSkills('');
+  };
+
+  const openDiscontinueModal = () => {
+    setDiscReason(project.abandonmentReason || '');
+    setDiscWorked(project.whatWorked || '');
+    setDiscFailed(project.whatFailed || '');
+    setDiscLearned(project.docs?.learned || project.lessonsLearned || '');
+    setDiscRevisit(project.shouldRevisit || '');
+    setDiscontinueOpen(true);
+  };
+
+  const handleConfirmDiscontinue = async (e) => {
+    e.preventDefault();
+    await save({
+      status: 'Abandoned',
+      previousStatus: isDiscontinued ? (project.previousStatus || 'In Development') : status,
+      discontinuedAt: getLocalDateKey(),
+      abandonmentReason: discReason.trim(),
+      whatWorked: discWorked.trim(),
+      whatFailed: discFailed.trim(),
+      shouldRevisit: discRevisit.trim(),
+      docs: { ...(project.docs || {}), learned: discLearned.trim() || project.docs?.learned || '' },
+    });
+    setDiscontinueOpen(false);
+    pushToast(`Moved "${project.name}" to Graveyard`, 'info');
+  };
+
+  const handleSaveAsAchievement = async () => {
+    if (existingAchievement) {
+      navigate('/archive?tab=achievements');
+      return;
+    }
+    const skillNames = (project.skillLinks || []).map((s) => s.name);
+    await addAchievement({
+      title: `Completed ${project.name}`,
+      description: project.shortDescription || project.docs?.finalOutcome || '',
+      category: 'Project',
+      skills: skillNames.length ? skillNames : (project.technologies || []),
+      projectId: project._id,
+      completedAt: project.endDate || getLocalDateKey(),
+      evidenceUrl: project.liveUrl || project.githubUrl || '',
+      reflection: project.docs?.learned || '',
+    });
+    pushToast('Saved to Achievements', 'success');
+  };
 
   const addTimelineEvent = (e) => {
     e.preventDefault();
@@ -66,8 +160,19 @@ export default function ProjectDetails() {
           <span className="text-[#a09d97]">/</span>
           <span className="text-[#252525] font-medium truncate">{project.name}</span>
         </div>
-        <div className="flex items-center gap-1.5 shrink-0">
-          <button type="button" onClick={() => openEdit('project', project)} className="nb-btn-butter">
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          {status === 'Completed' && (
+            <button type="button" onClick={handleSaveAsAchievement} className="nb-btn-secondary h-9 min-h-[36px] text-[12.5px]">
+              <IconStar className="w-3.5 h-3.5 text-[#D99543]" />
+              {existingAchievement ? 'View Achievement' : 'Save as Achievement'}
+            </button>
+          )}
+          {!isDiscontinued && (
+            <button type="button" onClick={openDiscontinueModal} className="nb-btn-secondary h-9 min-h-[36px] text-[12.5px]">
+              <IconArchiveBox className="w-3.5 h-3.5" /> Discontinue
+            </button>
+          )}
+          <button type="button" onClick={() => openEdit('project', project)} className="nb-btn-butter h-9 min-h-[36px]">
             <IconEdit className="w-3.5 h-3.5" /> Edit Project
           </button>
           <button type="button" onClick={handleDelete} className="nb-btn-danger" aria-label="Delete project"><IconTrash className="w-3.5 h-3.5" /></button>
@@ -189,6 +294,58 @@ export default function ProjectDetails() {
         })}
       </section>
 
+      {/* Project Tasks (shared with Overview Quests) */}
+      <section className="space-y-3 pt-2">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h2 className="text-[16px] font-semibold text-[#242424] tracking-[-0.015em]">
+              Tasks <span className="text-[#96958F] font-normal text-[14px]">({projectTasks.filter((t) => t.completed).length}/{projectTasks.length})</span>
+            </h2>
+            <p className="text-[12px] text-[#777777]">Synced directly with your Overview quests.</p>
+          </div>
+        </div>
+        <div className="ed-card overflow-hidden">
+          {projectTasks.length > 0 && (
+            <div className="divide-y divide-[#E8E7E3]">
+              {projectTasks.map((t) => (
+                <div key={t._id} className="px-4 py-2.5 flex items-center justify-between gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => updateTask(t._id, { completed: !t.completed })}
+                    className="flex items-center gap-2.5 text-left flex-1 min-w-0 cursor-pointer"
+                  >
+                    <span className={`w-4 h-4 rounded-[5px] border flex items-center justify-center shrink-0 transition-colors ${t.completed ? 'bg-[#242424] border-[#242424] text-[#FCD34D]' : 'border-[#CFCBC2] bg-white'}`}>
+                      {t.completed && <IconCheck className="w-3 h-3" />}
+                    </span>
+                    <span className={`text-[13.5px] truncate ${t.completed ? 'line-through text-[#96958F]' : 'text-[#242424]'}`}>
+                      {t.title}
+                    </span>
+                  </button>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {(t.skillNames || []).slice(0, 2).map((s) => (
+                      <span key={s} className="hidden sm:inline px-1.5 py-0.5 rounded-[4px] bg-[#F0F0ED] text-[10.5px] text-[#5D5D59]">{s}</span>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => deleteTask(t._id)}
+                      className="w-7 h-7 rounded-[6px] flex items-center justify-center text-[#96958F] hover:text-[var(--danger-ink)] hover:bg-[var(--danger-bg)] cursor-pointer"
+                      aria-label="Delete task"
+                    >
+                      <IconTrash className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          <form onSubmit={handleAddTask} className="p-2.5 flex flex-wrap gap-2 bg-[#F8F8F6] border-t border-[#E8E7E3]">
+            <input type="text" value={taskTitle} onChange={(e) => setTaskTitle(e.target.value)} placeholder="Add a project task..." className="nb-input flex-1 min-w-[180px] h-9 text-[13px]" />
+            <input type="text" value={taskSkills} onChange={(e) => setTaskSkills(e.target.value)} placeholder="Skills (comma-separated)" className="nb-input w-48 h-9 text-[13px]" />
+            <button type="submit" className="nb-btn-primary h-9 min-h-[36px] text-[12.5px]"><IconPlus className="w-3.5 h-3.5" /> Add Task</button>
+          </form>
+        </div>
+      </section>
+
       {/* Milestones */}
       <section className="space-y-4 pt-5 border-t border-[#ece9e1]">
         <h2 className="text-[16px] font-semibold text-[#252525] tracking-[-0.015em]">Milestones</h2>
@@ -196,13 +353,13 @@ export default function ProjectDetails() {
           <input type="date" value={timelineDate} onChange={(e) => setTimelineDate(e.target.value)} className="nb-input w-auto h-9 text-xs" />
           <input type="text" value={timelineTitle} onChange={(e) => setTimelineTitle(e.target.value)} placeholder="Milestone title..." className="nb-input flex-1 min-w-[160px] h-9 text-xs" />
           <input type="text" value={timelineDesc} onChange={(e) => setTimelineDesc(e.target.value)} placeholder="Optional note..." className="nb-input flex-1 min-w-[160px] h-9 text-xs" />
-          <button type="submit" className="nb-btn-lavender h-9"><IconPlus className="w-3.5 h-3.5" /> Add</button>
+          <button type="submit" className="nb-btn-secondary h-9"><IconPlus className="w-3.5 h-3.5" /> Add</button>
         </form>
         {(project.timeline || []).length > 0 && (
           <div className="border-l border-[var(--border-strong)] pl-4 space-y-3.5">
             {project.timeline.map((item, idx) => (
               <div key={item.id || idx} className="relative">
-                <span className="absolute -left-[21px] top-1.5 w-2 h-2 rounded-full bg-[var(--accent-periwinkle)]" />
+                <span className="absolute -left-[21px] top-1.5 w-2 h-2 rounded-full bg-[#D99543]" />
                 <div className="font-mono text-[11px] text-[#a09d97]">{formatDate(item.date)}</div>
                 <div className="text-[14px] font-semibold text-[#252525]">{item.title}</div>
                 {item.description && <p className="text-[13px] text-[#777570]">{item.description}</p>}
@@ -211,6 +368,42 @@ export default function ProjectDetails() {
           </div>
         )}
       </section>
+
+      <Modal open={discontinueOpen} onClose={() => setDiscontinueOpen(false)} title={`Discontinue "${project.name}"?`} icon={IconArchiveBox} tone="amber" size="md">
+        <form onSubmit={handleConfirmDiscontinue} className="space-y-4">
+          <p className="text-[13px] text-[#5D5D59]">
+            All notes, tasks and milestones stay saved. You can restore this project anytime.
+          </p>
+          <div className="space-y-3">
+            <div>
+              <label className="nb-label">Why was this discontinued?</label>
+              <textarea rows={2} value={discReason} onChange={(e) => setDiscReason(e.target.value)} className="nb-input" placeholder="Optional..." />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="nb-label">What worked / completed?</label>
+                <textarea rows={2} value={discWorked} onChange={(e) => setDiscWorked(e.target.value)} className="nb-input" />
+              </div>
+              <div>
+                <label className="nb-label">What didn&apos;t work?</label>
+                <textarea rows={2} value={discFailed} onChange={(e) => setDiscFailed(e.target.value)} className="nb-input" />
+              </div>
+            </div>
+            <div>
+              <label className="nb-label">What was learned?</label>
+              <textarea rows={2} value={discLearned} onChange={(e) => setDiscLearned(e.target.value)} className="nb-input" />
+            </div>
+            <div>
+              <label className="nb-label">Should this idea be revisited?</label>
+              <input type="text" value={discRevisit} onChange={(e) => setDiscRevisit(e.target.value)} className="nb-input" placeholder="e.g., Yes, after finishing backend course" />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <button type="button" onClick={() => setDiscontinueOpen(false)} className="nb-btn-secondary">Cancel</button>
+            <button type="submit" className="nb-btn-primary">Move to Discontinued</button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

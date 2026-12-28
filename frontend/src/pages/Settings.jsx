@@ -181,6 +181,32 @@ export default function Settings() {
               className="nb-input"
             />
           </div>
+          <div className="sm:col-span-2 pt-1">
+            <label className="nb-label">Planning cycle</label>
+            <div className="inline-flex p-1 gap-1 rounded-[9px] bg-[#F0F0ED] border border-[#E8E7E3]">
+              {[
+                { id: 'daily', label: 'Daily' },
+                { id: 'weekly', label: 'Weekly' },
+                { id: 'monthly', label: 'Monthly' },
+              ].map((opt) => {
+                const active = (settings.planningCycle || 'weekly') === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => updateSettings({ planningCycle: opt.id })}
+                    className={`h-8 px-4 rounded-[7px] text-[13px] cursor-pointer transition-colors ${
+                      active
+                        ? 'bg-[#242424] text-white font-semibold'
+                        : 'text-[#5D5D59] font-medium hover:text-[#242424]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </section>
 

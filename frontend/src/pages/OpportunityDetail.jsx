@@ -2,24 +2,29 @@ import { useState, useMemo } from 'react';
 import { useParams, Link, useNavigate } from 'react-router';
 import { useArchive } from '../data/archiveStore';
 import { OPPORTUNITY_STATUSES, PRIORITIES, formatDate, makeClientId, ensureUrlProtocol } from '../types/constants';
+import { getLocalDateKey } from '../utils/dateUtils';
 import DeadlineBadge from '../Components/ui/DeadlineBadge';
 import CollapsibleSection from '../Components/ui/CollapsibleSection';
 import NotebookEditor from '../Components/ui/NotebookEditor';
-import { IconArrowLeft, IconTrash, IconExternal, IconCheck, IconPlus, IconX, IconEdit } from '../Components/ui/Icons';
+import { IconArrowLeft, IconTrash, IconExternal, IconCheck, IconPlus, IconX, IconEdit, IconVampire } from '../Components/ui/Icons';
 
 export default function OpportunityDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { opportunities, updateOpportunity, deleteOpportunity, openEdit, confirm, pushToast } = useArchive();
+  const { opportunities, jobs, addJob, updateOpportunity, deleteOpportunity, openEdit, confirm, pushToast } = useArchive();
   const [newCheck, setNewCheck] = useState('');
 
   const opp = useMemo(() => opportunities.find((o) => o._id === id || o.slug === id), [opportunities, id]);
+  const linkedJob = useMemo(
+    () => (opp ? jobs.find((j) => j.opportunityId === opp._id) : null),
+    [jobs, opp]
+  );
 
   if (!opp) {
     return (
       <div className="max-w-2xl mx-auto px-6 py-20 text-center space-y-3">
         <h1 className="text-lg font-semibold text-[#1c1c1a]">Opportunity not found</h1>
-        <Link to="/opportunities" className="nb-btn-secondary"><IconArrowLeft className="w-3.5 h-3.5" /> Back to Opportunities</Link>
+        <Link to="/jobs?tab=opportunities" className="nb-btn-secondary"><IconArrowLeft className="w-3.5 h-3.5" /> Back to Opportunities</Link>
       </div>
     );
   }
@@ -27,6 +32,34 @@ export default function OpportunityDetail() {
   const checklist = opp.prep?.eligibilityChecklist || [];
   const metCount = checklist.filter((i) => i.met).length;
   const save = (patch) => updateOpportunity(opp._id, patch);
+
+  const handleMarkApplied = async () => {
+    if (linkedJob) {
+      navigate(`/jobs/${linkedJob._id}`);
+      return;
+    }
+    const confirmed = await confirm({
+      title: `Create application for "${opp.name}"?`,
+      message: 'Adds a linked application under Jobs → Applications and updates this status to Applied.',
+      confirmLabel: 'Mark as Applied',
+    });
+    if (!confirmed) return;
+    const created = await addJob({
+      company: opp.organization || opp.name,
+      title: opp.name,
+      status: 'Applied',
+      priority: opp.priority || 'Medium',
+      opportunityId: opp._id,
+      dateApplied: getLocalDateKey(),
+      deadline: opp.deadline || '',
+      roleCategory: opp.category || 'Opportunity',
+      url: opp.url || '',
+      description: opp.description || '',
+    });
+    await save({ status: 'Applied' });
+    pushToast('Application created', 'success');
+    if (created?._id) navigate(`/jobs/${created._id}`);
+  };
 
   const toggleCheck = (itemId) => {
     save({ prep: { ...opp.prep, eligibilityChecklist: checklist.map((i) => (i.id === itemId ? { ...i, met: !i.met } : i)) } });
@@ -42,14 +75,18 @@ export default function OpportunityDetail() {
     <div className="max-w-4xl mx-auto px-4 sm:px-8 py-6 space-y-8">
       <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#ece9e1]">
         <div className="flex items-center gap-2 text-[13px] text-[#777570] min-w-0">
-          <Link to="/opportunities" className="hover:text-[#252525] inline-flex items-center gap-1 shrink-0"><IconArrowLeft className="w-3.5 h-3.5" /> Opportunities</Link>
+          <Link to="/jobs?tab=opportunities" className="hover:text-[#252525] inline-flex items-center gap-1 shrink-0"><IconArrowLeft className="w-3.5 h-3.5" /> Opportunities</Link>
           <span className="text-[#a09d97]">/</span>
           <span className="text-[#252525] font-medium truncate">{opp.name}</span>
         </div>
-        <div className="flex items-center gap-1.5 shrink-0">
-          <button type="button" onClick={() => openEdit('opportunity', opp)} className="nb-btn-butter"><IconEdit className="w-3.5 h-3.5" /> Edit</button>
-          {opp.url && <a href={opp.url} target="_blank" rel="noopener noreferrer" className="nb-btn-sage">Portal <IconExternal className="w-3 h-3" /></a>}
-          <button type="button" onClick={async () => { if (await confirm({ title: `Delete "${opp.name}"?`, message: 'Remove permanently.', confirmLabel: 'Delete', tone: 'danger' })) { await deleteOpportunity(opp._id); navigate('/opportunities'); } }} className="nb-btn-danger" aria-label="Delete opportunity"><IconTrash className="w-3.5 h-3.5" /></button>
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          <button type="button" onClick={handleMarkApplied} className="nb-btn-primary h-9 min-h-[36px] text-[12.5px]">
+            <IconVampire className="w-3.5 h-3.5" />
+            {linkedJob ? 'View Application' : 'Mark as Applied'}
+          </button>
+          <button type="button" onClick={() => openEdit('opportunity', opp)} className="nb-btn-butter h-9 min-h-[36px]"><IconEdit className="w-3.5 h-3.5" /> Edit</button>
+          {opp.url && <a href={opp.url} target="_blank" rel="noopener noreferrer" className="nb-btn-secondary h-9 min-h-[36px]">Portal <IconExternal className="w-3 h-3" /></a>}
+          <button type="button" onClick={async () => { if (await confirm({ title: `Delete "${opp.name}"?`, message: 'Remove permanently.', confirmLabel: 'Delete', tone: 'danger' })) { await deleteOpportunity(opp._id); navigate('/jobs?tab=opportunities'); } }} className="nb-btn-danger" aria-label="Delete opportunity"><IconTrash className="w-3.5 h-3.5" /></button>
         </div>
       </div>
 

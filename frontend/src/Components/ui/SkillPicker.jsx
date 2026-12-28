@@ -101,8 +101,8 @@ export default function SkillPicker({
               onClick={() => toggleSkill(skill)}
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[7px] text-[12.5px] transition-colors duration-200 cursor-pointer border ${
                 isSelected
-                  ? 'bg-[#DCCCF2] border-[#C5AEE5] text-[#252525] font-medium'
-                  : 'bg-[var(--bg-surface)] border-[var(--border-default)] text-[var(--ink-secondary)] hover:bg-[#F0EAF9] hover:border-[#C5AEE5] hover:text-[var(--ink-primary)]'
+                  ? 'bg-[#FEF3C7] border-[#F0D58C] text-[#5A3E0A] font-medium'
+                  : 'bg-[var(--bg-surface)] border-[var(--border-default)] text-[var(--ink-secondary)] hover:bg-[#F8F8F6] hover:border-[#D99543] hover:text-[var(--ink-primary)]'
               }`}
             >
               {isSelected && <IconCheck className="w-3 h-3" />}

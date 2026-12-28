@@ -2,9 +2,18 @@ export const PROJECT_STATUSES = [
   'Idea',
   'Planning',
   'In Development',
+  'On Hold',
   'Completed',
   'Abandoned',
   'Archived',
+];
+
+export const PROJECT_LIFECYCLE_TABS = [
+  { id: 'all', label: 'All' },
+  { id: 'ideas', label: 'Ideas', statuses: ['Idea', 'Planning'] },
+  { id: 'in-progress', label: 'In Progress', statuses: ['In Development', 'On Hold'] },
+  { id: 'completed', label: 'Completed', statuses: ['Completed'] },
+  { id: 'discontinued', label: 'Discontinued', statuses: ['Abandoned', 'Archived'] },
 ];
 
 export const PROJECT_CATEGORIES = [
@@ -131,6 +140,7 @@ export function normalizeProjectStatus(status) {
   const s = (status || '').toLowerCase();
   if (s === 'heaven' || s === 'completed') return 'Completed';
   if (s === 'building' || s === 'in development' || s === 'in progress') return 'In Development';
+  if (s === 'on hold' || s === 'paused') return 'On Hold';
   if (s === 'limbo' || s === 'planning') return 'Planning';
   if (s === 'idea') return 'Idea';
   if (s === 'abandoned') return 'Abandoned';

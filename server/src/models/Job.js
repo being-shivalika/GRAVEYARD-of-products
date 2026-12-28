@@ -17,6 +17,7 @@ const jobSchema = new mongoose.Schema(
   {
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     companyId: { type: mongoose.Schema.Types.ObjectId, ref: 'Company', default: null, index: true },
+    opportunityId: { type: mongoose.Schema.Types.ObjectId, ref: 'Opportunity', default: null },
     company: { type: String, default: '', trim: true },
     title: { type: String, required: true, trim: true, maxlength: 180 },
     slug: { type: String, required: true, trim: true },
@@ -30,6 +31,7 @@ const jobSchema = new mongoose.Schema(
     applicationOpens: { type: String, default: '' },
     deadline: { type: String, default: '' },
     dateApplied: { type: String, default: '' },
+    followUpDate: { type: String, default: '' },
     source: { type: String, default: '' },
     status: { type: String, default: 'Tracking' },
     priority: { type: String, enum: ['Low', 'Medium', 'High', 'Critical'], default: 'Medium' },

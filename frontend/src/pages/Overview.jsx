@@ -11,6 +11,9 @@ import { PipelineBars } from '../Components/ui/Charts';
 import StatusBadge from '../Components/ui/StatusBadge';
 import DeadlineBadge from '../Components/ui/DeadlineBadge';
 import CharacterSprite from '../Components/world/CharacterSprite';
+import QuestsPanel from '../Components/world/QuestsPanel';
+import InventoryPreview from '../Components/world/InventoryPreview';
+import DailyNoteCard from '../Components/world/DailyNoteCard';
 import MilestonesPanel from '../Components/world/MilestonesPanel';
 import { ParallaxStage, ParallaxLayer, ScrollReveal } from '../Components/world/DepthPrimitives';
 import {
@@ -150,7 +153,14 @@ export default function Overview() {
       </ParallaxStage>
 
       {/* ============================================================
-          RESTRAINED SNAPSHOT (4 calm cards — no dashboard clutter)
+          NEW PERSONAL PROGRESS SYSTEM (Quests → Progress/Chest → Inventory → Daily Note)
+          ============================================================ */}
+      <QuestsPanel />
+      <InventoryPreview />
+      <DailyNoteCard />
+
+      {/* ============================================================
+          RESTRAINED SNAPSHOT (4 calm cards — preserved below new sections)
           ============================================================ */}
       <section aria-label="Notebook snapshot" className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <SnapshotCard
