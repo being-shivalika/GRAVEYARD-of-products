@@ -3,7 +3,7 @@
  *
  * Uses native fetch (zero extra dependencies) and keeps API keys strictly on the server.
  * Supports whichever provider key is configured in server/.env:
- *   1. GEMINI_API_KEY     (default model: gemini-2.5-flash-lite)
+ *   1. GEMINI_API_KEY     (default model: gemini-flash-lite-latest)
  *   2. OPENAI_API_KEY     (default model: gpt-4o-mini)
  *   3. ANTHROPIC_API_KEY  (default model: claude-3-5-haiku-latest)
  *
@@ -38,7 +38,7 @@ function getConfiguredProvider() {
   if (process.env.GEMINI_API_KEY?.trim()) {
     return {
       provider: 'gemini',
-      model: process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash-lite',
+      model: process.env.GEMINI_MODEL?.trim() || 'gemini-flash-lite-latest',
       apiKey: process.env.GEMINI_API_KEY.trim(),
     };
   }
@@ -318,28 +318,38 @@ function parseJsonFromModelText(raw = '') {
 
 async function callProvider(cfg, system, user) {
   if (cfg.provider === 'gemini') {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
-    const resp = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: system }] },
-        contents: [{ role: 'user', parts: [{ text: user }] }],
-        generationConfig: {
-          temperature: 0.1,
-          maxOutputTokens: 1400,
-          responseMimeType: 'application/json',
-        },
-      }),
-    });
-    if (!resp.ok) {
+    const models = process.env.GEMINI_MODEL?.trim()
+      ? [process.env.GEMINI_MODEL.trim()]
+      : ['gemini-3.5-flash-lite', 'gemini-3-flash-preview', 'gemini-flash-lite-latest'];
+    let lastError = null;
+    for (const modelName of models) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: system }] },
+          contents: [{ role: 'user', parts: [{ text: user }] }],
+          generationConfig: {
+            temperature: 0.1,
+            maxOutputTokens: 1400,
+            responseMimeType: 'application/json',
+          },
+        }),
+      });
+      if (resp.ok) {
+        const json = await resp.json();
+        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error('AI returned an empty response.');
+        cfg.model = modelName;
+        return text;
+      }
       const body = await resp.text().catch(() => '');
-      throw new Error(`AI provider error (${resp.status}): ${body.slice(0, 140)}`);
+      lastError = new Error(`AI provider error (${resp.status}): ${body.slice(0, 140)}`);
+      // Retry fallback model only on transient load / retired model errors
+      if (![404, 429, 503].includes(resp.status)) break;
     }
-    const json = await resp.json();
-    const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!text) throw new Error('AI returned an empty response.');
-    return text;
+    throw lastError || new Error('AI provider unavailable.');
   }
 
   if (cfg.provider === 'openai') {
@@ -424,7 +434,7 @@ function sanitizeExtracted(type, raw) {
       status: pickEnum(raw.status, PROJECT_STATUSES),
       priority: pickEnum(raw.priority, PRIORITIES),
       startDate: cleanDate(raw.startDate),
-      deadline: cleanDate(raw.deadline),
+      deadline: cleanDate(raw.deadline || raw.targetDateLabel),
       targetDateLabel: cleanStr(raw.targetDateLabel, 60),
       problem: cleanStr(raw.problem, 1200),
       solution: cleanStr(raw.solution, 1200),
@@ -506,7 +516,7 @@ function sanitizeExtracted(type, raw) {
       workMode: pickEnum(raw.workMode, JOB_MODES),
       location: cleanStr(raw.location, 120),
       salaryRange: cleanStr(raw.salaryRange, 100),
-      deadline: cleanDate(raw.deadline),
+      deadline: cleanDate(raw.deadline || raw.targetDateLabel),
       dateApplied: cleanDate(raw.dateApplied),
       postingUrl: cleanUrl(raw.postingUrl),
       requiredSkills: cleanStringList(raw.requiredSkills, 25, 80),
@@ -528,7 +538,7 @@ function sanitizeExtracted(type, raw) {
       reward: cleanStr(raw.reward, 140),
       eligibility: cleanStr(raw.eligibility, 600),
       openingDate: cleanDate(raw.openingDate),
-      deadline: cleanDate(raw.deadline),
+      deadline: cleanDate(raw.deadline || raw.targetDateLabel),
       importantDates: cleanStr(raw.importantDates, 400),
       url: cleanUrl(raw.url),
       description: cleanStr(raw.description, 1500),
