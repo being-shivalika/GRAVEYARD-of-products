@@ -573,6 +573,13 @@ export function ArchiveProvider({ children }) {
     [apiRequest, clearSessionState, pushToast]
   );
 
+  const extractSmartEntry = useCallback(
+    async ({ type, text }) => {
+      return apiRequest('/api/smart-entry/extract', 'POST', { type, text });
+    },
+    [apiRequest]
+  );
+
   const updateProfile = useCallback(
     async (patch) => {
       if (!user) return;
@@ -811,6 +818,7 @@ export function ArchiveProvider({ children }) {
     secureAccount,
     changePassword,
     signOutAllDevices,
+    extractSmartEntry,
     logout,
     updateProfile,
     ...data,

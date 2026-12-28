@@ -43,6 +43,11 @@ const {
   getClientIp,
 } = require('./src/services/loginSecurity');
 
+const {
+  getSmartEntryStatus,
+  extractSmartEntry,
+} = require('./src/services/smartEntryService');
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const REFRESH_COOKIE_NAME = 'gy_refresh';
 const REMEMBER_ME_MS = 14 * 24 * 60 * 60 * 1000; // 14 days persistent session
@@ -1497,6 +1502,39 @@ function createApp(options = {}) {
       return res.json(cats.map((c) => c.name));
     } catch (err) {
       return res.status(500).json({ message: 'Failed to delete skill category.' });
+    }
+  });
+
+  // ===== AI SMART ENTRY (server-side LLM extraction, rate-limited) =====
+  const smartEntryLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 20 });
+
+  app.get('/api/smart-entry/status', requireAuth, (req, res) => {
+    return res.json(getSmartEntryStatus());
+  });
+
+  app.post('/api/smart-entry/extract', requireAuth, async (req, res) => {
+    try {
+      const rate = smartEntryLimiter.hit(`smart:${req.user._id}`);
+      if (!rate.allowed) {
+        return res.status(429).json({
+          message: `Too many Smart Entry requests. Wait ${rate.retryAfterSec} seconds and try again.`,
+        });
+      }
+
+      const result = await extractSmartEntry({
+        type: req.body?.type,
+        text: req.body?.text,
+      });
+      return res.json(result);
+    } catch (err) {
+      const status = err.statusCode || 502;
+      if (status >= 500 && err.code !== 'AI_NOT_CONFIGURED') {
+        console.error('[Smart Entry] Extraction error:', err.message);
+      }
+      return res.status(status).json({
+        message: err.message || 'Smart Entry extraction failed.',
+        ...(err.code ? { code: err.code } : {}),
+      });
     }
   });
 
