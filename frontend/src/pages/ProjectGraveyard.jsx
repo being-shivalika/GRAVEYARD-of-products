@@ -238,13 +238,13 @@ export default function ProjectGraveyard() {
 
       {/* Search & Filters */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="relative flex-1 min-w-[200px] max-w-sm">
-          <IconSearch className="w-3.5 h-3.5 text-[var(--ink-faint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none mr-2px" />
+        <div className="relative flex-1 min-w-[200px] max-w-sm ">
+          <IconSearch className="w-3.5 h-3.5 text-[var(--ink-faint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none " />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filter projects..."
+            placeholder="   Filter projects..."
             className="nb-input pl-8"
           />
         </div>
