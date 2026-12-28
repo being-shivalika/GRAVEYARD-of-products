@@ -244,7 +244,7 @@ export default function ProjectGraveyard() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="   Filter projects..."
+            placeholder="    Filter projects..."
             className="nb-input pl-8"
           />
         </div>
